@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350">
+  <!-- Zaślepka kadru 4:5 dla projektu na orbicie (panel #orbita) - do podmiany na wideo -->
+  <rect width="1080" height="1350" fill="#FAFAF7"/>
+  <g fill="none" stroke="#111111" stroke-width="2">
+    <circle cx="540" cy="640" r="250" opacity=".18"/>
+    <ellipse cx="540" cy="640" rx="330" ry="86" transform="rotate(-35 540 640)" opacity=".55"/>
+  </g>
+  <circle cx="742" cy="459" r="12" fill="#111111"/>
+  <text x="540" y="1150" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" fill="#73736E" letter-spacing=".5">wideo · video</text>
+</svg>

@@ -815,6 +815,50 @@ img.recs__avatar { border-color: var(--hair); object-fit: cover; background: var
 .home__sphere:not(.is-cards) .sphere__card:hover .sphere__logo,
 .home__sphere.is-cards .sphere__logo { opacity: 0; }
 .home__sphere:not(.is-cards) .sphere__card:hover .sphere__media::after { opacity: 0; }
+/* Orbita wokół sfery (render.js → orbit, shared.orbit): stała pochylona elipsa w płaszczyźnie ekranu, nie obraca
+   się ze sferą. Cała linia pod sferą (plakaty ją zakrywają): tylna połowa przerywana, przednia ciągła. Na przedniej
+   stoi kropka (rakieta) z pulsującym pierścieniem, nad sferą - klik otwiera panel #orbita. Kreska 1 px. */
+.orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+.orbit--front { z-index: 2; }
+.orbit__line {
+  stroke: var(--ink);
+  stroke-width: var(--hairline);
+  vector-effect: non-scaling-stroke;
+  opacity: .45;
+}
+.orbit__line--back { opacity: .2; stroke-dasharray: 3 4; }
+.orbit__comet { pointer-events: auto; cursor: pointer; }
+.orbit__hit { fill: transparent; }
+.orbit__dot { fill: var(--accent); transition: transform var(--t-swap) var(--ease); transform-box: fill-box; transform-origin: center; }
+.orbit__pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: var(--hairline);
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-pulse 2.4s var(--ease) infinite;
+}
+.orbit__comet:hover .orbit__dot, .orbit__comet:focus-visible .orbit__dot { transform: scale(1.5); }
+@keyframes orbit-pulse {
+  0%   { transform: scale(1);   opacity: .7; }
+  100% { transform: scale(3.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit__pulse { animation: none; opacity: 0; }
+}
+/* Znak panelu #orbita w pasku (zamiast sygnetu marki) */
+.orbit-mark { fill: none; stroke: currentColor; stroke-width: 1; color: var(--ink); }
+.orbit-mark circle { fill: currentColor; stroke: none; }
+
 /* Podpis pod sferą poza układem - środek sfery = dokładnie środek ekranu */
 .sphere__hint { position: absolute; top: calc(50% + var(--d) / 2 + var(--s-4)); left: 0; right: 0; text-align: center; }
 

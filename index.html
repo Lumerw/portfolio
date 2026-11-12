@@ -278,6 +278,7 @@
 </footer>
   <div class="home__sphere" aria-hidden="true">
     <div class="sphere" data-sphere>
+      <svg class="orbit orbit--back" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="orbit__line orbit__line--back" d="M -4.06 87.86 A 66 17 -35 0 1 104.06 12.14"/><path class="orbit__line" d="M -4.06 87.86 A 66 17 -35 0 0 104.06 12.14"/></svg>
       <div class="sphere__world" style="--rx:-12deg;--ry:0deg">
           <span class="sphere__ring" style="--t:rotateY(0deg)"></span>
           <span class="sphere__ring" style="--t:rotateY(30deg)"></span>
@@ -322,6 +323,16 @@
             <span class="sphere__logo" style="--ls:0.5"><img class="mono" src="assets/rehab/logo-her.svg" width="48" height="48" alt="" loading="lazy" decoding="async"></span>
           </a>
       </div>
+      <svg class="orbit orbit--front" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <a class="orbit__comet" href="#orbita" tabindex="-1" aria-label="Projekt na orbicie - otwórz">
+          <title>Patent rakiety</title>
+          <g transform="translate(5.23 90.18)">
+            <circle class="orbit__hit" r="5"/>
+            <circle class="orbit__pulse" r="1.4"/>
+            <circle class="orbit__dot" r="1.4"/>
+          </g>
+        </a>
+      </svg>
     </div>
     <p class="sphere__hint t-meta">przeciągnij, żeby obrócić</p>
   </div>
@@ -578,6 +589,38 @@
         </picture></figure>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="orbita" class="sheet sheet--project sheet--orbit" role="dialog" aria-modal="true" aria-labelledby="orbita-title">
+  <a class="sheet__backdrop" href="#start" tabindex="-1" aria-hidden="true"></a>
+  <div class="sheet__panel">
+    <span class="sheet__grab" aria-hidden="true"></span>
+    <div class="sheet__bar wrap">
+      <svg class="sygnet sheet__sygnet orbit-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><ellipse cx="10" cy="10" rx="9" ry="3.2" transform="rotate(-35 10 10)"/><circle cx="14.6" cy="6.4" r="1.6"/></svg>
+      <span class="t-meta sheet__no">00</span>
+      <span class="t-meta sheet__year">wizualizacja patentu</span>
+      <a class="sheet__close" href="#start" data-close aria-label="zamknij"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/></svg></a>
+    </div>
+    <div class="sheet__body wrap">
+      <div class="pj">
+        <div class="pj__media">
+        <figure class="sheet__video sheet__video--4x5 media" style="--ratio:1080 / 1350; --ar:0.8000">
+          <img class="mono" src="assets/orbit/video-4x5.svg" width="1080" height="1350" alt="[Miejsce na wideo - wkrótce]" loading="lazy" decoding="async">
+        </figure>
+          <p class="pj__link pj__link--top"><span class="pj__soon pj__go--site">strona projektu <span class="t-meta">wkrótce</span></span></p>
+        </div>
+        <div class="pj__info">
+          <h2 id="orbita-title" class="t-name pj__title">Patent rakiety</h2>
+          <p class="t-text pj__tagline">[Hasło projektu - do uzupełnienia]</p>
+          <p class="t-text t-muted pj__lead">[Opis projektu - do uzupełnienia. Wizualizacja patentu rakiety: co pokazuje, dla kogo, jak powstała.]</p>
+          <dl class="pj__rows">
+            <div class="pj__row"><dt class="t-meta">Zakres</dt><dd>wizualizacja 3D · animacja</dd></div>
+            <div class="pj__row"><dt class="t-meta">Narzędzia</dt><dd>Blender · Adobe CC · Cavalry</dd></div>
+          </dl>
+          <p class="pj__link pj__link--end"><span class="pj__soon pj__go--site">strona projektu <span class="t-meta">wkrótce</span></span></p>
         </div>
       </div>
     </div>

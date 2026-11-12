@@ -238,6 +238,16 @@ export const shared = {
       deck: { desktop: 'assets/deck/rehab-desktop.jpg', phone: 'assets/deck/rehab-phone.jpg' },
     },
   ],
+  // Projekt na orbicie sfery (strona główna, desktop): stała linia orbity wokół sfery i pulsująca kropka
+  // (rakieta) w stałym miejscu na przedniej części orbity. Klik w kropkę otwiera panel #orbita -
+  // ten sam układ co panele projektów (kadr 4:5 na wideo + opis). Poza indeksem, sferą kart i PDF.
+  // [do uzupełnienia] wideo, nazwa i opis projektu - na razie zaślepki.
+  orbit: {
+    id: 'orbita',
+    video: { src: '', poster: 'assets/orbit/video-4x5.svg', w: 1080, h: 1350 },
+    tools: ['Blender', 'Adobe CC', 'Cavalry'],      // [potwierdź]
+    href: '',                                         // [do uzupełnienia] link, jeśli będzie
+  },
 };
 
 export const pl = {
@@ -370,6 +380,16 @@ export const pl = {
         b: 'reh.ab - strona na telefonie',
       },
     },
+  },
+  // Projekt na orbicie (shared.orbit) - [do uzupełnienia] prawdziwa nazwa i opis
+  orbit: {
+    title: 'Patent rakiety',                          // [do uzupełnienia]
+    type: 'wizualizacja patentu',                     // w pasku panelu, jak typ projektu
+    tagline: '[Hasło projektu - do uzupełnienia]',
+    lead: '[Opis projektu - do uzupełnienia. Wizualizacja patentu rakiety: co pokazuje, dla kogo, jak powstała.]',
+    meta: ['wizualizacja 3D', 'animacja', '[do uzupełnienia]'],
+    label: 'Projekt na orbicie - otwórz',             // dymek i opis kropki na orbicie
+    video: '[Miejsce na wideo - wkrótce]',
   },
   about: {
     title: 'O mnie',
@@ -797,6 +817,16 @@ export const en = {
         b: 'reh.ab - the site on a phone',
       },
     },
+  },
+  // Project on the orbit (shared.orbit) - [to fill in] real name and copy
+  orbit: {
+    title: 'Rocket patent',                           // [to fill in]
+    type: 'patent visualisation',
+    tagline: '[Project tagline - to fill in]',
+    lead: '[Project description - to fill in. A visualisation of a rocket patent: what it shows, for whom, how it was made.]',
+    meta: ['3D visualisation', 'animation', '[to fill in]'],
+    label: 'Project on the orbit - open',
+    video: '[Video placeholder - coming soon]',
   },
   about: {
     title: 'About',

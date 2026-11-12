@@ -285,6 +285,40 @@ ${url(c.drive) !== '#' ? `
   </section>`;
 }
 
+// Orbita wokół sfery (shared.orbit): stała, pochylona elipsa w płaszczyźnie ekranu - nie obraca się ze sferą.
+// Linia (tylna połowa przerywana, przednia ciągła) leży pod sferą, więc plakaty projektów zawsze ją zakrywają.
+// Na przedniej połowie stoi w jednym miejscu pulsująca kropka (rakieta) - nad sferą, zawsze klikalna,
+// otwiera panel #orbita.
+const ORBIT = { rx: 66, ry: 17, tilt: -35, dot: 0.86 };   // jednostki viewBox 0-100 = średnica sfery; dot: kąt na elipsie (× π)
+const orbitPoint = th => {
+  const { rx, ry, tilt } = ORBIT, a = (tilt * Math.PI) / 180;
+  const x = rx * Math.cos(th), y = ry * Math.sin(th);
+  return [50 + x * Math.cos(a) - y * Math.sin(a), 50 + x * Math.sin(a) + y * Math.cos(a)];
+};
+function orbitArc(sweep) {
+  const { rx, ry, tilt } = ORBIT;
+  const [x0, y0] = orbitPoint(Math.PI), [x1, y1] = orbitPoint(0);
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${rx} ${ry} ${tilt} 0 ${sweep} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function orbit(c, t, layer) {
+  const o = c.orbit, to = t.orbit;
+  if (!o || !to) return '';
+  if (layer === 'back') return `
+      <svg class="orbit orbit--back" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="orbit__line orbit__line--back" d="${orbitArc(1)}"/><path class="orbit__line" d="${orbitArc(0)}"/></svg>`;
+  const [x, y] = orbitPoint(ORBIT.dot * Math.PI).map(v => v.toFixed(2));
+  return `
+      <svg class="orbit orbit--front" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <a class="orbit__comet" href="#${o.id}" tabindex="-1" aria-label="${esc(to.label)}">
+          <title>${esc(to.title)}</title>
+          <g transform="translate(${x} ${y})">
+            <circle class="orbit__hit" r="5"/>
+            <circle class="orbit__pulse" r="1.4"/>
+            <circle class="orbit__dot" r="1.4"/>
+          </g>
+        </a>
+      </svg>`;
+}
+
 // Sfera (desktop): siatka z okręgów kreską 1 px (6 południków, 5 równoleżników) i karty projektów 4:5
 // (plansze marek - images.a) rozłożone na powierzchni. Ruch: sphere.js. Duplikat linków z indeksu,
 // więc dla czytników ekranu ukryta, karty poza kolejnością tabulacji.
@@ -327,10 +361,10 @@ function sphere(c, t) {
   }).join('');
   return `
   <div class="home__sphere" aria-hidden="true">
-    <div class="sphere" data-sphere>
+    <div class="sphere" data-sphere>${orbit(c, t, 'back')}
       <div class="sphere__world" style="--rx:-12deg;--ry:0deg">${meridians}${parallels}
 ${axes}${marks}${cards}
-      </div>
+      </div>${orbit(c, t, 'front')}
     </div>
     <p class="sphere__hint t-meta">${esc(t.ui.sphereHint)}</p>
   </div>`;
@@ -470,6 +504,46 @@ function project(p, i, c, t) {
       </div>`;
 
   return sheet({ id: p.id, cls: 'sheet--project', bar, body, t });
+}
+
+// Panel projektu z orbity (#orbita): ten sam układ co panele projektów - po lewej kadr 4:5 na wideo
+// (na razie zaślepka), po prawej nazwa, hasło, opis, zakres i narzędzia. [do uzupełnienia] treść w content.js.
+function orbitProject(c, t) {
+  const o = c.orbit, to = t.orbit;
+  if (!o || !to) return '';
+  const v = o.video, real = v.src && isReal(v.src);
+  const media = real
+    ? `<video src="${esc(v.src)}" poster="${esc(v.poster)}" width="${v.w}" height="${v.h}" muted loop playsinline preload="none" aria-label="${esc(to.video)}"></video>`
+    : `<img class="${mono(v.poster).trim()}" src="${esc(v.poster)}" width="${v.w}" height="${v.h}" alt="${esc(to.video)}" loading="lazy" decoding="async">`;
+  const tools = (o.tools ?? []).map(clean).filter(Boolean);
+  const scope = (to.meta ?? []).map(clean).filter(Boolean);
+  const row = (label, value) => value ? `
+            <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd>${value}</dd></div>` : '';
+  const go = url(o.href) !== '#'
+    ? `<a class="link-u pj__go--site" href="${esc(o.href)}" target="_blank" rel="noopener">${esc(t.ui.projectSite)} ↗\uFE0E</a>`
+    : `<span class="pj__soon pj__go--site">${esc(t.ui.projectSite)} <span class="t-meta">${esc(t.ui.soon)}</span></span>`;
+  const bar = `
+      <svg class="sygnet sheet__sygnet orbit-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><ellipse cx="10" cy="10" rx="9" ry="3.2" transform="rotate(-35 10 10)"/><circle cx="14.6" cy="6.4" r="1.6"/></svg>
+      <span class="t-meta sheet__no">00</span>
+      <span class="t-meta sheet__year">${esc(to.type)}</span>`;
+  const body = `
+      <div class="pj">
+        <div class="pj__media">
+        <figure class="sheet__video sheet__video--4x5 media" style="--ratio:${v.w} / ${v.h}; --ar:${(v.w / v.h).toFixed(4)}">
+          ${media}
+        </figure>
+          <p class="pj__link pj__link--top">${go}</p>
+        </div>
+        <div class="pj__info">
+          <h2 id="${o.id}-title" class="t-name pj__title">${esc(to.title)}</h2>
+          <p class="t-text pj__tagline">${esc(to.tagline)}</p>
+          <p class="t-text t-muted pj__lead">${esc(to.lead)}</p>
+          <dl class="pj__rows">${row(t.ui.scope, esc(scope.join(' · ')))}${row(t.ui.tools, esc(tools.join(' · ')))}
+          </dl>
+          <p class="pj__link pj__link--end">${go}</p>
+        </div>
+      </div>`;
+  return sheet({ id: o.id, cls: 'sheet--project sheet--orbit', bar, body, t });
 }
 
 // twarda spacja po jednoliterowych słowach (a, i, o, u, w, z) - nie zostają na końcu linii
@@ -778,7 +852,7 @@ export function render(content, lang) {
 <main id="tresc" class="home__main">${hero(c, t)}${work(c, t)}${process(t)}${recommendations(c, t, lang)}
 </main>${footer(c, t)}${sphere(c, t)}${colophon(c, t)}
 </div>${scrollnav(c, t)}
-<div class="sheets">${c.projects.map((p, i) => project(p, i, c, t)).join('')}${tools(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
+<div class="sheets">${c.projects.map((p, i) => project(p, i, c, t)).join('')}${orbitProject(c, t)}${tools(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
 </div>
 `;
 }
