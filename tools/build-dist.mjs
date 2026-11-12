@@ -38,8 +38,11 @@ await copyDir(root);
 
 // Style wpisane w strony (index, en, 404) zamiast <link> do styles.css: bez osobnego zapytania, które
 // wstrzymuje pierwsze malowanie. Adresy w url() od korzenia, bo ten sam CSS trafia też do /en/ i strony 404.
+// Cudzysłów w osobnej grupie bez cofania: inaczej url("data:…") dostawało „/” przed cudzysłowem
+// (url(/"data:…), a przeglądarka odrzucała resztę arkusza (strona bez układu, widoczne elementy z druku).
 const css = (await readFile(join(out, 'styles.css'), 'utf8'))
-  .replace(/url\((["']?)(?!data:|https?:|#|\/)/g, 'url($1/');
+  .replace(/url\((["']?)(?!["']|data:|https?:|#|\/)/g, 'url($1/');
+if (/url\(\/["']/.test(css)) throw new Error('styles.css: zepsuty adres w url() po przepisaniu ścieżek');
 for (const page of ['index.html', 'en/index.html', '404.html']) {
   const file = join(out, page), html = await readFile(file, 'utf8');
   const link = /<link rel="stylesheet" href="(?:\.\.\/|\/)?styles\.css">/;
