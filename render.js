@@ -305,18 +305,10 @@ function orbit(c, t, layer) {
   if (!o || !to) return '';
   if (layer === 'back') return `
       <svg class="orbit orbit--back" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="orbit__line orbit__line--back" d="${orbitArc(1)}"/><path class="orbit__line" d="${orbitArc(0)}"/></svg>`;
+  // Kropka: zwykły link HTML nad sferą (pozycja w % pudełka sfery); kropka i pierścień to ::before / ::after w CSS
   const [x, y] = orbitPoint(ORBIT.dot * Math.PI).map(v => v.toFixed(2));
   return `
-      <svg class="orbit orbit--front" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-        <a class="orbit__comet" href="#${o.id}" tabindex="-1" aria-label="${esc(to.label)}">
-          <title>${esc(to.title)}</title>
-          <g transform="translate(${x} ${y})">
-            <circle class="orbit__hit" r="5"/>
-            <circle class="orbit__pulse" r="1.4"/>
-            <circle class="orbit__dot" r="1.4"/>
-          </g>
-        </a>
-      </svg>`;
+      <a class="orbit__comet" href="#${o.id}" tabindex="-1" aria-label="${esc(to.label)}" title="${esc(to.title)}" style="left:${x}%;top:${y}%"></a>`;
 }
 
 // Sfera (desktop): siatka z okręgów kreską 1 px (6 południków, 5 równoleżników) i karty projektów 4:5
@@ -519,12 +511,13 @@ function orbitProject(c, t) {
   const scope = (to.meta ?? []).map(clean).filter(Boolean);
   const row = (label, value) => value ? `
             <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd>${value}</dd></div>` : '';
+  // Link do strony projektu tylko, gdy jest prawdziwy adres (bez „wkrótce” - strona i tak ma budżet DOM)
   const go = url(o.href) !== '#'
-    ? `<a class="link-u pj__go--site" href="${esc(o.href)}" target="_blank" rel="noopener">${esc(t.ui.projectSite)} ↗\uFE0E</a>`
-    : `<span class="pj__soon pj__go--site">${esc(t.ui.projectSite)} <span class="t-meta">${esc(t.ui.soon)}</span></span>`;
+    ? `
+          <p class="pj__link pj__link--end"><a class="link-u pj__go--site" href="${esc(o.href)}" target="_blank" rel="noopener">${esc(t.ui.projectSite)} ↗\uFE0E</a></p>`
+    : '';
   const bar = `
-      <svg class="sygnet sheet__sygnet orbit-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><ellipse cx="10" cy="10" rx="9" ry="3.2" transform="rotate(-35 10 10)"/><circle cx="14.6" cy="6.4" r="1.6"/></svg>
-      <span class="t-meta sheet__no">00</span>
+      <span class="sygnet sheet__sygnet orbit-mark" aria-hidden="true"></span>
       <span class="t-meta sheet__year">${esc(to.type)}</span>`;
   const body = `
       <div class="pj">
@@ -532,15 +525,13 @@ function orbitProject(c, t) {
         <figure class="sheet__video sheet__video--4x5 media" style="--ratio:${v.w} / ${v.h}; --ar:${(v.w / v.h).toFixed(4)}">
           ${media}
         </figure>
-          <p class="pj__link pj__link--top">${go}</p>
         </div>
         <div class="pj__info">
           <h2 id="${o.id}-title" class="t-name pj__title">${esc(to.title)}</h2>
           <p class="t-text pj__tagline">${esc(to.tagline)}</p>
           <p class="t-text t-muted pj__lead">${esc(to.lead)}</p>
           <dl class="pj__rows">${row(t.ui.scope, esc(scope.join(' · ')))}${row(t.ui.tools, esc(tools.join(' · ')))}
-          </dl>
-          <p class="pj__link pj__link--end">${go}</p>
+          </dl>${go}
         </div>
       </div>`;
   return sheet({ id: o.id, cls: 'sheet--project sheet--orbit', bar, body, t });

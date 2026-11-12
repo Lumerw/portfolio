@@ -827,7 +827,6 @@ img.recs__avatar { border-color: var(--hair); object-fit: cover; background: var
   pointer-events: none;
   fill: none;
 }
-.orbit--front { z-index: 2; }
 .orbit__line {
   stroke: var(--ink);
   stroke-width: var(--hairline);
@@ -835,29 +834,44 @@ img.recs__avatar { border-color: var(--hair); object-fit: cover; background: var
   opacity: .45;
 }
 .orbit__line--back { opacity: .2; stroke-dasharray: 3 4; }
-.orbit__comet { pointer-events: auto; cursor: pointer; }
-.orbit__hit { fill: transparent; }
-.orbit__dot { fill: var(--accent); transition: transform var(--t-swap) var(--ease); transform-box: fill-box; transform-origin: center; }
-.orbit__pulse {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: var(--hairline);
-  vector-effect: non-scaling-stroke;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: orbit-pulse 2.4s var(--ease) infinite;
+/* Kropka (rakieta): link 28 px (pole kliknięcia) nad sferą, w środku kropka i pulsujący pierścień */
+.orbit__comet {
+  --dot: calc(var(--d) * .028);
+  position: absolute;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  cursor: pointer;
 }
-.orbit__comet:hover .orbit__dot, .orbit__comet:focus-visible .orbit__dot { transform: scale(1.5); }
+.orbit__comet::before, .orbit__comet::after {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2);
+  border-radius: 50%;
+}
+.orbit__comet::before { content: ""; background: var(--accent); transition: transform var(--t-swap) var(--ease); }
+.orbit__comet::after { content: ""; border: var(--hairline) solid var(--accent); animation: orbit-pulse 2.4s var(--ease) infinite; }
+.orbit__comet:hover::before, .orbit__comet:focus-visible::before { transform: scale(1.5); }
 @keyframes orbit-pulse {
   0%   { transform: scale(1);   opacity: .7; }
   100% { transform: scale(3.6); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .orbit__pulse { animation: none; opacity: 0; }
+  .orbit__comet::after { animation: none; opacity: 0; }
 }
-/* Znak panelu #orbita w pasku (zamiast sygnetu marki) */
-.orbit-mark { fill: none; stroke: currentColor; stroke-width: 1; color: var(--ink); }
-.orbit-mark circle { fill: currentColor; stroke: none; }
+/* Znak panelu #orbita w pasku (zamiast sygnetu marki): pochylona orbita z kropką */
+.orbit-mark {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cellipse cx='10' cy='10' rx='9' ry='3.2' transform='rotate(-35 10 10)' fill='none' stroke='%23111' stroke-width='1'/%3E%3Ccircle cx='2.9' cy='14.4' r='1.6' fill='%23111'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .orbit-mark { filter: invert(1); }
 
 /* Podpis pod sferą poza układem - środek sfery = dokładnie środek ekranu */
 .sphere__hint { position: absolute; top: calc(50% + var(--d) / 2 + var(--s-4)); left: 0; right: 0; text-align: center; }
