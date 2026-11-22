@@ -386,6 +386,10 @@ html[lang="en"] .lang [data-lang="en"] { color: var(--ink); }
 }
 @media (min-width: 1024px) and (min-height: 640px) {
   html { scroll-snap-type: y mandatory; }
+  /* Do pierwszego ruchu użytkownika bez przyciągania (klasę ustawia skrypt w <head>, zdejmuje main.js):
+     Safari na iPadzie przy odświeżeniu (przywrócenie pozycji, zmiana paska adresu) traktował drobny ruch strony
+     jak przewinięcie w dół i przyciągał do drugiej sekcji */
+  html.snap-wait { scroll-snap-type: none; }
 }
 
 /* Awatar + trzy szybko zmieniające się ikony kreską (jak wcześniej przy znaku).

@@ -479,6 +479,17 @@ function scrollToSection(sec) {
   requestAnimationFrame(done);
 }
 
+/* Przyciąganie sekcji włącza się dopiero przy pierwszym geście przewijania (dotyk, kółko, klawisz) - do tego czasu
+   ruch strony robi tylko przeglądarka (przywrócenie pozycji po odświeżeniu, zmiana paska Safari) i nie może
+   przeskoczyć do następnej sekcji. W miejscu, w którym strona stoi, nic się nie przesuwa. Klik myszą nie włącza
+   (nie przewija, a przeliczenie stylu spowalniałoby pierwsze otwarcie panelu). */
+const SNAP_GESTURES = ['touchstart', 'wheel', 'keydown'];
+const startSnap = () => {
+  root.classList.remove('snap-wait');
+  for (const t of SNAP_GESTURES) removeEventListener(t, startSnap, { capture: true });
+};
+for (const t of SNAP_GESTURES) addEventListener(t, startSnap, { capture: true, passive: true });
+
 addEventListener('hashchange', syncSheet);
 syncSheet();
 syncScrollnav();

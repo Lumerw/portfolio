@@ -28,6 +28,8 @@
   <meta name="theme-color" content="#FAFAF7">
   <!-- Zapisany tryb (jasny/ciemny) przed pierwszym malowaniem - bez mignięcia -->
   <script>try { const t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}</script>
+  <!-- Przyciąganie sekcji (scroll snap) dopiero od pierwszego ruchu użytkownika - main.js zdejmuje snap-wait -->
+  <script>document.documentElement.classList.add('snap-wait');</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
