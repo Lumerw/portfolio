@@ -341,7 +341,7 @@ export const pl = {
       },
       problem: '[Problem: 2-3 zdania.]',
       solution: 'Rozmowy wideo 1:1 (30 albo 60 minut) słuchaczy z ekspertami z 5+ lat praktyki. Darmowe konto i płatność przez Escrow.',
-      result: '[Efekt: 1-2 zdania lub liczby.] W planach: płatności Stripe, ekspansja na Ukrainę i rynek kreatywny Europy Wschodniej.',
+      result: '[Efekt: 1-2 zdania lub liczby.]',
       alt: {
         video: 'teraz - animacja: baza ekspertów z branży kreatywnej - szukasz eksperta albo sam nim zostajesz; społeczność i rozmowa wideo 1:1',
         logo: 'teraz - logo',
@@ -381,8 +381,8 @@ export const pl = {
       },
     },
   },
-  // Projekt na orbicie (shared.orbit) - [do uzupełnienia] prawdziwa nazwa i opis
-  orbit: {
+  // Projekt na orbicie (shared.orbit) - UKRYTY 10.12.2026 (zaślepki widoczne na stronie). Żeby włączyć: zmień orbitDraft na orbit.
+  orbitDraft: {
     title: 'Patent rakiety',                          // [do uzupełnienia]
     type: 'wizualizacja patentu',                     // w pasku panelu, jak typ projektu
     tagline: '[Hasło projektu - do uzupełnienia]',
@@ -397,11 +397,14 @@ export const pl = {
     bio: 'Projektuję identyfikacje, strony i produkty cyfrowe - od pomysłu, przez ciągłe testowanie, do wdrożenia. Prowadzę loom.studio, a od 2025 roku pracuję jako AI designer w Promotraffic.',
     experience: [
       { year: '2025.05 - teraz', place: 'Promotraffic', role: 'AI designer' },
-      { year: '2022.01 - teraz', place: 'loom.studio', role: 'projektant' },
+      { year: '2022.01 - teraz', place: 'loom.studio', role: 'założyciel i projektant' },
+      { year: '2024.01 - 2025.05', place: 'Ancy', role: 'designer' },
+      { year: '2024.01 - 2025.05', place: 'Youniversity', role: 'AI designer' },
+      { year: '2024.01 - 2025.05', place: 'Depilacja.pl', role: 'creative designer' },
     ],
     education: '',                   // celowo puste - nie pokazujemy (CV, asystent)
-    languages: '',
-    tools: ['Figma', 'Adobe CC', 'Claude', 'Magnific', 'Cavalry', 'Blender', 'Adtron', 'ClickUp', 'HTML/CSS'],
+    languages: 'polski (ojczysty), angielski (C1)',
+    tools: ['Figma', 'Adobe CC', 'Claude', 'Magnific', 'Cavalry', 'Blender', 'Adtron (rich media)', 'ClickUp', 'HTML/CSS'],
   },
   // Marka osobista w jednym zdaniu - asystent AI (pytania o markę, kolory, fonty)
   brand: 'Moja marka osobista: czerń, biel, cienka linia 1 px, Helvetica i dużo pustej przestrzeni. Kolory i gradienty mają tylko marki projektów, wyjątek - tęczowa poświata asystenta AI.',
@@ -653,6 +656,8 @@ export const pl = {
       { q: 'Czy zajmujesz się też wdrożeniem?', a: 'Tak - projektuję od pomysłu do wdrożenia, żeby powstała działająca rzecz, nie tylko makiety.' },
       { q: 'Jak używasz AI w pracy?', a: 'AI pomaga mi szybko sprawdzić więcej wariantów projektu. Na co dzień pracuję jako AI designer w Promotraffic.' },
       { q: 'Co projektujesz?', a: 'Identyfikacje, strony i produkty cyfrowe. Prowadzę też loom.studio - zautomatyzowane studio projektowe z AI.' },
+      { q: 'Jakie narzędzia AI zbudował Wojciech?', a: 'Sam zbudował z Claude: plugin do Figmy, AI Act checker (sprawdza, czy kreacja wymaga oznaczenia „AI”), checker kontrastu WCAG i asystenta AI tej strony (Claude + Cloudflare Worker). Checkery działają na tej stronie.' },
+      { q: 'Jakie ma doświadczenie w reklamie?', a: 'Od 05.2025 jako AI designer w agencji performance marketingowej projektuje kreacje reklamowe z AI pod kampanie Meta i wiele wariantów do testów A/B (Higgsfield, Magnific, Adobe CC, Claude). Reklamy rich media robi w Adtronie. Wcześniej, w latach 2024-2025: Ancy (designer), Youniversity (AI designer) i Depilacja.pl (creative designer).' },
       { q: 'Jak się skontaktować?', a: 'Najszybciej mailem albo przez kalendarz na stronie: rozmowa online, 30 minut.' },
     ],
     label: 'Twoje pytanie',
@@ -778,7 +783,7 @@ export const en = {
       },
       problem: '[Problem: 2-3 sentences.]',
       solution: '1:1 video calls (30 or 60 minutes) between listeners and experts with 5+ years of practice. A free account and payment via Escrow.',
-      result: '[Result: 1-2 sentences or numbers.] Next: Stripe payments, expansion to Ukraine and the Eastern European creative market.',
+      result: '[Result: 1-2 sentences or numbers.]',
       alt: {
         video: 'teraz - animation: a base of creative industry experts - look for an expert or become one; the community and a 1:1 video call',
         logo: 'teraz - logo',
@@ -818,8 +823,8 @@ export const en = {
       },
     },
   },
-  // Project on the orbit (shared.orbit) - [to fill in] real name and copy
-  orbit: {
+  // Project on the orbit (shared.orbit) - HIDDEN 10.12.2026 (placeholders were visible). To enable: rename orbitDraft to orbit.
+  orbitDraft: {
     title: 'Rocket patent',                           // [to fill in]
     type: 'patent visualisation',
     tagline: '[Project tagline - to fill in]',
@@ -834,11 +839,14 @@ export const en = {
     bio: 'I design identities, websites and digital products - from idea, through continuous testing, to launch. I run loom.studio, and since 2025 I have worked as an AI designer at Promotraffic.',
     experience: [
       { year: '2025.05 - now', place: 'Promotraffic', role: 'AI designer' },
-      { year: '2022.01 - now', place: 'loom.studio', role: 'designer' },
+      { year: '2022.01 - now', place: 'loom.studio', role: 'founder & designer' },
+      { year: '2024.01 - 2025.05', place: 'Ancy', role: 'designer' },
+      { year: '2024.01 - 2025.05', place: 'Youniversity', role: 'AI designer' },
+      { year: '2024.01 - 2025.05', place: 'Depilacja.pl', role: 'creative designer' },
     ],
     education: '',                   // intentionally empty
-    languages: '',
-    tools: ['Figma', 'Adobe CC', 'Claude', 'Magnific', 'Cavalry', 'Blender', 'Adtron', 'ClickUp', 'HTML/CSS'],
+    languages: 'Polish (native), English (C1)',
+    tools: ['Figma', 'Adobe CC', 'Claude', 'Magnific', 'Cavalry', 'Blender', 'Adtron (rich media)', 'ClickUp', 'HTML/CSS'],
   },
   brand: 'My personal brand: black, white, a 1 px line, Helvetica and plenty of empty space. Colour and gradients belong only to project brands, the one exception being the rainbow glow of the AI assistant.',
   checker: {
@@ -1076,6 +1084,8 @@ export const en = {
       { q: 'Do you also build what you design?', a: 'Yes - I design from idea to launch, so you get a working thing, not just mockups.' },
       { q: 'How do you use AI?', a: 'AI helps me test more design options, faster. Day to day I work as an AI designer at Promotraffic.' },
       { q: 'What do you design?', a: 'Identities, websites and digital products. I also run loom.studio - an automated, AI-driven design studio.' },
+      { q: 'Which AI tools has Wojciech built?', a: 'He built them himself with Claude: a Figma plugin, an AI Act checker (does a creative need an "AI" label?), a WCAG contrast checker and the AI assistant on this site (Claude + Cloudflare Worker). The checkers work right on this site.' },
+      { q: 'What is his advertising experience?', a: 'Since 05.2025 he has worked as an AI designer at a performance marketing agency, designing AI-powered ad creatives for Meta campaigns and many variants for A/B tests (Higgsfield, Magnific, Adobe CC, Claude). He builds rich media ads in Adtron. Before that, in 2024-2025: Ancy (designer), Youniversity (AI designer) and Depilacja.pl (creative designer).' },
       { q: 'How can I get in touch?', a: 'Email is the fastest, or book a call in the calendar on the site: an online call, 30 minutes.' },
     ],
     label: 'Your question',
