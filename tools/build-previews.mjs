@@ -1,10 +1,10 @@
-// Podglądy na sferze dla wierszy „Archiwum prac” i „3D & Motion” (szybko zmieniające się kadry 4:5)
+// Podglądy na sferze dla wierszy „Archiwum prac” i „3D & Motion” (szybko zmieniające się kadry w oryginalnych proporcjach, mieszczą się w 432 × 540)
 // oraz obrazy do PDF portfolio.
 //
 //   node tools/build-previews.mjs <folder z pracami z Google Drive>
 //
-// Archiwum: wybrane prace (ARCHIVE niżej, po numerze z nazwy pliku) → assets/archive/NN.webp (432 × 540,
-// kadr 4:5 ze środka) i private/archive/NN.jpg (pełny kadr do PDF, poza repozytorium).
+// Archiwum: wybrane prace (ARCHIVE niżej, po numerze z nazwy pliku) → assets/archive/NN.webp (do 432 × 540,
+// cały kadr bez przycinania) i private/archive/NN.jpg (pełny kadr do PDF, poza repozytorium).
 // Folder źródłowy podajesz w wierszu poleceń - nie zapisujemy ścieżki do repozytorium.
 // 3D & Motion: kadry z wideo assets/motion/*.mp4 (ffmpeg) → assets/motion/preview/NN.webp i plakaty
 // assets/motion/<nazwa>-poster.webp; klatki 16:9 / 9:16 do PDF → private/motion/.
@@ -33,7 +33,7 @@ async function archive(src) {
     const f = files.find(p => p.split('/').pop().startsWith(`${no}_`));
     if (!f) throw new Error(`brak pliku nr ${no} w ${src}`);
     const n = String(++i).padStart(2, '0');
-    await sharp(f).resize(W, H, { fit: 'cover', position: 'centre' }).webp({ quality: Q }).toFile(join(out, `${n}.webp`));
+    await sharp(f).resize(W, H, { fit: 'inside' }).webp({ quality: Q }).toFile(join(out, `${n}.webp`));
     await sharp(f).resize({ width: 1080, withoutEnlargement: true }).flatten({ background: '#fff' }).jpeg({ quality: 84, mozjpeg: true }).toFile(join(pdf, `${n}.jpg`));
   }
   console.log(`archiwum: ${i} podglądów → assets/archive/, obrazy do PDF → private/archive/`);
@@ -53,14 +53,14 @@ async function motion() {
     await sharp(join(tmp, 'p.jpg')).webp({ quality: 78 }).toFile(join(root, it.poster));
     for (const t of it.stills) frame(v, t, join(pdf, `${name}-${t}.jpg`));
   }
-  // Podgląd na sferze: na zmianę kadry z każdego wideo, wycinek 4:5 ze środka
+  // Podgląd na sferze: na zmianę kadry z każdego wideo, w proporcjach wideo (16:9 / 9:16)
   const rounds = Math.max(...items.map(it => it.stills.length));
   let i = 0;
   for (let r = 0; r < rounds; r++) for (const it of items) {
     const t = it.stills[r];
     if (t == null) continue;
     frame(join(root, it.src), t, join(tmp, 'f.jpg'));
-    await sharp(join(tmp, 'f.jpg')).resize(W, H, { fit: 'cover' }).webp({ quality: Q }).toFile(join(prev, `${String(++i).padStart(2, '0')}.webp`));
+    await sharp(join(tmp, 'f.jpg')).resize(W, H, { fit: 'inside' }).webp({ quality: Q }).toFile(join(prev, `${String(++i).padStart(2, '0')}.webp`));
   }
   rmSync(tmp, { recursive: true, force: true });
   console.log(`3D & Motion: ${items.length} plakaty, ${i} kadrów podglądu → assets/motion/`);

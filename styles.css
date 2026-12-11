@@ -2083,6 +2083,12 @@ li.reveal { display: list-item; }
 
 /* Karty archiwum i 3D na sferze: szybki pokaz kadrów (main.js podmienia src) - bez przejścia, jak przewijane slajdy */
 .sphere__flip { background: var(--paper); }
+/* …w oryginalnych formatach (16:9, 9:16, plakaty, banery): karta bez ramki i tła, kadr dopasowany do niej bez przycinania,
+   nieaktywna przygaszona przezroczystością (welon papieru zasłaniałby sferę w pustych polach karty) */
+.sphere__card:has(.sphere__flip) { background: transparent; outline-color: transparent; }
+.sphere__card:has(.sphere__flip) .sphere__media::after { display: none; }
+.sphere__card img.sphere__flip { object-fit: contain; background: none; opacity: .55; transition: opacity var(--t-swap) var(--ease); }
+.sphere__card.is-active img.sphere__flip, .sphere__card:hover img.sphere__flip { opacity: 1; }
 
 /* ==========================================================================
    Panel 3D & Motion (#motion): desktop - dwa 16:9 jedno pod drugim, obok 9:16 na ich wysokość;
@@ -2096,12 +2102,17 @@ li.reveal { display: list-item; }
 .mo__item--tall .mo__video { width: min(100%, 420px); margin-inline: auto; }
 .mo__title { display: block; margin-bottom: 2px; color: var(--ink); font-size: var(--fs-text, 15px); font-weight: var(--fw-regular); }
 @media (min-width: 900px) {
-  /* szerokość tak, żeby oba 16:9 z podpisami mieściły się na wysokości ekranu (bez przewijania od ~800 px) */
-  .mo__grid { grid-template-columns: minmax(0, 1fr) minmax(0, .6fr); grid-template-areas: "a t" "c t"; align-items: stretch; }
-  .mo { max-width: max(640px, calc((100dvh - 430px) * 1.42 + 32px)); }
+  /* Dwa 16:9 jedno pod drugim, obok prawdziwe 9:16. Szerokość kolumny 9:16 (--tw) liczona tak, żeby dół smoka
+     wypadał równo z dołem drugiego 16:9 (podpisy obu w jednej linii):
+       wysokość 9:16 = tw·16/9 = 2·A·9/16 + k, A = W − gap − tw, k = 8 (odstęp) + 43 (podpis 1. wideo) + 32 (gap)
+       → tw = (0,6328·(W − 32) + 0,5625·k) / 1,6328. Podpis 1. wideo ma stałą wysokość (tytuł + jedna linia). */
+  /* szerokość tak, żeby całość z podpisami mieściła się na wysokości ekranu: W = (wysokość − 420) · 1,4514 − 42 */
+  .mo { max-width: max(640px, calc((100dvh - 420px) * 1.4514 - 42px)); container-type: inline-size; }
+  .mo__grid { --tw: calc((63.28125cqw - 20.25px + 46.6875px) / 1.6328125); grid-template-columns: minmax(0, 1fr) var(--tw); grid-template-areas: "a t" "c t"; align-items: start; }
   .mo__item--a { grid-area: a; }
   .mo__item--c { grid-area: c; }
-  .mo__item--tall { grid-area: t; }
-  /* 9:16 na całą wysokość dwóch 16:9 - kadr wypełnia kolumnę, przycięty po bokach o kilka pikseli najwyżej */
-  .mo__item--tall .mo__video { flex: 1 1 0; width: 100%; aspect-ratio: auto; min-height: 0; }
+  .mo__item--a .mo__cap { height: 43px; overflow: hidden; }
+  /* 9:16 nie rozpycha wierszy siatki (contain: size) - jego podpis może być dłuższy niż podpis Reactora */
+  .mo__item--tall { grid-area: t; contain: size; height: 100%; }
+  .mo__item--tall .mo__video { width: 100%; aspect-ratio: 9 / 16; }
 }

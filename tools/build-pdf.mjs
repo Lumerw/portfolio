@@ -24,8 +24,8 @@ import QRCode from 'qrcode';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8093;
-// okładka, archiwum prac, animacje 3D, rendery 3D, 3 projekty, kontakt
-const EXPECTED_PAGES = 5 + (content.shared.archive ? 1 : 0) + (content.shared.motion ? 2 : 0);
+// okładka, archiwum prac, 3D & Motion, 3 projekty, kontakt
+const EXPECTED_PAGES = 5 + (content.shared.archive ? 1 : 0) + (content.shared.motion ? 1 : 0);   // maks. 7 stron
 const MAX_BYTES = 8 * 1024 * 1024;
 const FORMATS = { '16x9': [1920, 1080], '9x16': [1080, 1920] };
 
@@ -53,7 +53,7 @@ function doc(lang, fmt, dark) {
   const site = c.siteUrl.replace(/\/$/, '');
   const cal = c.booking?.calUsername ? `${site}/${lang === 'en' ? 'en/' : ''}#rozmowa` : (isReal(c.calendly) ? c.calendly : `mailto:${t.email}`);   // kalendarz rozmowy na stronie (30 min)
   const linkedin = c.links.find(l => l.label === 'LinkedIn')?.href;
-  const extraPages = (c.archive ? 1 : 0) + (c.motion ? 2 : 0);
+  const extraPages = (c.archive ? 1 : 0) + (c.motion ? 1 : 0);
   const total = 2 + extraPages + c.projects.length;
   const counter = n => `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   const wide = fmt === '16x9';
@@ -135,7 +135,7 @@ function doc(lang, fmt, dark) {
     </div>
   </section>` : '';
 
-  // Animacje 3D: po 3 klatki z każdej kreacji + QR do wideo na stronie; Rendery 3D: siatka 16:9
+  // 3D & Motion: jedna strona - po jednym kadrze z każdej kreacji (shared.motion.pdf), z podpisem, i QR do wideo
   const m = c.motion, tm = t.motion;
   const qr = qrSvg[lang];
   const motionPages = m && tm ? `
@@ -143,28 +143,20 @@ function doc(lang, fmt, dark) {
     <header class="bar"><img src="${esc(m.icon)}" alt=""><span>02</span><span>${esc(U.motionType)}</span><span class="bar__right">${counter(3)}</span></header>
     <div class="sec__body sec__body--motion">
       <div class="sec__text">
-        <h2 class="pj__title">${esc(tm.pdfTitle)}</h2>
+        <h2 class="pj__title">${esc(tm.title)}</h2>
         <p class="pj__lead">${esc(tm.lead.split('. ')[0])}.</p>
         <a class="qr" href="${esc(qr.href)}"><span class="qr__code">${qr.svg}</span><span class="qr__label">${esc(tm.pdfQr)} ↗<br><span class="meta">${esc(qr.href.replace(/^https?:\/\//, ''))}</span></span></a>
       </div>
-      <div class="reels">${m.items.map(it => {
-        const tx = tm.items[it.id], name = it.src.split('/').pop().replace('.mp4', '');
+      <div class="shots">${m.items.map(it => {
+        const tx = tm.items[it.id];
         return `
-        <div class="reels__row">
-          <p class="reels__cap"><span class="reels__title">${esc(tx.title)}</span><span class="meta">${esc(it.tools.join(' · '))}<br>${esc(tx.role)}</span></p>
-          <a class="reels__frames" href="${esc(qr.href)}">${it.stills.slice(0, 3).map(sec => `<img class="${it.h > it.w ? 'tall' : ''}" src="private/motion/${name}-${sec}.jpg" alt="">`).join('')}</a>
-        </div>`;
+        <a class="shot${it.h > it.w ? ' shot--tall' : ''}" href="${esc(qr.href)}">
+          <img src="${esc(it.pdf)}" alt="">
+          <span class="shot__cap"><span class="reels__title">${esc(tx.title)}</span><span class="meta">${esc(it.tools.join(' · '))} · ${esc(tx.role)}</span></span>
+        </a>`;
       }).join('')}
       </div>
     </div>
-  </section>
-  <section class="page sec">
-    <header class="bar"><img src="${esc(m.icon)}" alt=""><span>02</span><span>${esc(U.motionType)}</span><span class="bar__right">${counter(4)}</span></header>
-    <div class="sec__head">
-      <h2 class="pj__title">${esc(tm.rendersTitle)}</h2>
-      <p class="pj__lead">${esc(tm.rendersLead)}</p>
-    </div>
-    <div class="renders">${m.renders.map(n => `<img src="private/renders/${n}.jpg" alt="">`).join('')}</div>
   </section>` : '';
 
   const links = c.links.filter(l => isReal(l.href));

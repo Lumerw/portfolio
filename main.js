@@ -104,14 +104,15 @@ function activate(id) {
 /* Szybki pokaz kadrów na kartach archiwum prac i 3D & Motion (img.sphere__flip[data-frames]): gra karta aktywna
    w sekcji Portfolio (wiersz pod kursorem / focusem) albo karta pod kursorem w trybie logo. Kadry wczytują się
    przy pierwszym pokazie. Przy ograniczonym ruchu stoi pierwszy kadr. */
-const FLIP_MS = 380;
+// tempo pokazu: archiwum prac co 0,65 s, 3D & Motion co 3 s (domyślnie 0,65 s)
+const FLIP_MS = { motion: 3000 }, FLIP_DEFAULT = 650;
 const flips = new Map();   // img → { frames, i, timer }
 function playFlip(img, on) {
   let f = flips.get(img);
   if (!f) { f = { frames: JSON.parse(img.dataset.frames || '[]').map(abs), i: 0, timer: 0, loaded: false }; flips.set(img, f); }
   if (on && !f.timer && f.frames.length > 1 && !reduceMotion.matches) {
     if (!f.loaded) { f.loaded = true; for (const src of f.frames) { const im = new Image(); im.decoding = 'async'; im.src = src; } }
-    f.timer = setInterval(() => { f.i = (f.i + 1) % f.frames.length; img.src = f.frames[f.i]; }, FLIP_MS);
+    f.timer = setInterval(() => { f.i = (f.i + 1) % f.frames.length; img.src = f.frames[f.i]; }, FLIP_MS[img.closest('[data-project]')?.dataset.project] ?? FLIP_DEFAULT);
   } else if (!on && f.timer) {
     clearInterval(f.timer); f.timer = 0; f.i = 0; img.src = f.frames[0];
   }

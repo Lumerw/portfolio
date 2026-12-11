@@ -238,3 +238,20 @@ img { display: block; }
 :root[data-fmt="16x9"] .sec__body--motion { grid-template-columns: 400px minmax(0, 1fr); gap: 64px; }
 :root[data-fmt="16x9"] .sec__body--motion .reels { --fh: 168px; }
 :root[data-fmt="16x9"] .sec__body--motion .reels__row { grid-template-columns: 260px auto; }
+/* 3D & Motion (jedna strona): jak panel na stronie - dwa kadry 16:9 jeden pod drugim, obok 9:16 (smok) na ich wysokość */
+.shots { --tw: calc((var(--sw) * 1.125 + 12px + var(--cap) + 28px) * .5625); --cap: 54px; display: grid; grid-template-columns: var(--sw) var(--tw); align-items: start; grid-template-areas: "a t" "c t"; gap: 28px; align-content: center; }
+.shot { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.shot:nth-child(1) { grid-area: a; }
+.shot:nth-child(2) { grid-area: t; }
+.shot:nth-child(3) { grid-area: c; }
+.shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; box-shadow: 0 0 0 1px var(--hair); }
+.shot--tall img { aspect-ratio: 9 / 16; }
+.shot__cap { display: grid; gap: 4px; font-size: 20px; line-height: 1.35; }
+.shot__cap .meta { font-size: 16px; }
+/* podpis 1. kadru ma stałą wysokość, więc dół 9:16 wypada równo z dołem drugiego 16:9 (--tw wyżej) */
+.shot:nth-child(1) .shot__cap { height: var(--cap); overflow: hidden; }
+.shot--tall { contain: size; height: 100%; }
+.shot--tall .shot__cap { max-width: 22em; }
+:root[data-fmt="16x9"] .shots { --sw: 490px; }
+:root[data-fmt="9x16"] .shots { --sw: 520px; }
+:root[data-fmt="9x16"] .sec__body--motion { align-content: center; }

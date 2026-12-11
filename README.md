@@ -174,10 +174,10 @@ Polska strona to `/` (`index.html`), angielska `/en/` (`en/index.html`) - obie z
 ## Portfolio: archiwum i 3D & Motion (od 11.12.2026)
 
 - Sekcja Portfolio: **01 Archiwum prac** (link do Google Drive, `shared.drive`), **02 3D & Motion** (panel `#motion`), etykieta „Product & Brand Design” (`ui.workGroup`), **03-05** projekty; pod listą mały link „pobierz PDF”.
-- Na sferze 5 kart: archiwum i 3D mają znak (logo Drive, ikona „3D” - `assets/icons/3d.svg`) i szybki pokaz kadrów (co 380 ms, `FLIP_MS` w `main.js`) - gra karta aktywna w sekcji Portfolio albo pod kursorem; przy ograniczonym ruchu stoi pierwszy kadr.
+- Na sferze 5 kart: archiwum i 3D mają znak (logo Drive, ikona 3D - piramida, trójkąt 01 z brandbooka z krawędzią głębi, `assets/icons/3d.svg`) i pokaz kadrów w oryginalnych proporcjach, bez ramki karty (archiwum co 0,65 s, 3D co 3 s - `FLIP_MS` w `main.js`) - gra karta aktywna w sekcji Portfolio albo pod kursorem; przy ograniczonym ruchu stoi pierwszy kadr.
 - Panel `#motion` (`motionPanel()` w `render.js`, `shared.motion` + `pl/en.motion`): 16:9 + 16:9 obok 9:16 na desktopie, jedno pod drugim na telefonie. Wideo ma tylko `data-src` - pobiera się przy pierwszym pokazaniu w otwartym panelu i gra tylko to widoczne (IntersectionObserver). Pliki nie mają ścieżki dźwiękowej, więc bez przycisku dźwięku. Kompresja: `ffmpeg -an -vf scale=1280:-2 -c:v libx264 -crf 27 -preset slow -movflags +faststart`.
 - Hero: obok imienia szara rola (`pl/en.hero.roles`), zmienia się co 1,5 s (`ROLE_MS`); czytnik ekranu czyta listę raz.
-- PDF: okładka (z rolami) → Archiwum prac → Animacje 3D (klatki + QR do `#motion`) → Rendery 3D → teraz → loom.studio → reh.ab → kontakt (z linkami: archiwum, LinkedIn, CV na prośbę mailem). Obrazy archiwum, klatek i renderów są w `private/` (lokalnie) - PDF buduje się tylko na Macu.
+- PDF (maks. 7 stron): okładka (z rolami) → Archiwum prac → 3D & Motion (po jednym kadrze z NightSpot, smoka i Field Reactor, z podpisami, QR do `#motion`) → teraz → loom.studio → reh.ab → kontakt (z linkami: archiwum, LinkedIn, CV na prośbę mailem). Obrazy archiwum, klatek i renderów są w `private/` (lokalnie) - PDF buduje się tylko na Macu.
 
 ## Sfera: logo i karty
 
