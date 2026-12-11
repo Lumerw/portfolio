@@ -21,6 +21,7 @@
     "check-contrast": "node tools/contrast-check.mjs",
     "deck": "node tools/build-deck.mjs",
     "covers": "node tools/build-covers.mjs",
+    "previews": "node tools/build-previews.mjs",
     "cv": "node tools/build-cv.mjs",
     "dist": "node tools/build-dist.mjs",
     "publish-pdf": "node tools/publish-pdf.mjs",

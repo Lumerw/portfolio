@@ -248,6 +248,38 @@ export const shared = {
     tools: ['Blender', 'Adobe CC', 'Cavalry'],      // [potwierdź]
     href: '',                                         // [do uzupełnienia] link, jeśli będzie
   },
+
+  // Archiwum prac (wiersz 01 w Portfolio → folder Google Drive shared.drive). Po najechaniu na wiersz
+  // karta na sferze pokazuje szybki pokaz prac (preview, co FLIP_MS w main.js). Obrazy 432 × 540 WebP
+  // robi `node tools/build-previews.mjs <folder z pracami>`; `from` = numer pliku źródłowego (01_…, 02_…).
+  // PDF bierze pełne kadry z private/archive/NN.jpg (pdf: które z nich trafiają na stronę archiwum).
+  archive: {
+    id: 'archiwum',
+    sphereLogo: { src: 'assets/archive/drive-sphere.svg', w: 64, h: 64, size: .42 },
+    preview: [
+      { from: '01' }, { from: '04' }, { from: '14' }, { from: '18' }, { from: '15' }, { from: '07' }, { from: '30' },
+      { from: '02' }, { from: '12' }, { from: '23' }, { from: '05' }, { from: '16' }, { from: '27' }, { from: '06' },
+      { from: '11' }, { from: '03' }, { from: '09' }, { from: '20' }, { from: '29' }, { from: '13' }, { from: '17' },
+    ].map((p, i) => ({ ...p, src: `assets/archive/${String(i + 1).padStart(2, '0')}.webp` })),
+    pdf: ['04', '01', '05', '10', '03', '07'],   // pozycje z listy preview (1 = pierwsza): Kia, Flügger, Brainer, Kia, Pet Republic, VanityStyle
+  },
+
+  // 3D & Motion (wiersz 02 w Portfolio): klik otwiera panel #motion z trzema kreacjami (wideo bez dźwięku -
+  // pliki nie mają ścieżki audio), najechanie - pokaz kadrów na sferze (preview/NN.webp, build-previews.mjs).
+  // stills: sekundy, z których powstają kadry podglądu i klatki do PDF (private/motion/).
+  motion: {
+    id: 'motion',
+    icon: 'assets/icons/3d.svg',
+    sphereLogo: { src: 'assets/motion/3d-sphere.svg', w: 64, h: 64, size: .5 },
+    items: [
+      { id: 'nightspot', src: 'assets/motion/nightspot-16x9.mp4', poster: 'assets/motion/nightspot-poster.webp', w: 1280, h: 720, stills: [2, 6, 10, 13.5], tools: ['Unreal Engine 5'] },
+      { id: 'smok', src: 'assets/motion/smok-9x16.mp4', poster: 'assets/motion/smok-poster.webp', w: 432, h: 768, stills: [4, 8, 11, 13.5], tools: ['Blender'] },
+      { id: 'reactor', src: 'assets/motion/reactor-16x9.mp4', poster: 'assets/motion/reactor-poster.webp', w: 1280, h: 720, stills: [4, 11, 19, 27], tools: ['Blender', 'Cycles'] },
+    ],
+    preview: Array.from({ length: 12 }, (_, i) => `assets/motion/preview/${String(i + 1).padStart(2, '0')}.webp`),
+    // PDF „Rendery 3D” (private/renders/, tylko lokalnie)
+    renders: ['reactor-exterior', 'reactor-cutaway', 'reactor-fieldlines', 'smok-full', 'smok-head', 'reactor-electrons'],
+  },
 };
 
 export const pl = {
@@ -301,12 +333,17 @@ export const pl = {
     drive: 'Archiwum prac',         // wiersz w Portfolio → folder Google Drive
     education: 'Wykształcenie', certificates: 'Certyfikaty',   // PDF portfolio, okładka
     driveType: 'Google Drive',
+    motion: '3D & Motion',          // wiersz 02 w Portfolio → panel #motion
+    motionType: 'animacje 3D',
+    workGroup: 'Product & Brand Design',   // mała etykieta nad projektami (teraz, loom.studio, reh.ab)
     avatar: 'Zapytaj o mnie - asystent AI',
     sphereHint: 'przeciągnij, żeby obrócić',
     qr: 'wersja www',
   },
   hero: {
     role: 'projektant',                                   // podpis przy imieniu nad hasłem
+    // szary tekst obok imienia, zmienia się co 1,5 s (main.js, ROLE_MS); czytnik ekranu czyta całą listę raz
+    roles: ['AI Designer', 'Brand Designer', 'Motion & 3D Designer', 'Web Designer', 'Product Designer'],
     title: 'Design to to, jak coś działa.',               // hasło (h1)
     line: 'Od pomysłu, przez ciągłe testowanie, aż do finalnego wdrożenia.',
     // telefon: hasło i zdanie zawsze w dwóch liniach - złamane po tym fragmencie (render.js, mobileBreak)
@@ -390,6 +427,26 @@ export const pl = {
     meta: ['wizualizacja 3D', 'animacja', '[do uzupełnienia]'],
     label: 'Projekt na orbicie - otwórz',             // dymek i opis kropki na orbicie
     video: '[Miejsce na wideo - wkrótce]',
+  },
+  // PDF portfolio: strona „Archiwum prac” (shared.archive.pdf)
+  archive: {
+    title: 'Archiwum prac',
+    lead: 'Key visuale, banery, rich media i grafiki do social mediów, m.in. dla Flügger, Kia, Pet Republic, Brainer i VanityStyle. Pełne archiwum jest na Google Drive.',
+    open: 'otwórz archiwum na Google Drive',
+  },
+  // Panel #motion (shared.motion): tytuł, wstęp i podpisy trzech kreacji; pdf* - strony PDF „Animacje 3D” i „Rendery 3D”
+  motion: {
+    pdfTitle: 'Animacje 3D', pdfQr: 'wideo na lumerw.com',
+    rendersTitle: 'Rendery 3D', rendersLead: 'Field Reactor: model urządzenia z patentu, przekrój, linie pola i symulacja elektronów (Blender, Cycles). Smok FOOH: model z bloków do animacji wokół Pałacu Kultury (Blender).',
+    cv: 'CV - wyślę mailem',
+    title: '3D & Motion',
+    lead: 'Animacje i sceny 3D: spot samochodowy w Unreal Engine, FOOH ze smokiem wokół Pałacu Kultury i wizualizacja urządzenia z patentu. Wideo gra bez dźwięku, tylko to, które widać.',
+    tools: 'narzędzia', role: 'rola',
+    items: {
+      nightspot: { title: 'Night Spot - spot samochodowy', role: 'koncepcja, scena, światło i kamera', alt: 'Auto nocą na mokrej ulicy w świetle neonów' },
+      smok: { title: 'FOOH: smok wokół Pałacu Kultury', role: 'koncepcja, model i animacja smoka, wpasowanie w nagranie z drona', note: 'nagranie: Pexels (MART PRODUCTION)', alt: 'Czerwony smok z bloków owija się wokół Pałacu Kultury i Nauki' },
+      reactor: { title: 'Field Reactor - wizualizacja patentu', role: 'model 3D, fizyka pola magnetycznego, animacja', alt: 'Przekrój urządzenia Field Reactor z liniami pola' },
+    },
   },
   about: {
     title: 'O mnie',
@@ -745,12 +802,16 @@ export const en = {
     drive: 'Work archive',
     education: 'Education', certificates: 'Certificates',
     driveType: 'Google Drive',
+    motion: '3D & Motion',
+    motionType: '3D animation',
+    workGroup: 'Product & Brand Design',
     avatar: 'Ask about me - AI assistant',
     sphereHint: 'drag to rotate',
     qr: 'website',
   },
   hero: {
     role: 'designer',
+    roles: ['AI Designer', 'Brand Designer', 'Motion & 3D Designer', 'Web Designer', 'Product Designer'],
     title: 'Design is how it works.',
     line: 'From idea, through continuous testing, all the way to final launch.',
     breaks: { title: 'Design is how', line: 'through continuous testing,' },
@@ -832,6 +893,24 @@ export const en = {
     meta: ['3D visualisation', 'animation', '[to fill in]'],
     label: 'Project on the orbit - open',
     video: '[Video placeholder - coming soon]',
+  },
+  archive: {
+    title: 'Work archive',
+    lead: 'Key visuals, banners, rich media and social media design, for brands such as Flügger, Kia, Pet Republic, Brainer and VanityStyle. The full archive is on Google Drive.',
+    open: 'open the archive on Google Drive',
+  },
+  motion: {
+    pdfTitle: '3D animation', pdfQr: 'videos on lumerw.com',
+    rendersTitle: '3D renders', rendersLead: 'Field Reactor: a model of the patented device, cutaway, field lines and an electron simulation (Blender, Cycles). FOOH dragon: a block-built model animated around the Palace of Culture (Blender).',
+    cv: 'CV - on request by email',
+    title: '3D & Motion',
+    lead: '3D animation and scenes: a car spot in Unreal Engine, a FOOH dragon around the Palace of Culture in Warsaw and a visualisation of a patented device. Videos play muted, only the one in view.',
+    tools: 'tools', role: 'role',
+    items: {
+      nightspot: { title: 'Night Spot - car spot', role: 'concept, scene, lighting and camera', alt: 'A car at night on a wet street lit by neon' },
+      smok: { title: 'FOOH: dragon around the Palace of Culture', role: 'concept, dragon model and animation, match to drone footage', note: 'footage: Pexels (MART PRODUCTION)', alt: 'A red block dragon wrapping around the Palace of Culture and Science' },
+      reactor: { title: 'Field Reactor - patent visualisation', role: '3D model, magnetic field physics, animation', alt: 'Cutaway of the Field Reactor device with field lines' },
+    },
   },
   about: {
     title: 'About',

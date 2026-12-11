@@ -2058,3 +2058,50 @@ li.reveal { display: list-item; }
   .is-drawing .symbol .stroke { stroke-dashoffset: 0; }
   .is-drawing .symbol .hanko { opacity: 1; }
 }
+
+/* ==========================================================================
+   Hero: rola obok imienia (pl/en.hero.roles) - zmienia się co 1,5 s (main.js), delikatne wejście od dołu.
+   Ograniczony ruch / bez JS: stoi pierwsza wersja.
+   ========================================================================== */
+.hero__role { display: inline-block; margin-left: var(--s-2); color: var(--ink-3); white-space: nowrap; }
+.hero__role-text.is-in { animation: role-in .42s var(--ease) both; }
+@keyframes role-in { from { opacity: 0; transform: translateY(.45em); } to { opacity: 1; transform: none; } }
+@media (max-width: 479px) { .hero__role { display: block; margin: var(--s-1) 0 0; } }
+@media (prefers-reduced-motion: reduce) { .hero__role-text.is-in { animation: none; } }
+
+/* ==========================================================================
+   Portfolio: archiwum (Drive) i 3D & Motion nad projektami, etykieta grupy, mały link „pobierz PDF”
+   ========================================================================== */
+.index__ext { display: inline-flex; align-items: center; gap: 6px; }
+.index__ext .index__glyph { width: 12px; height: 12px; }
+.index__ext .icon.index__glyph--fill { color: var(--ink-3); }
+.index__group { padding: var(--s-4) 0 var(--s-1); color: var(--ink-3); border-bottom: var(--hairline) solid var(--hair); }
+.index__pdf { margin-top: var(--s-3); }
+.index__dl { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; color: var(--ink-2); border-bottom: var(--hairline) solid transparent; transition: border-color var(--t-swap) var(--ease); }
+.index__dl:hover, .index__dl:focus-visible { border-bottom-color: currentColor; }
+.index__dl .index__glyph { width: 12px; height: 12px; color: currentColor; }
+
+/* Karty archiwum i 3D na sferze: szybki pokaz kadrów (main.js podmienia src) - bez przejścia, jak przewijane slajdy */
+.sphere__flip { background: var(--paper); }
+
+/* ==========================================================================
+   Panel 3D & Motion (#motion): desktop - dwa 16:9 jedno pod drugim, obok 9:16 na ich wysokość;
+   telefon - jedno pod drugim. Gra tylko widoczne wideo (main.js).
+   ========================================================================== */
+.mo { display: grid; gap: var(--s-4); max-width: 1180px; margin-inline: auto; }
+.mo__lead { max-width: 40em; margin-top: calc(var(--s-2) - var(--s-4)); }
+.mo__grid { display: grid; gap: var(--s-4); }
+.mo__item { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+.mo__video { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio); object-fit: cover; background: var(--ink); outline: var(--hairline) solid var(--hair); outline-offset: -1px; }
+.mo__item--tall .mo__video { width: min(100%, 420px); margin-inline: auto; }
+.mo__title { display: block; margin-bottom: 2px; color: var(--ink); font-size: var(--fs-text, 15px); font-weight: var(--fw-regular); }
+@media (min-width: 900px) {
+  /* szerokość tak, żeby oba 16:9 z podpisami mieściły się na wysokości ekranu (bez przewijania od ~800 px) */
+  .mo__grid { grid-template-columns: minmax(0, 1fr) minmax(0, .6fr); grid-template-areas: "a t" "c t"; align-items: stretch; }
+  .mo { max-width: max(640px, calc((100dvh - 430px) * 1.42 + 32px)); }
+  .mo__item--a { grid-area: a; }
+  .mo__item--c { grid-area: c; }
+  .mo__item--tall { grid-area: t; }
+  /* 9:16 na całą wysokość dwóch 16:9 - kadr wypełnia kolumnę, przycięty po bokach o kilka pikseli najwyżej */
+  .mo__item--tall .mo__video { flex: 1 1 0; width: 100%; aspect-ratio: auto; min-height: 0; }
+}

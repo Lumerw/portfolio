@@ -144,7 +144,7 @@ function reel(p, tp, fmt, { eager = false, decorative = false, lite = false } = 
 function indexRow(p, i) {
   return `
         <li ${reveal(i + 3)}>
-          <a class="index__row${i === 0 ? ' is-active' : ''}" href="#${p.id}" data-project="${p.id}" aria-haspopup="dialog">
+          <a class="index__row" href="#${p.id}" data-project="${p.id}" aria-haspopup="dialog">
             <span class="index__no t-meta">${num(i)}</span>
             <span class="index__title">${esc(p.title)}${betaTag(p)}</span>
             <span class="index__year t-meta">${esc(p.type)}</span>
@@ -232,6 +232,14 @@ const mobileBreak = (text, after) => {
   return `${esc(text.slice(0, k))} <br class="br-m">${esc(text.slice(k).trimStart())}`;
 };
 
+// Rola obok imienia (pl/en.hero.roles): szary tekst, który main.js zmienia co 1,5 s. Bez JS i przy ograniczonym
+// ruchu stoi pierwsza wersja. Czytnik ekranu dostaje całą listę raz (visually-hidden), zmiany są aria-hidden.
+function roles(t) {
+  const r = t.hero.roles ?? [];
+  if (!r.length) return '';
+  return ` <span class="hero__role hero__role-text" aria-hidden="true" data-roles="${esc(JSON.stringify(r))}">${esc(r[0])}</span><span class="visually-hidden">${esc(r.join(', '))}</span>`;
+}
+
 function hero(c, t) {
   const linkedin = c.links.find(l => l.label === 'LinkedIn');
   const liHref = linkedin ? url(linkedin.href) : '#';
@@ -255,7 +263,7 @@ function hero(c, t) {
     </div>
     <p class="hero__name"><span ${reveal(0)}>${liHref !== '#'
       ? `<a class="hero__li" href="${esc(liHref)}" target="_blank" rel="me noopener">${esc(c.name)} ${liIcon}<span class="visually-hidden"> - ${esc(t.ui.linkedin)}</span></a>`
-      : esc(c.name)}</span></p>
+      : esc(c.name)}${roles(t)}</span></p>
     <h1 id="hero-title" class="t-name hero__title"><span ${reveal(1)}>${mobileBreak(t.hero.title, t.hero.breaks?.title)}</span></h1>
     <p class="hero__line t-text t-muted"><span ${reveal(2)}>${mobileBreak(t.hero.line, t.hero.breaks?.line)}</span></p>
     <div class="hero__row">
@@ -265,22 +273,38 @@ function hero(c, t) {
   </section>`;
 }
 
-// Sekcja „Portfolio”: projekty (panele), brandbook (panel), PDF. LinkedIn jest przy imieniu w hero.
+// Sekcja „Portfolio”: 01 archiwum prac (Google Drive), 02 3D & Motion (panel #motion), pod etykietą
+// „Product & Brand Design” projekty (panele), pod listą mały link „pobierz PDF”. Najechanie / focus na każdym
+// wierszu obraca sferę do jego karty (data-project, main.js). LinkedIn jest przy imieniu w hero.
 function work(c, t) {
-  const n = c.projects.length;
+  const a = c.archive, m = c.motion, drive = url(c.drive) !== '#';
+  const extra = [
+    drive && a ? `
+        <li ${reveal(3)}>
+          <a class="index__row is-active" href="${esc(c.drive)}" target="_blank" rel="noopener" data-project="${a.id}">
+            <span class="index__no t-meta">01</span>
+            <span class="index__title">${esc(t.ui.drive)}</span>
+            <span class="index__year t-meta index__ext">${driveIcon}${esc(t.ui.driveType)} ↗\uFE0E</span>
+          </a>
+        </li>` : '',
+    m && t.motion ? `
+        <li ${reveal(4)}>
+          <a class="index__row" href="#${m.id}" data-project="${m.id}" aria-haspopup="dialog">
+            <span class="index__no t-meta">${num(drive && a ? 1 : 0)}</span>
+            <span class="index__title">${esc(t.ui.motion)}</span>
+            <span class="index__year t-meta index__ext"><img class="index__glyph mono" src="${esc(m.icon)}" width="14" height="14" alt="">${esc(t.ui.motionType)}</span>
+          </a>
+        </li>` : '',
+  ].filter(Boolean);
+  const off = extra.length;
   return `
   <section id="portfolio" class="work" aria-labelledby="work-title">
     <h2 id="work-title" class="work__title t-name section-title">${esc(t.ui.work)}</h2>
     <nav class="index" aria-label="${esc(t.ui.indexLabel)}">
-      <ul>${c.projects.map(indexRow).join('')}
-${url(c.drive) !== '#' ? `
-        <li ${reveal(n + 4)}>
-          <a class="index__row index__row--sub" href="${esc(c.drive)}" target="_blank" rel="noopener"><span class="index__no">${driveIcon}</span><span class="index__title">${esc(t.ui.drive)}</span><span class="index__year t-meta">${esc(t.ui.driveType)}</span></a>
-        </li>` : ''}
-        <li ${reveal(n + 5)}>
-          <a class="index__row index__row--sub" href="${esc(t.ui.pdfFile)}" download><span class="index__no">${downloadIcon}</span><span class="index__title">${esc(t.ui.download)}</span><span class="index__year t-meta">${esc(t.ui.downloadType)}</span></a>
-        </li>
+      <ul>${extra.join('')}
+        <li class="index__group t-meta" ${reveal(off + 3)}>${esc(t.ui.workGroup)}</li>${c.projects.map((p, i) => indexRow(p, i + off)).join('')}
       </ul>
+      <p class="index__pdf t-meta" ${reveal(off + c.projects.length + 4)}><a class="index__dl" href="${esc(t.ui.pdfFile)}" download>${downloadIcon}${esc(t.ui.download)}</a></p>
     </nav>
   </section>`;
 }
@@ -315,9 +339,9 @@ function orbit(c, t, layer) {
 // (plansze marek - images.a) rozłożone na powierzchni. Ruch: sphere.js. Duplikat linków z indeksu,
 // więc dla czytników ekranu ukryta, karty poza kolejnością tabulacji.
 const CARD_LAT = [10, -14, 6, -8, 14, -4];
-const SPHERE_MARKS = [[60, 4], [180, -2], [300, -6], [36, 42], [84, -40], [156, 44], [204, -46], [276, 40], [324, -38], [0, 64], [120, 58], [240, -62]];
+// 5 kart (archiwum, 3D, 3 projekty) - 8 znaków między nimi (budżet DOM <= 1000)
+const SPHERE_MARKS = [[36, 4], [180, -2], [324, -6], [84, -40], [156, 44], [276, 40], [0, 64], [240, -62]];
 function sphere(c, t) {
-  const n = c.projects.length;
   const meridians = [0, 30, 60, 90, 120, 150].map(d => `
           <span class="sphere__ring" style="--t:rotateY(${d}deg)"></span>`).join('');
   const parallels = [-60, -30, 0, 30, 60].map(lat => {
@@ -339,18 +363,28 @@ function sphere(c, t) {
   // mikroanimację; bez okładki - plansza reel (lite). Gra tylko karta z przodu.
   // Na karcie leży też logo projektu (sphereLogo): poza sekcją Portfolio sfera pokazuje same logo,
   // karta pojawia się po najechaniu (main.js: .home__sphere.is-cards w sekcji Portfolio).
-  const cards = c.projects.map((p, i) => {
-    const inner = p.cover
-      ? `<img src="${esc(coverSrc(p, 'card') ?? coverSrc(p, '4x5'))}" width="1080" height="1350" alt="" loading="lazy" decoding="async">`
-      : p.reel
-        ? reel(p, t.projects[p.id], '4x5', { decorative: true, lite: true })
-        : image(p.images.a, '', '240px', { widths: c.imageWidths });
-    return `
-          <a class="sphere__card${i === 0 ? ' is-active' : ''}" href="#${p.id}" data-project="${p.id}" tabindex="-1" style="--lon:${Math.round((360 / n) * i)}deg;--lat:${CARD_LAT[i % CARD_LAT.length]}deg">
-            <span class="sphere__media">${inner}</span>${p.sphereLogo ? `
-            <span class="sphere__logo" style="--ls:${p.sphereLogo.size ?? .8}"><img class="mono" src="${esc(p.sphereLogo.src)}" width="${p.sphereLogo.w}" height="${p.sphereLogo.h}" alt="" loading="lazy" decoding="async"></span>` : ''}
-          </a>`;
-  }).join('');
+  // Pierwsze dwie karty: archiwum prac (Google Drive) i 3D & Motion - na karcie pierwszy kadr, po najechaniu na
+  // wiersz main.js zmienia kadry (data-frames, szybki pokaz). Na miejscu karty - znak: logo Drive / „3D”.
+  const flip = (id, frames, logo) => frames?.length ? [{ id, logo, inner: `<img class="sphere__flip" src="${esc(frames[0])}" width="432" height="540" alt="" loading="lazy" decoding="async" data-frames="${esc(JSON.stringify(frames))}">` }] : [];
+  const entries = [
+    ...(url(c.drive) !== '#' && c.archive ? flip(c.archive.id, c.archive.preview.map(x => x.src), c.archive.sphereLogo) : []),
+    ...(c.motion && t.motion ? flip(c.motion.id, c.motion.preview, c.motion.sphereLogo) : []),
+    ...c.projects.map(p => ({
+      id: p.id,
+      logo: p.sphereLogo,
+      inner: p.cover
+        ? `<img src="${esc(coverSrc(p, 'card') ?? coverSrc(p, '4x5'))}" width="1080" height="1350" alt="" loading="lazy" decoding="async">`
+        : p.reel
+          ? reel(p, t.projects[p.id], '4x5', { decorative: true, lite: true })
+          : image(p.images.a, '', '240px', { widths: c.imageWidths }),
+    })),
+  ];
+  const n = entries.length;
+  const cards = entries.map((e, i) => `
+          <a class="sphere__card${i === 0 ? ' is-active' : ''}" href="${e.id === c.archive?.id ? esc(c.drive) : `#${e.id}`}"${e.id === c.archive?.id ? ' target="_blank" rel="noopener"' : ''} data-project="${e.id}" tabindex="-1" style="--lon:${Math.round((360 / n) * i)}deg;--lat:${CARD_LAT[i % CARD_LAT.length]}deg">
+            <span class="sphere__media">${e.inner}</span>${e.logo ? `
+            <span class="sphere__logo" style="--ls:${e.logo.size ?? .8}"><img class="mono" src="${esc(e.logo.src)}" width="${e.logo.w}" height="${e.logo.h}" alt="" loading="lazy" decoding="async"></span>` : ''}
+          </a>`).join('');
   return `
   <div class="home__sphere" aria-hidden="true">
     <div class="sphere" data-sphere>${orbit(c, t, 'back')}
@@ -496,6 +530,36 @@ function project(p, i, c, t) {
       </div>`;
 
   return sheet({ id: p.id, cls: 'sheet--project', bar, body, t });
+}
+
+// Panel 3D & Motion (#motion, shared.motion): trzy kreacje - desktop: duże 16:9 i drugie 16:9 jedno pod drugim,
+// obok 9:16 na ich wysokość; telefon: jedna pod drugą. Wideo bez dźwięku (pliki nie mają ścieżki audio), w pętli,
+// z plakatem i preload="none" - gra tylko widoczne (IntersectionObserver w main.js), przy ograniczonym ruchu
+// stoi z kontrolkami. Pod każdym podpis: tytuł, narzędzia, rola.
+function motionPanel(c, t) {
+  const m = c.motion, tm = t.motion;
+  if (!m || !tm) return '';
+  const fig = (it, cls) => {
+    const tx = tm.items[it.id];
+    return `
+        <figure class="mo__item ${cls}">
+          <video class="mo__video" data-src="${esc(it.src)}" poster="${esc(it.poster)}" width="${it.w}" height="${it.h}" style="--ratio:${it.w} / ${it.h}" muted loop playsinline preload="none" aria-label="${esc(tx.alt)}"></video>
+          <figcaption class="mo__cap t-meta"><b class="mo__title">${esc(tx.title)}</b>${esc(it.tools.join(' · '))} · ${esc(tx.role)}${tx.note ? ` · ${esc(tx.note)}` : ''}</figcaption>
+        </figure>`;
+  };
+  const [a, b, d] = m.items;
+  const bar = `
+      <img class="sygnet sheet__sygnet mono" src="${esc(m.icon)}" width="20" height="20" alt="">
+      <span class="t-meta sheet__no">02</span>
+      <span class="t-meta sheet__year">${esc(t.ui.motionType)}</span>`;
+  const body = `
+      <div class="mo">
+        <h2 id="${m.id}-title" class="t-name pj__title">${esc(tm.title)}</h2>
+        <p class="t-text t-muted pj__lead mo__lead">${esc(tm.lead)}</p>
+        <template class="mo__tpl"><div class="mo__grid">${fig(a, 'mo__item--a')}${fig(b, 'mo__item--tall')}${fig(d, 'mo__item--c')}
+        </div></template>
+      </div>`;
+  return sheet({ id: m.id, cls: 'sheet--motion', bar, body, t });
 }
 
 // Panel projektu z orbity (#orbita): ten sam układ co panele projektów - po lewej kadr 4:5 na wideo
@@ -843,7 +907,7 @@ export function render(content, lang) {
 <main id="tresc" class="home__main">${hero(c, t)}${work(c, t)}${process(t)}${recommendations(c, t, lang)}
 </main>${footer(c, t)}${sphere(c, t)}${colophon(c, t)}
 </div>${scrollnav(c, t)}
-<div class="sheets">${c.projects.map((p, i) => project(p, i, c, t)).join('')}${orbitProject(c, t)}${tools(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
+<div class="sheets">${c.projects.map((p, i) => project(p, i, c, t)).join('')}${orbitProject(c, t)}${motionPanel(c, t)}${tools(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
 </div>
 `;
 }

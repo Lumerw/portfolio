@@ -190,3 +190,51 @@ img { display: block; }
 
 /* Znacznik „beta” przy nazwie projektu */
 .beta { display: inline-block; margin-left: 20px; padding: 2px 12px; border: 1px solid var(--ink-3); color: var(--ink-2); font-size: 22px; font-weight: 400; letter-spacing: .02em; vertical-align: .9em; line-height: 1.4; }
+
+/* ---------- Okładka: role pod imieniem (pl/en.hero.roles) ---------- */
+.cover__role { margin-top: calc(6px * var(--k)); font-size: calc(13px * var(--k)); color: var(--ink-3); }
+.cover__name + .cover__role + .cover__title { margin-top: calc(14px * var(--k)); }
+
+/* ---------- Archiwum prac, Animacje 3D, Rendery 3D ---------- */
+.bar__glyph { width: 28px; height: 28px; fill: var(--ink); }
+:root[data-theme="dark"] .bar img { filter: invert(1); }
+.sec__body { flex: 1; min-height: 0; display: grid; margin-top: 40px; gap: 72px; align-items: center; }
+.sec__text { display: flex; flex-direction: column; }
+.sec__cta { margin-top: 40px; --k: 1.4; }
+.sec__head { margin-top: 40px; max-width: 1300px; }
+:root[data-fmt="16x9"] .sec__body { grid-template-columns: 520px minmax(0, 1fr); }
+:root[data-fmt="9x16"] .sec__body { grid-template-rows: auto minmax(0, 1fr); align-items: start; gap: 48px; margin-top: 32px; }
+:root[data-fmt="9x16"] .sec .pj__title { font-size: 52px; }
+:root[data-fmt="9x16"] .sec .pj__lead { font-size: 22px; }
+/* prace w naturalnych proporcjach (stories 9:16, posty 4:5 / 1:1), w rzędach o równej wysokości */
+.gallery { display: flex; flex-wrap: wrap; gap: 24px; align-content: center; }
+.gallery img { height: var(--gh); width: auto; box-shadow: 0 0 0 1px var(--hair); }
+:root[data-fmt="16x9"] .gallery { --gh: 380px; }
+:root[data-fmt="9x16"] .gallery { --gh: 380px; justify-content: flex-start; }
+/* animacje: podpis + 3 klatki w rzędzie; QR do wideo na stronie */
+.reels { display: grid; gap: 36px; }
+.reels__row { display: grid; gap: 16px; align-items: center; }
+:root[data-fmt="16x9"] .reels__row { grid-template-columns: 300px auto; gap: 32px; }
+.reels__cap { display: grid; gap: 8px; font-size: 22px; line-height: 1.4; }
+.reels__cap .meta { font-size: 18px; }
+.reels__title { font-weight: 500; }
+.reels__frames { display: flex; gap: 12px; }
+.reels__frames img { height: var(--fh); width: auto; aspect-ratio: 16 / 9; object-fit: cover; box-shadow: 0 0 0 1px var(--hair); }
+.reels__frames img.tall { aspect-ratio: 9 / 16; }
+:root[data-fmt="16x9"] .reels { --fh: 210px; }
+:root[data-fmt="9x16"] .reels { --fh: 170px; }
+.qr { display: flex; align-items: center; gap: 24px; margin-top: 40px; font-size: 20px; line-height: 1.5; }
+.qr__code { display: block; width: 132px; height: 132px; padding: 10px; background: #FFFFFF; flex: none; }
+.qr__code svg { display: block; width: 100%; height: 100%; }
+.qr .meta { font-size: 17px; }
+/* rendery: siatka 16:9 */
+.renders { flex: 1; min-height: 0; display: grid; gap: 24px; margin-top: 40px; align-content: center; }
+.renders img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; box-shadow: 0 0 0 1px var(--hair); }
+:root[data-fmt="16x9"] .renders { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 60px; }
+:root[data-fmt="9x16"] .renders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* kontakt: archiwum, LinkedIn, CV - zwykłe linki pod przyciskami */
+.contact__more { margin-top: calc(28px * var(--k)); display: flex; flex-wrap: wrap; gap: calc(10px * var(--k)) calc(28px * var(--k)); font-size: calc(15px * var(--k)); }
+/* 16:9 „Animacje 3D”: węższa kolumna tekstu, żeby trzy klatki 16:9 zmieściły się obok podpisu */
+:root[data-fmt="16x9"] .sec__body--motion { grid-template-columns: 400px minmax(0, 1fr); gap: 64px; }
+:root[data-fmt="16x9"] .sec__body--motion .reels { --fh: 168px; }
+:root[data-fmt="16x9"] .sec__body--motion .reels__row { grid-template-columns: 260px auto; }

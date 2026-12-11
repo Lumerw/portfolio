@@ -1023,7 +1023,7 @@ async function layoutGroup(browser) {
       const mid = await read();
       if (top.sh <= top.ih) bad.push(`${lang}: strona się nie przewija (${top.sh})`);
       if (top.sw > top.iw) bad.push(`${lang}: przepełnienie w poziomie ${top.sw}`);
-      if (top.sphere == null || top.cards !== (content?.shared?.projects?.length ?? 3)) bad.push(`${lang}: sfera ${top.sphere == null ? 'brak' : `${top.cards} kart`}`);
+      if (top.sphere == null || top.cards !== (content?.shared?.projects?.length ?? 3) + (content?.shared?.archive ? 1 : 0) + (content?.shared?.motion ? 1 : 0)) bad.push(`${lang}: sfera ${top.sphere == null ? 'brak' : `${top.cards} kart`}`);
       else if (Math.abs(mid.sphere - top.sphere) > 2) bad.push(`${lang}: sfera przesunęła się przy przewijaniu do portfolio (${top.sphere} → ${mid.sphere})`);
       else notes.push(`${lang}: sfera stoi (${top.sphere} px), ${top.cards} karty`);
       if (!top.avatar) bad.push(`${lang}: brak awatara`);

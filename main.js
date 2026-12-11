@@ -85,10 +85,10 @@ app.addEventListener('click', async e => {
 
 /* Indeks → sfera (desktop). Najechanie albo focus z klawiatury na projekcie obraca sferę do jego karty;
    po wyjściu z indeksu sfera znów się powoli kręci. */
-let active = content.shared.projects[0].id;
+let active = app.querySelector('.index__row.is-active[data-project]')?.dataset.project ?? content.shared.projects[0].id;
 
 function activate(id) {
-  if (id === active) return;
+  if (id === active) { sphereApi?.focus(id); return; }   // np. archiwum aktywne od startu, a sfera zdążyła się obrócić
   active = id;
   for (const el of app.querySelectorAll('.index__row[data-project], .sphere__card')) {
     el.classList.toggle('is-active', el.dataset.project === id);
@@ -98,7 +98,37 @@ function activate(id) {
   const media = app.querySelector(`.sphere__card[data-project="${id}"] .sphere__media`);
   restartReel(media);
   showLive(media, id);
+  syncFlip();
 }
+
+/* Szybki pokaz kadrów na kartach archiwum prac i 3D & Motion (img.sphere__flip[data-frames]): gra karta aktywna
+   w sekcji Portfolio (wiersz pod kursorem / focusem) albo karta pod kursorem w trybie logo. Kadry wczytują się
+   przy pierwszym pokazie. Przy ograniczonym ruchu stoi pierwszy kadr. */
+const FLIP_MS = 380;
+const flips = new Map();   // img → { frames, i, timer }
+function playFlip(img, on) {
+  let f = flips.get(img);
+  if (!f) { f = { frames: JSON.parse(img.dataset.frames || '[]').map(abs), i: 0, timer: 0, loaded: false }; flips.set(img, f); }
+  if (on && !f.timer && f.frames.length > 1 && !reduceMotion.matches) {
+    if (!f.loaded) { f.loaded = true; for (const src of f.frames) { const im = new Image(); im.decoding = 'async'; im.src = src; } }
+    f.timer = setInterval(() => { f.i = (f.i + 1) % f.frames.length; img.src = f.frames[f.i]; }, FLIP_MS);
+  } else if (!on && f.timer) {
+    clearInterval(f.timer); f.timer = 0; f.i = 0; img.src = f.frames[0];
+  }
+}
+let flipHover = null;
+function syncFlip() {
+  const cards = app.querySelector('.home__sphere')?.classList.contains('is-cards');
+  for (const img of app.querySelectorAll('.sphere__flip')) {
+    const card = img.closest('.sphere__card');
+    playFlip(img, (cards && card.dataset.project === active) || card === flipHover);
+  }
+}
+app.addEventListener('pointerover', e => {
+  const card = e.target.closest?.('.sphere__card');
+  const next = card?.querySelector('.sphere__flip') ? card : null;
+  if (next !== flipHover) { flipHover = next; syncFlip(); }
+});
 
 /* Sfera z projektami (desktop, sphere.js - ładowany tylko tam, gdzie sfera jest widoczna). */
 let sphereApi = null;
@@ -220,8 +250,34 @@ function syncSheet() {
 
 // Pętla wideo: gra tylko widoczna wersja (16:9 albo 4:5) w otwartym panelu.
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+/* Panel 3D & Motion: wideo ma tylko data-src (nic się nie pobiera przy wejściu na stronę); src dostaje przy
+   pierwszym pokazaniu w otwartym panelu. Gra tylko wideo widoczne w panelu (min. 40%), reszta pauza. */
+let motionIO = null;
+function syncMotion(sheet) {
+  const panel = app.querySelector('.sheet--motion');
+  if (!panel) return;
+  const open = sheet === panel;
+  if (!open) { motionIO?.disconnect(); motionIO = null; for (const v of panel.querySelectorAll('video')) v.pause(); return; }
+  if (motionIO) return;
+  // Siatka wideo jest w <template> (budżet DOM strony) - wstawiana przy pierwszym otwarciu panelu
+  const tpl = panel.querySelector('template.mo__tpl');
+  if (tpl) tpl.replaceWith(tpl.content.cloneNode(true));
+  const body = panel.querySelector('.sheet__body');
+  motionIO = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const v = e.target;
+      if (e.isIntersecting && !v.getAttribute('src')) { v.src = v.dataset.src; v.preload = 'metadata'; }
+      v.controls = reduceMotion.matches;
+      if (e.isIntersecting && !reduceMotion.matches) v.play().catch(() => {});
+      else v.pause();
+    }
+  }, { root: body, threshold: 0.4 });
+  for (const v of panel.querySelectorAll('video')) motionIO.observe(v);
+}
+
 function playVisible(sheet) {
-  if (!sheet) return;
+  syncMotion(sheet);
+  if (!sheet || sheet.classList.contains('sheet--motion')) return;
   for (const v of sheet.querySelectorAll('video')) {
     const visible = v.offsetParent !== null;
     if (visible && !reduceMotion.matches) v.play().catch(() => {});
@@ -451,6 +507,7 @@ function syncScrollnav() {
   if (sph && sph.classList.contains('is-cards') !== cards) {
     sph.classList.toggle('is-cards', cards);
     if (cards) { const m = app.querySelector(`.sphere__card[data-project="${active}"] .sphere__media`); restartReel(m); showLive(m, active); }
+    syncFlip();
   }
 }
 let navRaf = 0;
@@ -604,3 +661,24 @@ app.addEventListener('click', e => {
   askAgent(b.dataset.ask);
   app.querySelector('#agent-q')?.focus({ preventScroll: true });
 });
+
+/* Rola obok imienia w hero (pl/en.hero.roles): co 1,5 s następna wersja z delikatnym wejściem. Czytnik ekranu
+   czyta całą listę raz (ukryty tekst obok), ta etykieta jest aria-hidden. Ograniczony ruch: stoi pierwsza. */
+const ROLE_MS = 1500;
+{
+  const el = app.querySelector('.hero__role-text[data-roles]');
+  const roles = el ? JSON.parse(el.dataset.roles) : [];
+  let i = 0, timer = 0;
+  const tick = () => {
+    if (document.hidden) return;
+    i = (i + 1) % roles.length;
+    el.textContent = roles[i];
+    el.classList.remove('is-in'); void el.offsetWidth; el.classList.add('is-in');
+  };
+  const sync = () => {
+    clearInterval(timer); timer = 0;
+    if (reduceMotion.matches) { i = 0; el.textContent = roles[0]; el.classList.remove('is-in'); return; }
+    timer = setInterval(tick, ROLE_MS);
+  };
+  if (roles.length > 1) { sync(); reduceMotion.addEventListener('change', sync); }
+}

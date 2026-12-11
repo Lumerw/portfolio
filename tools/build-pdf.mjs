@@ -20,10 +20,12 @@ import { typo } from './typo.mjs';
 import { content } from '../content.js';
 import { clean, DRIVE_D, coverSrc } from '../render.js';
 import { sphere } from './sphere-svg.mjs';
+import QRCode from 'qrcode';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8093;
-const EXPECTED_PAGES = 5;   // okładka, 3 projekty, kontakt
+// okładka, archiwum prac, animacje 3D, rendery 3D, 3 projekty, kontakt
+const EXPECTED_PAGES = 5 + (content.shared.archive ? 1 : 0) + (content.shared.motion ? 2 : 0);
 const MAX_BYTES = 8 * 1024 * 1024;
 const FORMATS = { '16x9': [1920, 1080], '9x16': [1080, 1920] };
 
@@ -38,13 +40,21 @@ const icon = {
   mail: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9"/><path d="M2 4l6 5 6-5"/></svg>',
 };
 
+// QR do panelu 3D & Motion na stronie (wideo), osobno dla PL i EN
+const qrSvg = {};
+for (const lang of ['pl', 'en']) {
+  const href = `${content.shared.siteUrl.replace(/\/$/, '')}/${lang === 'en' ? 'en/' : ''}#${content.shared.motion?.id ?? 'motion'}`;
+  qrSvg[lang] = { href, svg: await QRCode.toString(href, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#111111', light: '#0000' } }) };
+}
+
 function doc(lang, fmt, dark) {
   const c = content.shared, t = content[lang], U = t.ui;
   const [W, H] = FORMATS[fmt];
   const site = c.siteUrl.replace(/\/$/, '');
   const cal = c.booking?.calUsername ? `${site}/${lang === 'en' ? 'en/' : ''}#rozmowa` : (isReal(c.calendly) ? c.calendly : `mailto:${t.email}`);   // kalendarz rozmowy na stronie (30 min)
   const linkedin = c.links.find(l => l.label === 'LinkedIn')?.href;
-  const total = 2 + c.projects.length;
+  const extraPages = (c.archive ? 1 : 0) + (c.motion ? 2 : 0);
+  const total = 2 + extraPages + c.projects.length;
   const counter = n => `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   const wide = fmt === '16x9';
   // Sfera: to samo miejsce na okładce i na stronie kontaktu - duża, w prawym górnym rogu, przycięta górą i prawą krawędzią
@@ -65,6 +75,7 @@ function doc(lang, fmt, dark) {
     <div class="cover__text">
       <div class="cover__avatar"><img src="${esc(c.avatar.photo)}" alt=""></div>
       <p class="cover__name">${linkedin ? `<a href="${esc(linkedin)}">${esc(c.name)}</a> <a href="${esc(linkedin)}" aria-label="LinkedIn"><span class="li"></span></a>` : esc(c.name)}</p>
+      ${t.hero.roles?.length ? `<p class="cover__role">${esc(t.hero.roles.join(' · '))}</p>` : ''}
       <h1 class="cover__title">${esc(t.hero.title)}</h1>
       <p class="cover__line">${esc(t.hero.line)}</p>
       <p class="buttons">
@@ -95,7 +106,7 @@ function doc(lang, fmt, dark) {
     const row = (label, value) => (value ? `<div class="pj__row"><dt>${esc(label)}</dt><dd>${value}</dd></div>` : '');
     return `
   <section class="page">
-    <header class="bar"><img src="${esc(p.sygnet.src)}" alt=""><span>${num(i)}</span><span>${esc(p.type)}</span><span class="bar__right">${counter(i + 2)}</span></header>
+    <header class="bar"><img src="${esc(p.sygnet.src)}" alt=""><span>${num(i + extraPages - (c.motion ? 1 : 0))}</span><span>${esc(p.type)}</span><span class="bar__right">${counter(i + 2 + extraPages)}</span></header>
     <div class="pj">
       <figure class="pj__media"><img src="${esc(coverSrc(p, '4x5', lang))}" alt=""></figure>
       <div class="pj__info">
@@ -109,6 +120,53 @@ function doc(lang, fmt, dark) {
   </section>`;
   }).join('');
 
+  // Archiwum prac: 4-6 prac (KV, banery, social) w naturalnych proporcjach + link do Drive
+  const driveBtn = `<a class="button" href="${esc(c.drive)}"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="${DRIVE_D}"/></svg>${esc(t.archive?.open ?? U.drive)}</a>`;
+  const archivePage = c.archive && t.archive ? `
+  <section class="page sec">
+    <header class="bar"><svg class="bar__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="${DRIVE_D}"/></svg><span>01</span><span>${esc(U.driveType)}</span><span class="bar__right">${counter(2)}</span></header>
+    <div class="sec__body">
+      <div class="sec__text">
+        <h2 class="pj__title">${esc(t.archive.title)}</h2>
+        <p class="pj__lead">${esc(t.archive.lead)}</p>
+        <p class="sec__cta">${driveBtn}</p>
+      </div>
+      <div class="gallery">${c.archive.pdf.map(n => `<img src="private/archive/${n}.jpg" alt="">`).join('')}</div>
+    </div>
+  </section>` : '';
+
+  // Animacje 3D: po 3 klatki z każdej kreacji + QR do wideo na stronie; Rendery 3D: siatka 16:9
+  const m = c.motion, tm = t.motion;
+  const qr = qrSvg[lang];
+  const motionPages = m && tm ? `
+  <section class="page sec">
+    <header class="bar"><img src="${esc(m.icon)}" alt=""><span>02</span><span>${esc(U.motionType)}</span><span class="bar__right">${counter(3)}</span></header>
+    <div class="sec__body sec__body--motion">
+      <div class="sec__text">
+        <h2 class="pj__title">${esc(tm.pdfTitle)}</h2>
+        <p class="pj__lead">${esc(tm.lead.split('. ')[0])}.</p>
+        <a class="qr" href="${esc(qr.href)}"><span class="qr__code">${qr.svg}</span><span class="qr__label">${esc(tm.pdfQr)} ↗<br><span class="meta">${esc(qr.href.replace(/^https?:\/\//, ''))}</span></span></a>
+      </div>
+      <div class="reels">${m.items.map(it => {
+        const tx = tm.items[it.id], name = it.src.split('/').pop().replace('.mp4', '');
+        return `
+        <div class="reels__row">
+          <p class="reels__cap"><span class="reels__title">${esc(tx.title)}</span><span class="meta">${esc(it.tools.join(' · '))}<br>${esc(tx.role)}</span></p>
+          <a class="reels__frames" href="${esc(qr.href)}">${it.stills.slice(0, 3).map(sec => `<img class="${it.h > it.w ? 'tall' : ''}" src="private/motion/${name}-${sec}.jpg" alt="">`).join('')}</a>
+        </div>`;
+      }).join('')}
+      </div>
+    </div>
+  </section>
+  <section class="page sec">
+    <header class="bar"><img src="${esc(m.icon)}" alt=""><span>02</span><span>${esc(U.motionType)}</span><span class="bar__right">${counter(4)}</span></header>
+    <div class="sec__head">
+      <h2 class="pj__title">${esc(tm.rendersTitle)}</h2>
+      <p class="pj__lead">${esc(tm.rendersLead)}</p>
+    </div>
+    <div class="renders">${m.renders.map(n => `<img src="private/renders/${n}.jpg" alt="">`).join('')}</div>
+  </section>` : '';
+
   const links = c.links.filter(l => isReal(l.href));
   const contact = `
   <section class="page last">
@@ -121,6 +179,7 @@ function doc(lang, fmt, dark) {
         <a class="button button--primary" href="${esc(cal)}">${icon.calendar}${esc(U.contactButton)}</a>
         <a class="button agent" href="${esc(site)}/#agent"><span class="agent-glow" aria-hidden="true"></span><img class="agent-face" src="${esc(c.avatar.drawing)}" alt="">${esc(U.askAgent)}</a>
       </p>
+      <p class="contact__more">${isReal(c.drive) ? `<a class="link-u" href="${esc(c.drive)}">${esc(U.drive)} ↗</a>` : ''}${linkedin ? `<a class="link-u" href="${esc(linkedin)}">LinkedIn ↗</a>` : ''}${tm?.cv ? `<a class="link-u" href="mailto:${esc(t.email)}?subject=CV">${esc(tm.cv)}</a>` : ''}</p>
     </div>
     <footer class="contact__foot">
       <ul class="contact__links">${links.map(l => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join('')}</ul>
@@ -137,7 +196,7 @@ function doc(lang, fmt, dark) {
 <link rel="stylesheet" href="tools/pdf.css">
 <style>@page { size: ${W}px ${H}px; margin: 0; }</style>
 </head>
-<body>${cover}${projects}${contact}
+<body>${cover}${archivePage}${motionPages}${projects}${contact}
 </body>
 </html>`;
 }
@@ -161,7 +220,7 @@ for (const lang of ['pl', 'en']) {
       // Każda strona dokładnie W × H, treść w kadrze
       const over = await page.evaluate(([W, H]) => [...document.querySelectorAll('.page')].map((s, i) => {
         // ile pikseli treść wychodzi poza stronę (dół, prawa krawędź, przewijanie w bloku)
-        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar')].map(el => {
+        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar, .sec__body, .sec__head, .renders, .gallery, .reels')].map(el => {
           const r = el.getBoundingClientRect(), b = s.getBoundingClientRect();
           return Math.max(r.bottom - b.bottom, r.right - b.right, el.scrollHeight - el.clientHeight - .5);
         }));
