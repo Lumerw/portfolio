@@ -477,6 +477,20 @@ export const pl = {
       },
     },
   },
+  // PDF, strona „Własne narzędzia AI” (tools/build-pdf.mjs): cztery narzędzia po jednym zdaniu + pasek dla rekruterów.
+  // Fakty z odpowiedzi asystenta (agent.answers) i paneli narzędzi; plugin bez linku - jeszcze nie w Figma Community.
+  pdfTools: {
+    title: 'Własne narzędzia AI',
+    lead: 'Narzędzia, które sam zbudowałem z Claude i których używam w pracy. Checkery i asystent działają na lumerw.com.',
+    items: [
+      { id: 'plugin', name: 'Plugin do Figmy z Claude', line: 'Ocena kreacji, kontrast, copy PL / EN, animacje i asystent projektowy w pliku Figmy.', status: 'wkrótce w Figma Community' },
+      { id: 'agent', name: 'Asystent AI na lumerw.com', line: 'Odpowiada na pytania o moją pracę - Claude + Cloudflare Worker.', href: '#agent' },
+      { id: 'ai-act', name: 'AI Act checker', line: 'Sprawdza, czy kreacja wymaga oznaczenia „AI” według art. 50 AI Act - w jakiej formie i gdzie.', href: '#ai-act' },
+      { id: 'kontrast', name: 'Kontrast checker WCAG', line: 'Sprawdza czytelność tekstu na grafice i daje poprawioną wersję.', href: '#kontrast' },
+    ],
+    open: 'otwórz',
+    facts: [['miejsce', 'Kraków · zdalnie lub hybrydowo'], ['języki', 'polski (ojczysty) · angielski (C1)']],
+  },
   // Panel #motion (shared.motion): tytuł, wstęp i podpisy trzech kreacji; pdf* - strony PDF „Animacje 3D” i „Rendery 3D”
   motion: {
     pdfTitle: 'Animacje 3D', pdfQr: 'wideo na lumerw.com',
@@ -941,6 +955,18 @@ export const en = {
     title: 'Work archive',
     lead: 'Key visuals, banners, rich media and social media design, for brands such as Flügger, Kia, Pet Republic, Brainer and VanityStyle. The full archive is on Google Drive.',
     open: 'open the archive on Google Drive',
+  },
+  pdfTools: {
+    title: 'Own AI tools',
+    lead: 'Tools I built myself with Claude and use in my work. The checkers and the assistant run on lumerw.com.',
+    items: [
+      { id: 'plugin', name: 'Figma plugin with Claude', line: 'Creative review, contrast, PL / EN copy, animation and a design assistant inside the Figma file.', status: 'coming soon to Figma Community' },
+      { id: 'agent', name: 'AI assistant on lumerw.com', line: 'Answers questions about my work - Claude + Cloudflare Worker.', href: '#agent' },
+      { id: 'ai-act', name: 'AI Act checker', line: 'Checks whether a creative needs an “AI” label under Article 50 of the AI Act - in what form and where.', href: '#ai-act' },
+      { id: 'kontrast', name: 'WCAG contrast checker', line: 'Checks whether text on a graphic is legible and gives you a fixed version.', href: '#kontrast' },
+    ],
+    open: 'open',
+    facts: [['based in', 'Kraków, Poland · remote or hybrid'], ['languages', 'Polish (native) · English (C1)']],
   },
   cases: {
     row: 'Case studies', type: 'AI campaigns',

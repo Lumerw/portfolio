@@ -9,7 +9,8 @@
 // „umów rozmowę” → kalendarz na stronie) · projekty (kadr 4:5 + opis, jak panel projektu) · kontakt (jak sekcja
 // Kontakt). Sfera przycięta krawędzią - w tym samym miejscu na okładce i na stronie kontaktu. Kadry projektów:
 // statyczne okładki projektów (cover-4x5, npm run covers - pierwsza klatka okładek z live.js; loom.studio w języku PDF).
-// Kontrola: 5 stron, nic poza kadrem, linki, rozmiar < 8 MB.
+// Kontrola: liczba stron (maks. 9), nic poza kadrem, linki, rozmiar < 8 MB (--light: < 1 MB).
+//   npm run pdf -- --light  →  Wojciech-Lumer-Portfolio-<PL|EN>-1MB.pdf (16:9 jasny, obrazy zmniejszone) do formularzy z limitem 1 MB.
 import { chromium } from 'playwright';
 import { mkdir, readFile, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -25,9 +26,11 @@ import sharp from 'sharp';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8093;
-// okładka, archiwum prac, 3D & Motion, 3 projekty, kontakt
-const EXPECTED_PAGES = 5 + (content.shared.archive ? 1 : 0) + (content.shared.motion ? 1 : 0);   // maks. 7 stron
-const MAX_BYTES = 8 * 1024 * 1024;
+// okładka, case studies, 3D & Motion, archiwum prac, 3 projekty, własne narzędzia AI, kontakt - maks. 9 stron
+const EXPECTED_PAGES = 5 + (content.shared.cases?.items.length ? 1 : 0) + (content.shared.motion ? 1 : 0) + (content.shared.archive ? 1 : 0) + (content.pl.pdfTools ? 1 : 0);
+// --light: lekka wersja do formularzy z limitem 1 MB - tylko 16:9 jasny, PL i EN, obrazy zmniejszone (sharp)
+const LIGHT = process.argv.includes('--light');
+const MAX_BYTES = LIGHT ? 1000 * 1000 : 8 * 1024 * 1024;
 const FORMATS = { '16x9': [1920, 1080], '9x16': [1080, 1920] };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -61,8 +64,14 @@ function doc(lang, fmt, dark) {
   const site = c.siteUrl.replace(/\/$/, '');
   const cal = c.booking?.calUsername ? `${site}/${lang === 'en' ? 'en/' : ''}#rozmowa` : (isReal(c.calendly) ? c.calendly : `mailto:${t.email}`);   // kalendarz rozmowy na stronie (30 min)
   const linkedin = c.links.find(l => l.label === 'LinkedIn')?.href;
-  const extraPages = (c.archive ? 1 : 0) + (c.motion ? 1 : 0);
-  const total = 2 + extraPages + c.projects.length;
+  // Kolejność stron: okładka, case studies, 3D & Motion, archiwum, projekty, narzędzia AI, kontakt.
+  // Numery w pasku (01, 02…) jak wiersze sekcji Portfolio na stronie: case studies, 3D, archiwum, projekty.
+  const cs = c.cases?.items.length && t.cases ? c.cases : null;
+  const order = [cs && 'cases', c.motion && t.motion && 'motion', c.archive && t.archive && 'archive'].filter(Boolean);
+  const no = id => num(order.indexOf(id));        // numer wiersza w Portfolio
+  const pg = id => order.indexOf(id) + 2;         // numer strony
+  const extraPages = order.length;
+  const total = 2 + extraPages + c.projects.length + (t.pdfTools ? 1 : 0);
   const counter = n => `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   const wide = fmt === '16x9';
   // Sfera: to samo miejsce na okładce i na stronie kontaktu - duża, w prawym górnym rogu, przycięta górą i prawą krawędzią
@@ -114,7 +123,7 @@ function doc(lang, fmt, dark) {
     const row = (label, value) => (value ? `<div class="pj__row"><dt>${esc(label)}</dt><dd>${value}</dd></div>` : '');
     return `
   <section class="page">
-    <header class="bar"><img src="${esc(p.sygnet.src)}" alt=""><span>${num(i + extraPages - (c.motion ? 1 : 0))}</span><span>${esc(p.type)}</span><span class="bar__right">${counter(i + 2 + extraPages)}</span></header>
+    <header class="bar"><img src="${esc(p.sygnet.src)}" alt=""><span>${num(i + extraPages)}</span><span>${esc(p.type)}</span><span class="bar__right">${counter(i + 2 + extraPages)}</span></header>
     <div class="pj">
       <figure class="pj__media"><img src="${esc(coverSrc(p, '4x5', lang))}" alt=""></figure>
       <div class="pj__info">
@@ -132,7 +141,7 @@ function doc(lang, fmt, dark) {
   const galleryRows = c.archive ? archiveImgs.reduce((rows, img, i) => { (rows[Math.floor(i / 3)] ??= []).push(img); return rows; }, []).map(r => `<div class="gallery__row">${r.join('')}</div>`).join('') : '';
   const archivePage = c.archive && t.archive ? `
   <section class="page sec">
-    <header class="bar"><svg class="bar__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="${DRIVE_D}"/></svg><span>01</span><span>${esc(U.driveType)}</span><span class="bar__right">${counter(2)}</span></header>
+    <header class="bar"><svg class="bar__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="${DRIVE_D}"/></svg><span>${no('archive')}</span><span>${esc(U.driveType)}</span><span class="bar__right">${counter(pg('archive'))}</span></header>
     <div class="sec__body">
       <div class="gallery">${galleryRows}</div>
       <div class="sec__text">
@@ -148,7 +157,7 @@ function doc(lang, fmt, dark) {
   const qr = qrSvg[lang];
   const motionPages = m && tm ? `
   <section class="page sec">
-    <header class="bar"><img src="${esc(m.icon)}" alt=""><span>02</span><span>${esc(U.motionType)}</span><span class="bar__right">${counter(3)}</span></header>
+    <header class="bar"><img src="${esc(m.icon)}" alt=""><span>${no('motion')}</span><span>${esc(U.motionType)}</span><span class="bar__right">${counter(pg('motion'))}</span></header>
     <div class="sec__body sec__body--motion">
       <div class="shots">${m.items.map(it => {
         const tx = tm.items[it.id];
@@ -165,6 +174,48 @@ function doc(lang, fmt, dark) {
         <a class="qr" href="${esc(qr.href)}"><span class="qr__code">${qr.svg}</span><span class="qr__label">${esc(tm.pdfQr)} ↗<br><span class="meta">${esc(qr.href.replace(/^https?:\/\//, ''))}</span></span></a>
       </div>
     </div>
+  </section>` : '';
+
+  // Case studies: trzy karty - okładka 4:5 (statyczna wersja okładki ze strony: marka i pierwszy hook na ciemnym
+  // tle w odcieniu case'a), nazwa marki i jedno zdanie (tagline, bez niego - rola). Link do podstrony case'a.
+  const tc = t.cases;
+  const casesPage = cs ? `
+  <section class="page sec">
+    <header class="bar"><img src="${esc(cs.icon)}" alt=""><span>${no('cases')}</span><span>${esc(tc.type)}</span><span class="bar__right">${counter(pg('cases'))}</span></header>
+    <div class="sec__head">
+      <h2 class="pj__title">${esc(tc.title)}</h2>
+      <p class="pj__lead">${esc(tc.lead)}</p>
+    </div>
+    <div class="cases">${cs.items.map(it => {
+      const x = tc.items[it.id], hook = clean(x.hooks?.[0]);
+      return `
+      <a class="case" href="${esc(site)}/${lang === 'en' ? 'en/' : ''}#${esc(it.id)}">
+        <span class="case__cover case__cover--${esc(it.tone)}"><span class="case__brand">${esc(clean(x.brand))}</span>${hook ? `<span class="case__hook">${esc(hook)}</span>` : ''}</span>
+        <span class="case__text"><span class="case__title">${esc(clean(x.brand))}</span><span class="case__line">${esc(clean(x.tagline) || clean(x.role))}</span><span class="meta">${esc(clean(x.channels))}</span></span>
+      </a>`;
+    }).join('')}
+    </div>
+  </section>` : '';
+
+  // Własne narzędzia AI: cztery karty (nazwa, jedno zdanie, link do narzędzia na stronie albo status) i pasek
+  // dla rekruterów (miejsce, języki) - pl/en.pdfTools
+  const T = t.pdfTools;
+  const toolsPage = T ? `
+  <section class="page sec sec--tools">
+    <header class="bar"><span>${esc(T.title)}</span><span class="bar__right">${counter(total - 1)}</span></header>
+    <div class="sec__head">
+      <h2 class="pj__title">${esc(T.title)}</h2>
+      <p class="pj__lead">${esc(T.lead)}</p>
+    </div>
+    <div class="tools">${T.items.map((it, i) => `
+      <div class="tool">
+        <span class="meta">${num(i)}</span>
+        <h3 class="tool__name">${esc(it.name)}</h3>
+        <p class="tool__line">${esc(it.line)}</p>
+        <p class="tool__go">${it.href ? `<a class="link-u" href="${esc(site)}/${lang === 'en' ? 'en/' : ''}${esc(it.href)}">${esc(T.open)} ↗</a>` : `<span class="meta">${esc(it.status)}</span>`}</p>
+      </div>`).join('')}
+    </div>
+    <dl class="facts">${T.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   </section>` : '';
 
   const links = c.links.filter(l => isReal(l.href));
@@ -188,7 +239,7 @@ function doc(lang, fmt, dark) {
   </section>`;
 
   return `<!doctype html>
-<html lang="${lang}" data-fmt="${fmt}"${dark ? ' data-theme="dark"' : ''}>
+<html lang="${lang}" data-fmt="${fmt}"${dark ? ' data-theme="dark"' : ''}${LIGHT ? ' data-light' : ''}>
 <head>
 <meta charset="utf-8">
 <base href="http://localhost:${PORT}/">
@@ -196,7 +247,7 @@ function doc(lang, fmt, dark) {
 <link rel="stylesheet" href="tools/pdf.css">
 <style>@page { size: ${W}px ${H}px; margin: 0; }</style>
 </head>
-<body>${cover}${archivePage}${motionPages}${projects}${contact}
+<body>${cover}${casesPage}${motionPages}${archivePage}${projects}${toolsPage}${contact}
 </body>
 </html>`;
 }
@@ -206,11 +257,25 @@ const browser = await chromium.launch().catch(() => chromium.launch({ channel: '
 let failed = false;
 await mkdir(join(root, 'pdf'), { recursive: true });
 
+// --light: obrazy z dysku zmniejszone do 800 px i zapisane jako JPEG (PNG z przezroczystością zostają PNG, małe pliki bez zmian)
+const shrink = async route => {
+  const path = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\//, '');
+  try {
+    const buf = await readFile(join(root, path));
+    const { hasAlpha } = await sharp(buf).metadata();
+    // Chrome wstawia do PDF bez zmian tylko JPEG - inne formaty koduje bezstratnie (duże), więc wszystko bez alfy → JPEG
+    if (hasAlpha && buf.length < 40 * 1024) return route.fulfill({ body: buf });
+    const img = sharp(buf).resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true });
+    const body = hasAlpha ? await img.png({ palette: true, quality: 70 }).toBuffer() : await img.flatten({ background: '#ffffff' }).jpeg({ quality: 58, mozjpeg: true }).toBuffer();
+    return route.fulfill({ body, contentType: hasAlpha ? 'image/png' : 'image/jpeg' });
+  } catch { return route.continue(); }
+};
 for (const lang of ['pl', 'en']) {
-  for (const fmt of Object.keys(FORMATS)) {
-    for (const dark of [false, true]) {
+  for (const fmt of LIGHT ? ['16x9'] : Object.keys(FORMATS)) {
+    for (const dark of LIGHT ? [false] : [false, true]) {
       const [W, H] = FORMATS[fmt];
       const page = await browser.newPage({ viewport: { width: W, height: H } });
+      if (LIGHT) await page.route(/\.(jpe?g|png|webp)(\?.*)?$/i, shrink);
       await page.route(`http://localhost:${PORT}/__pdf.html`, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: typo(doc(lang, fmt, dark)) }));
       await page.goto(`http://localhost:${PORT}/__pdf.html`, { waitUntil: 'networkidle' });
       await page.evaluate(async () => {
@@ -220,13 +285,13 @@ for (const lang of ['pl', 'en']) {
       // Każda strona dokładnie W × H, treść w kadrze
       const over = await page.evaluate(([W, H]) => [...document.querySelectorAll('.page')].map((s, i) => {
         // ile pikseli treść wychodzi poza stronę (dół, prawa krawędź, przewijanie w bloku)
-        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar, .sec__body, .sec__head, .renders, .gallery, .reels')].map(el => {
+        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar, .sec__body, .sec__head, .renders, .gallery, .reels, .cases, .case__text, .tools, .tool, .facts')].map(el => {
           const r = el.getBoundingClientRect(), b = s.getBoundingClientRect();
           return Math.max(r.bottom - b.bottom, r.right - b.right, el.scrollHeight - el.clientHeight - .5);
         }));
         return (s.offsetWidth !== W || s.offsetHeight !== H || px > .5) ? `${i + 1} (+${Math.ceil(px)} px)` : null;
       }).filter(Boolean), [W, H]);
-      const name = pdfName(content[lang].ui.pdfFile, fmt, dark);
+      const name = LIGHT ? content[lang].ui.pdfFile.replace(/\.pdf$/, '-1MB.pdf') : pdfName(content[lang].ui.pdfFile, fmt, dark);
       const file = join(root, 'pdf', name);   // poza repozytorium; publikacja: npm run publish-pdf (GitHub Releases)
       await page.pdf({ path: file, preferCSSPageSize: true, printBackground: true, tagged: true, outline: false });
       await page.close();

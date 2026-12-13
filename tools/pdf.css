@@ -257,3 +257,41 @@ img { display: block; }
 :root[data-fmt="16x9"] .shots { --cap: 84px; --sw: calc((var(--mw) - 28px - (40px + var(--cap)) * .5625) / 1.6328); }   /* sw + 28 + tw = --mw; podpis 1. kadru na 3 linie */
 :root[data-fmt="9x16"] .shots { --sw: 520px; }
 :root[data-fmt="9x16"] .sec__body--motion { align-content: center; }
+/* ---------- Case studies: trzy karty (okładka 4:5 + marka + zdanie) ---------- */
+.sec__head { flex: none; }
+.cases { flex: 1; min-height: 0; display: grid; gap: 48px; margin-top: 48px; align-content: center; }
+.case { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.case__cover { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 4 / 5; padding: 28px; overflow: hidden; background: #111111; color: #FAFAF7; box-shadow: 0 0 0 1px var(--hair); --c1: #2B3A55; }
+.case__cover::before { content: ""; position: absolute; inset: -20%; background: radial-gradient(closest-side, var(--c1), transparent 70%) 25% 70% / 75% 70% no-repeat, radial-gradient(closest-side, var(--c1), transparent 70%) 85% 20% / 60% 55% no-repeat; }
+.case__cover > * { position: relative; }
+.case__cover--b { --c1: #4A2F3A; }
+.case__cover--c { --c1: #2F4A3E; }
+.case__brand { font-size: 22px; }
+.case__hook { font-size: 36px; line-height: 1.1; font-weight: 500; margin-bottom: auto; margin-top: auto; }
+.case__text { display: grid; gap: 6px; font-size: 22px; line-height: 1.4; }
+.case__title { font-size: 28px; font-weight: 500; }
+.case__line { color: var(--ink-2); }
+.case__text .meta { font-size: 18px; }
+:root[data-fmt="16x9"] .cases { grid-template-columns: repeat(3, 360px); justify-content: start; }
+:root[data-fmt="9x16"] .cases { grid-template-columns: 1fr; gap: 40px; }
+:root[data-fmt="9x16"] .case { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 36px; align-items: center; }
+/* ---------- Własne narzędzia AI: cztery karty + pasek dla rekruterów ---------- */
+.tools { display: grid; gap: 24px; margin-top: 56px; }
+:root[data-fmt="16x9"] .tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:root[data-fmt="9x16"] .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tool { display: flex; flex-direction: column; gap: 14px; padding: 32px; border: 1px solid var(--hair); }
+.tool .meta { font-size: 18px; }
+.tool__name { font-size: 28px; line-height: 1.2; font-weight: 500; }
+.tool__line { font-size: 22px; line-height: 1.5; color: var(--ink-2); }
+.tool__go { margin-top: auto; padding-top: 12px; font-size: 22px; }
+.facts { display: grid; border-top: 1px solid var(--hair); }
+/* karty i pasek razem, wyśrodkowane w pionie pod paskiem strony */
+.sec--tools .sec__head { margin-top: auto; }
+.sec--tools .facts { margin-top: 64px; margin-bottom: auto; }
+:root[data-fmt="16x9"] .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.facts div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; padding-top: 24px; font-size: 22px; line-height: 1.5; }
+.facts dt { color: var(--ink-3); font-size: 18px; padding-top: 3px; }
+:root[data-fmt="9x16"] .facts div { padding-block: 20px; border-bottom: 1px solid var(--hair); }
+/* Lekka wersja (< 1 MB, npm run pdf -- --light): bez rozmytych poświat - Chrome zapisuje rozmycie jako duży obraz;
+   tęczowy pierścień awatara i kontur przycisku asystenta zostają */
+:root[data-light] .cover__avatar::after, :root[data-light] .agent-glow::after { display: none; }
