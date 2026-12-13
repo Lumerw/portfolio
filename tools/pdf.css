@@ -272,20 +272,29 @@ img { display: block; }
 .case__title { font-size: 28px; font-weight: 500; }
 .case__line { color: var(--ink-2); }
 .case__text .meta { font-size: 18px; }
-:root[data-fmt="16x9"] .cases { grid-template-columns: repeat(3, 360px); justify-content: start; }
+:root[data-fmt="16x9"] .cases { grid-template-columns: repeat(3, 360px); justify-content: space-between; }   /* lewa do lewej krawędzi treści, prawa do prawej, środkowa na środku */
 :root[data-fmt="9x16"] .cases { grid-template-columns: 1fr; gap: 40px; }
 :root[data-fmt="9x16"] .case { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 36px; align-items: center; }
-/* ---------- Rekomendacje: osiem kart (cytat, zdjęcie, imię, rola) + pasek dla rekruterów ---------- */
-.recs { display: grid; gap: 24px; margin-top: 48px; }
-:root[data-fmt="16x9"] .recs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-:root[data-fmt="9x16"] .recs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.rec { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 28px; border: 1px solid var(--hair); }
+/* ---------- Rekomendacje: rząd kart jak karuzela na stronie - na całą szerokość strony (poza marginesy), skrajne
+   karty przycięte krawędzią i wygaszone gradientem do tła (--paper: jasny / ciemny). Pasek dla rekruterów pod spodem. ---------- */
+.recs { --cw: 360px; position: relative; display: flex; gap: 24px; margin: 48px calc(var(--m) * -1) 0; overflow: hidden; }
+.recs::before, .recs::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: var(--fade); pointer-events: none; }
+.recs::before { left: 0; background: linear-gradient(to right, var(--paper) 30%, transparent); }
+.recs::after { right: 0; background: linear-gradient(to left, var(--paper) 30%, transparent); }
+:root[data-fmt="16x9"] .recs { justify-content: center; --fade: calc((var(--W) - 4 * var(--cw) - 3 * 24px) / 2 - 12px); }   /* 4 pełne karty na środku */
+.rec { flex: none; width: var(--cw); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 28px; border: 1px solid var(--hair); background: var(--paper); }
 .rec__quote { font-size: 24px; line-height: 1.45; }
 .rec__who { display: flex; align-items: center; gap: 16px; }
 .rec__photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; filter: grayscale(1); }
 .rec__who > span { display: grid; gap: 2px; font-size: 20px; line-height: 1.35; }
 .rec__name { font-weight: 500; }
 .rec__who .meta { font-size: 17px; }
+/* 9:16: dwa rzędy po dwie pełne karty - w pierwszym wygaszona karta z lewej, w drugim z prawej */
+:root[data-fmt="9x16"] .recs { --cw: 400px; --fade: calc(var(--W) - var(--m) - 2 * var(--cw) - 24px); }   /* wygaszona karta widoczna na ok. 160 px */
+:root[data-fmt="9x16"] .recs--start { justify-content: flex-end; padding-right: var(--m); }
+:root[data-fmt="9x16"] .recs--start::after { display: none; }
+:root[data-fmt="9x16"] .recs--end { padding-left: var(--m); margin-top: 24px; }
+:root[data-fmt="9x16"] .recs--end::before { display: none; }
 .facts { display: grid; border-top: 1px solid var(--hair); }
 /* karty i pasek razem, wyśrodkowane w pionie pod paskiem strony */
 .sec--recs .sec__head { margin-top: auto; }

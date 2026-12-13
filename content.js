@@ -77,6 +77,10 @@ export const shared = {
   // Rekomendacje z LinkedIna (karuzela w pętli po Portfolio): skrócony fragment w PL i EN (tłumaczenie),
   // osoba i rola. Placeholdery = sekcja ukryta.
   // photo: zdjęcie z LinkedIna (96 × 96 webp, czarno-białe, za zgodą osób); bez zdjęcia - kółko z inicjałami.
+  // PDF portfolio, strona „Rekomendacje”: kto i w jakiej kolejności (od lewej) - jeden rząd jak karuzela na stronie,
+  // pierwsza i ostatnia osoba przycięte krawędzią i wygaszone gradientem. Strona internetowa pokazuje wszystkich.
+  pdfRecs: ['Kamil Korzec', 'Patryk Kurek', 'Kacper Ślusarczyk', 'Kaja Kaja', 'Maciej Szczerba', 'Mateusz Dworzyński'],
+
   recommendations: [
     { name: 'Patryk Kurek', photo: 'assets/recs/patryk-kurek.webp', role: { pl: 'Software Engineer · projekt loom.studio, 2025', en: 'Software Engineer · loom.studio project, 2025' },
       quote: { pl: 'Współpraca z Wojciechem przy stronie loom.studio była wyjątkowym doświadczeniem…', en: 'Working with Wojciech on the loom.studio website project was an outstanding experience…' } },

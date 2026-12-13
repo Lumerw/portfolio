@@ -197,9 +197,11 @@ function doc(lang, fmt, dark) {
     </div>
   </section>` : '';
 
-  // Rekomendacje: osiem kart z shared.recommendations - cytat, zdjęcie, imię i rola, dosłownie jak na stronie;
-  // pod spodem pasek dla rekruterów (pl/en.pdfRecs.facts: miejsce, dostępność, języki)
-  const R = t.pdfRecs, recs = (c.recommendations ?? []).filter(r => clean(r.name) && clean(r.quote?.[lang]));
+  // Rekomendacje: jeden rząd jak karuzela na stronie (shared.pdfRecs - kto i kolejność): cytat, zdjęcie, imię i rola
+  // dosłownie jak na stronie; skrajne karty przycięte krawędzią strony i wygaszone gradientem do tła. 9:16 - dwa rzędy
+  // (po dwie pełne karty i jedna wygaszona: w pierwszym z lewej, w drugim z prawej). Pod spodem pasek dla rekruterów.
+  const R = t.pdfRecs, byName = new Map((c.recommendations ?? []).map(r => [r.name, r]));
+  const recs = (c.pdfRecs ?? []).map(n => byName.get(n)).filter(r => r && clean(r.quote?.[lang]));
   const q = lang === 'pl' ? ['„', '”'] : ['“', '”'];
   const recsPage = R && recs.length ? `
   <section class="page sec sec--recs">
@@ -208,12 +210,12 @@ function doc(lang, fmt, dark) {
       <h2 class="pj__title">${esc(R.title)}</h2>
       <p class="pj__lead">${esc(R.lead)}</p>
     </div>
-    <ul class="recs">${recs.map(r => `
+    ${(wide ? [recs] : [recs.slice(0, 3), recs.slice(3)]).map((row, k) => `<ul class="recs${wide ? '' : ` recs--${k ? 'end' : 'start'}`}">${row.map(r => `
       <li class="rec">
         <blockquote class="rec__quote">${q[0]}${esc(r.quote[lang])}${q[1]}</blockquote>
         <p class="rec__who">${r.photo ? `<img class="rec__photo" src="${esc(r.photo)}" alt="">` : ''}<span><span class="rec__name">${esc(r.name)}</span><span class="meta">${esc(clean(r.role?.[lang]))}</span></span></p>
       </li>`).join('')}
-    </ul>
+    </ul>`).join('')}
     <dl class="facts">${R.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   </section>` : '';
 
@@ -284,8 +286,9 @@ for (const lang of ['pl', 'en']) {
       });
       // Każda strona dokładnie W × H, treść w kadrze
       const over = await page.evaluate(([W, H]) => [...document.querySelectorAll('.page')].map((s, i) => {
-        // ile pikseli treść wychodzi poza stronę (dół, prawa krawędź, przewijanie w bloku)
-        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar, .sec__body, .sec__head, .renders, .gallery, .reels, .cases, .case__text, .recs, .rec, .facts')].map(el => {
+        // ile pikseli treść wychodzi poza stronę (dół, prawa krawędź, przewijanie w bloku); rząd rekomendacji celowo wychodzi
+        // poza krawędzie (karuzela) - jego dół pilnuje pasek .facts pod spodem
+        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar, .sec__body, .sec__head, .renders, .gallery, .reels, .cases, .case__text, .facts')].map(el => {
           const r = el.getBoundingClientRect(), b = s.getBoundingClientRect();
           return Math.max(r.bottom - b.bottom, r.right - b.right, el.scrollHeight - el.clientHeight - .5);
         }));
