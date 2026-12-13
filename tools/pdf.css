@@ -275,21 +275,23 @@ img { display: block; }
 :root[data-fmt="16x9"] .cases { grid-template-columns: repeat(3, 360px); justify-content: start; }
 :root[data-fmt="9x16"] .cases { grid-template-columns: 1fr; gap: 40px; }
 :root[data-fmt="9x16"] .case { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 36px; align-items: center; }
-/* ---------- Własne narzędzia AI: cztery karty + pasek dla rekruterów ---------- */
-.tools { display: grid; gap: 24px; margin-top: 56px; }
-:root[data-fmt="16x9"] .tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-:root[data-fmt="9x16"] .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tool { display: flex; flex-direction: column; gap: 14px; padding: 32px; border: 1px solid var(--hair); }
-.tool .meta { font-size: 18px; }
-.tool__name { font-size: 28px; line-height: 1.2; font-weight: 500; }
-.tool__line { font-size: 22px; line-height: 1.5; color: var(--ink-2); }
-.tool__go { margin-top: auto; padding-top: 12px; font-size: 22px; }
+/* ---------- Rekomendacje: osiem kart (cytat, zdjęcie, imię, rola) + pasek dla rekruterów ---------- */
+.recs { display: grid; gap: 24px; margin-top: 48px; }
+:root[data-fmt="16x9"] .recs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:root[data-fmt="9x16"] .recs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rec { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 28px; border: 1px solid var(--hair); }
+.rec__quote { font-size: 24px; line-height: 1.45; }
+.rec__who { display: flex; align-items: center; gap: 16px; }
+.rec__photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; filter: grayscale(1); }
+.rec__who > span { display: grid; gap: 2px; font-size: 20px; line-height: 1.35; }
+.rec__name { font-weight: 500; }
+.rec__who .meta { font-size: 17px; }
 .facts { display: grid; border-top: 1px solid var(--hair); }
 /* karty i pasek razem, wyśrodkowane w pionie pod paskiem strony */
-.sec--tools .sec__head { margin-top: auto; }
-.sec--tools .facts { margin-top: 64px; margin-bottom: auto; }
-:root[data-fmt="16x9"] .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
-.facts div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; padding-top: 24px; font-size: 22px; line-height: 1.5; }
+.sec--recs .sec__head { margin-top: auto; }
+.sec--recs .facts { margin-top: 56px; margin-bottom: auto; }
+:root[data-fmt="16x9"] .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+.facts div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding-top: 24px; font-size: 22px; line-height: 1.5; }
 .facts dt { color: var(--ink-3); font-size: 18px; padding-top: 3px; }
 :root[data-fmt="9x16"] .facts div { padding-block: 20px; border-bottom: 1px solid var(--hair); }
 /* Lekka wersja (< 1 MB, npm run pdf -- --light): bez rozmytych poświat - Chrome zapisuje rozmycie jako duży obraz;

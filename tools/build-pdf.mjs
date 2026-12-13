@@ -26,8 +26,8 @@ import sharp from 'sharp';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8093;
-// okładka, case studies, 3D & Motion, archiwum prac, 3 projekty, własne narzędzia AI, kontakt - maks. 9 stron
-const EXPECTED_PAGES = 5 + (content.shared.cases?.items.length ? 1 : 0) + (content.shared.motion ? 1 : 0) + (content.shared.archive ? 1 : 0) + (content.pl.pdfTools ? 1 : 0);
+// okładka, case studies, 3D & Motion, archiwum prac, 3 projekty, rekomendacje, kontakt - maks. 9 stron
+const EXPECTED_PAGES = 5 + (content.shared.cases?.items.length ? 1 : 0) + (content.shared.motion ? 1 : 0) + (content.shared.archive ? 1 : 0) + (content.pl.pdfRecs && content.shared.recommendations?.length ? 1 : 0);
 // --light: lekka wersja do formularzy z limitem 1 MB - tylko 16:9 jasny, PL i EN, obrazy zmniejszone (sharp)
 const LIGHT = process.argv.includes('--light');
 const MAX_BYTES = LIGHT ? 1000 * 1000 : 8 * 1024 * 1024;
@@ -71,7 +71,7 @@ function doc(lang, fmt, dark) {
   const no = id => num(order.indexOf(id));        // numer wiersza w Portfolio
   const pg = id => order.indexOf(id) + 2;         // numer strony
   const extraPages = order.length;
-  const total = 2 + extraPages + c.projects.length + (t.pdfTools ? 1 : 0);
+  const total = 2 + extraPages + c.projects.length + (t.pdfRecs && c.recommendations?.length ? 1 : 0);
   const counter = n => `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   const wide = fmt === '16x9';
   // Sfera: to samo miejsce na okładce i na stronie kontaktu - duża, w prawym górnym rogu, przycięta górą i prawą krawędzią
@@ -197,25 +197,24 @@ function doc(lang, fmt, dark) {
     </div>
   </section>` : '';
 
-  // Własne narzędzia AI: cztery karty (nazwa, jedno zdanie, link do narzędzia na stronie albo status) i pasek
-  // dla rekruterów (miejsce, języki) - pl/en.pdfTools
-  const T = t.pdfTools;
-  const toolsPage = T ? `
-  <section class="page sec sec--tools">
-    <header class="bar"><span>${esc(T.title)}</span><span class="bar__right">${counter(total - 1)}</span></header>
+  // Rekomendacje: osiem kart z shared.recommendations - cytat, zdjęcie, imię i rola, dosłownie jak na stronie;
+  // pod spodem pasek dla rekruterów (pl/en.pdfRecs.facts: miejsce, dostępność, języki)
+  const R = t.pdfRecs, recs = (c.recommendations ?? []).filter(r => clean(r.name) && clean(r.quote?.[lang]));
+  const q = lang === 'pl' ? ['„', '”'] : ['“', '”'];
+  const recsPage = R && recs.length ? `
+  <section class="page sec sec--recs">
+    <header class="bar"><span>${esc(R.title)}</span><span class="bar__right">${counter(total - 1)}</span></header>
     <div class="sec__head">
-      <h2 class="pj__title">${esc(T.title)}</h2>
-      <p class="pj__lead">${esc(T.lead)}</p>
+      <h2 class="pj__title">${esc(R.title)}</h2>
+      <p class="pj__lead">${esc(R.lead)}</p>
     </div>
-    <div class="tools">${T.items.map((it, i) => `
-      <div class="tool">
-        <span class="meta">${num(i)}</span>
-        <h3 class="tool__name">${esc(it.name)}</h3>
-        <p class="tool__line">${esc(it.line)}</p>
-        <p class="tool__go">${it.href ? `<a class="link-u" href="${esc(site)}/${lang === 'en' ? 'en/' : ''}${esc(it.href)}">${esc(T.open)} ↗</a>` : `<span class="meta">${esc(it.status)}</span>`}</p>
-      </div>`).join('')}
-    </div>
-    <dl class="facts">${T.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <ul class="recs">${recs.map(r => `
+      <li class="rec">
+        <blockquote class="rec__quote">${q[0]}${esc(r.quote[lang])}${q[1]}</blockquote>
+        <p class="rec__who">${r.photo ? `<img class="rec__photo" src="${esc(r.photo)}" alt="">` : ''}<span><span class="rec__name">${esc(r.name)}</span><span class="meta">${esc(clean(r.role?.[lang]))}</span></span></p>
+      </li>`).join('')}
+    </ul>
+    <dl class="facts">${R.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   </section>` : '';
 
   const links = c.links.filter(l => isReal(l.href));
@@ -247,7 +246,7 @@ function doc(lang, fmt, dark) {
 <link rel="stylesheet" href="tools/pdf.css">
 <style>@page { size: ${W}px ${H}px; margin: 0; }</style>
 </head>
-<body>${cover}${casesPage}${motionPages}${archivePage}${projects}${toolsPage}${contact}
+<body>${cover}${casesPage}${motionPages}${archivePage}${projects}${recsPage}${contact}
 </body>
 </html>`;
 }
@@ -257,7 +256,7 @@ const browser = await chromium.launch().catch(() => chromium.launch({ channel: '
 let failed = false;
 await mkdir(join(root, 'pdf'), { recursive: true });
 
-// --light: obrazy z dysku zmniejszone do 800 px i zapisane jako JPEG (PNG z przezroczystością zostają PNG, małe pliki bez zmian)
+// --light: obrazy z dysku zmniejszone do 720 px i zapisane jako JPEG (małe pliki z przezroczystością - loga - bez zmian)
 const shrink = async route => {
   const path = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\//, '');
   try {
@@ -265,9 +264,10 @@ const shrink = async route => {
     const { hasAlpha } = await sharp(buf).metadata();
     // Chrome wstawia do PDF bez zmian tylko JPEG - inne formaty koduje bezstratnie (duże), więc wszystko bez alfy → JPEG
     if (hasAlpha && buf.length < 40 * 1024) return route.fulfill({ body: buf });
-    const img = sharp(buf).resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true });
-    const body = hasAlpha ? await img.png({ palette: true, quality: 70 }).toBuffer() : await img.flatten({ background: '#ffffff' }).jpeg({ quality: 58, mozjpeg: true }).toBuffer();
-    return route.fulfill({ body, contentType: hasAlpha ? 'image/png' : 'image/jpeg' });
+    const img = sharp(buf).resize({ width: 720, height: 720, fit: 'inside', withoutEnlargement: true });
+    // większe obrazy z alfą (zdjęcia: awatar, twarz asystenta - w PDF i tak na białym kółku) też na białe tło → JPEG
+    const body = await img.flatten({ background: '#ffffff' }).jpeg({ quality: 50, mozjpeg: true }).toBuffer();
+    return route.fulfill({ body, contentType: 'image/jpeg' });
   } catch { return route.continue(); }
 };
 for (const lang of ['pl', 'en']) {
@@ -285,7 +285,7 @@ for (const lang of ['pl', 'en']) {
       // Każda strona dokładnie W × H, treść w kadrze
       const over = await page.evaluate(([W, H]) => [...document.querySelectorAll('.page')].map((s, i) => {
         // ile pikseli treść wychodzi poza stronę (dół, prawa krawędź, przewijanie w bloku)
-        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar, .sec__body, .sec__head, .renders, .gallery, .reels, .cases, .case__text, .tools, .tool, .facts')].map(el => {
+        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar, .sec__body, .sec__head, .renders, .gallery, .reels, .cases, .case__text, .recs, .rec, .facts')].map(el => {
           const r = el.getBoundingClientRect(), b = s.getBoundingClientRect();
           return Math.max(r.bottom - b.bottom, r.right - b.right, el.scrollHeight - el.clientHeight - .5);
         }));
