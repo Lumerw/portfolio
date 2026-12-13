@@ -173,8 +173,8 @@ Polska strona to `/` (`index.html`), angielska `/en/` (`en/index.html`) - obie z
 
 ## Portfolio: archiwum i 3D & Motion (od 11.12.2026)
 
-- Sekcja Portfolio: **01 Archiwum prac** (link do Google Drive, `shared.drive`), **02 3D & Motion** (panel `#motion`), etykieta „Product & Brand Design” (`ui.workGroup`), **03-05** projekty; pod listą mały link „pobierz PDF”.
-- Na sferze 5 kart: archiwum i 3D mają znak (logo Drive, ikona 3D - piramida, trójkąt 01 z brandbooka z krawędzią głębi, `assets/icons/3d.svg`) i pokaz kadrów w oryginalnych proporcjach, bez ramki karty (archiwum: kadry co 0,65 s - `FLIP_MS` w `main.js`; 3D: po kolei 4-sekundowe klipy wideo bez dźwięku, `shared.motion.items[].sphere`) - gra karta aktywna w sekcji Portfolio albo pod kursorem; przy ograniczonym ruchu stoi pierwszy kadr.
+- Sekcja Portfolio: **01 Case studies** (podstrony `#case-1…`, `shared.cases`), **02 3D & Motion** (panel `#motion`), **03 Archiwum prac** (link do Google Drive, `shared.drive`), etykieta „Product & Brand Design” (`ui.workGroup`), **04-06** projekty; pod listą mały link „pobierz PDF”.
+- Na sferze 6 kart: case studies (ikona - stos trzech kreacji 4:5 z linią wyniku, `assets/icons/case.svg`), 3D i archiwum mają znak (ikona 3D - kostka Rubika w rzucie izometrycznym, `assets/icons/3d.svg`; logo Drive) i pokaz kadrów w oryginalnych proporcjach, bez ramki karty (archiwum: kadry co 0,44 s - `FLIP_MS` w `main.js`; 3D: po kolei 4-sekundowe klipy wideo bez dźwięku, `shared.motion.items[].sphere`) - gra karta aktywna w sekcji Portfolio albo pod kursorem; przy ograniczonym ruchu stoi pierwszy kadr.
 - Panel `#motion` (`motionPanel()` w `render.js`, `shared.motion` + `pl/en.motion`): 16:9 + 16:9 obok 9:16 na desktopie, jedno pod drugim na telefonie. Wideo ma tylko `data-src` - pobiera się przy pierwszym pokazaniu w otwartym panelu i gra tylko to widoczne (IntersectionObserver). Pliki nie mają ścieżki dźwiękowej, więc bez przycisku dźwięku. Kompresja: `ffmpeg -an -vf scale=1280:-2 -c:v libx264 -crf 27 -preset slow -movflags +faststart`.
 - Hero: obok imienia szara rola (`pl/en.hero.roles`), zmienia się co 1,5 s (`ROLE_MS`); czytnik ekranu czyta listę raz.
 - PDF (maks. 7 stron, wszystkie strony treści w jednym układzie: grafika z lewej, tytuł, opis i link z prawej; 9:16 - grafika na górze): okładka (z rolami) → Archiwum prac → 3D & Motion (po jednym kadrze z NightSpot, smoka i Field Reactor, z podpisami, QR do `#motion`) → teraz → loom.studio → reh.ab → kontakt (z linkami: archiwum, LinkedIn, CV na prośbę mailem). Obrazy archiwum, klatek i renderów są w `private/` (lokalnie) - PDF buduje się tylko na Macu.
@@ -291,3 +291,10 @@ Wynik widać w zakładce **Actions** repozytorium; GitHub wyśle maila, gdy coś
 - **Przełącznik pauzy na telefonie pionowo ma 32 × 32 px** (desktop i tablet 40 × 40) i stoi 6 px od rogu, żeby nie zasłaniał kafelka słuchacza w ramce 272-382 px. Nadal powyżej 24 px (WCAG 2.5.8).
 - **Znak teraz bez zmiennej falki:** jedna stała falka zamiast nowego kształtu przy każdym powtórzeniu (decyzja domyślna ze specyfikacji; `falka-generator.js` można podpiąć później).
 - **CSS i JS nie są minifikowane** (brief: bez bundlera). Lighthouse to sugeruje, ale wynik i tak jest 99–100.
+
+## Case studies (od 13.12.2026, szablon - treść [do uzupełnienia])
+
+- Jeden szablon podstrony (`render.js` → `caseSheets`, `caseCover`), dane w `shared.cases.items` (kolejność tablicy = kolejność i nawigacja poprzedni / następny - przestawiasz wpisy), teksty w `pl/en.cases.items[id]`.
+- Układ jak panel projektu (teraz): okładka 4:5 w HTML/CSS (marka i trzy hooki zmieniające się po kolei, płynące tło w odcieniu `tone`; przy ograniczonym ruchu stoi) + marka, zdanie, fakty (klient / branża, rola, kanały, narzędzia), poprzedni / następny. Tylko ten jeden ekran - bez bloków z briefem, wariantami i wynikami (decyzja z 13.12.2026).
+- Podstrony leżą w `<template id="case-tpl">` (poza budżetem DOM); `main.js` wstawia je przy pierwszym kliknięciu w link `#case-…` albo przy wejściu z takim adresem.
+- Materiały z Drive (04 Social Media, 05 Motion & Video, 03 Key Visuals) - dopiero po zgodzie (NDA).

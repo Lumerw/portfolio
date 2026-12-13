@@ -104,8 +104,8 @@ function activate(id) {
 /* Szybki pokaz kadrów na kartach archiwum prac i 3D & Motion (img.sphere__flip[data-frames]): gra karta aktywna
    w sekcji Portfolio (wiersz pod kursorem / focusem) albo karta pod kursorem w trybie logo. Kadry wczytują się
    przy pierwszym pokazie. Przy ograniczonym ruchu stoi pierwszy kadr. */
-// tempo pokazu kadrów (archiwum prac co 0,65 s); 3D & Motion zamiast kadrów odtwarza klipy (playClips)
-const FLIP_MS = {}, FLIP_DEFAULT = 650;
+// tempo pokazu kadrów (archiwum prac co 0,44 s); 3D & Motion zamiast kadrów odtwarza klipy (playClips)
+const FLIP_MS = {}, FLIP_DEFAULT = 440;
 const flips = new Map();   // img → { frames, i, timer }
 function playClips(v, on) {
   let f = flips.get(v);
@@ -501,25 +501,19 @@ if (hint && copy) {
   addEventListener('resize', alignCopy, { passive: true });   // np. z telefonu (sfera ukryta) do desktopu
 }
 
-/* Nawigator sekcji (desktop): aktywna sekcja = ta, której środek jest najbliżej środka ekranu;
-   linia wypełnia się wraz z przewijaniem. Klik w sekcję (i „kontakt” w hero) przewija bez zmiany adresu. */
+/* Aktywna sekcja (desktop) = ta, której środek jest najbliżej środka ekranu - w sekcji Portfolio sfera pokazuje
+   karty. „kontakt” w hero przewija bez zmiany adresu. */
+const SECTIONS = '#start, #portfolio, #proces, #rekomendacje, #kontakt';
 function syncScrollnav() {
-  const nav = app.querySelector('.scrollnav');
-  if (!nav || !desktop.matches) return;   // nawigator jest ukryty - służy tylko jako lista sekcji (sfera na desktopie)
-  const max = document.documentElement.scrollHeight - innerHeight;
-  nav.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : '0');
+  if (!desktop.matches) return;   // sfera jest tylko na desktopie
   let best = null, dist = Infinity;
-  for (const a of nav.querySelectorAll('[data-section]')) {
-    const r = document.getElementById(a.dataset.section)?.getBoundingClientRect();
-    if (!r) continue;
+  for (const sec of app.querySelectorAll(SECTIONS)) {
+    const r = sec.getBoundingClientRect();
     const d = Math.abs(r.top + r.height / 2 - innerHeight / 2);
-    if (d < dist) { dist = d; best = a; }
-  }
-  for (const a of nav.querySelectorAll('[data-section]')) {
-    if (a === best) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    if (d < dist) { dist = d; best = sec; }
   }
   // Sfera: w sekcji Portfolio karty projektów, w pozostałych same logo (karta po najechaniu)
-  const cards = best?.dataset.section === 'portfolio';
+  const cards = best?.id === 'portfolio';
   const sph = app.querySelector('.home__sphere');
   if (sph && sph.classList.contains('is-cards') !== cards) {
     sph.classList.toggle('is-cards', cards);
@@ -531,9 +525,9 @@ let navRaf = 0;
 addEventListener('scroll', () => { if (!navRaf) navRaf = requestAnimationFrame(() => { navRaf = 0; syncScrollnav(); }); }, { passive: true });
 addEventListener('resize', syncScrollnav);
 app.addEventListener('click', e => {
-  const a = e.target.closest('.scrollnav [data-section], .hero__cta a[href="#kontakt"]');
+  const a = e.target.closest('.hero__cta a[href="#kontakt"]');
   if (!a) return;
-  const sec = document.getElementById(a.dataset.section || 'kontakt');
+  const sec = document.getElementById('kontakt');
   if (!sec) return;
   e.preventDefault();
   scrollToSection(sec);
@@ -569,6 +563,22 @@ function fitSections() {
 addEventListener('resize', fitSections, { passive: true });
 document.fonts?.ready.then(fitSections);
 fitSections();
+
+/* Podstrony case studies leżą w <template id="case-tpl"> (nie liczą się do budżetu DOM strony). Wstawiamy je przy
+   pierwszym kliknięciu w link do case'a (przed przejściem pod #case-…, więc :target działa) albo przy wejściu
+   z takim adresem - wtedy po wstawieniu ponawiamy przejście pod ten sam adres (bez nowego wpisu w historii). */
+function ensureCases() {
+  const tpl = document.getElementById('case-tpl');
+  if (!tpl) return false;
+  tpl.replaceWith(tpl.content.cloneNode(true));
+  return true;
+}
+app.addEventListener('click', e => { if (e.target.closest?.('a[href^="#case-"]')) ensureCases(); }, true);
+if (/^#case-/.test(location.hash) && ensureCases()) {
+  const h = location.hash;
+  history.replaceState(null, '', location.pathname + location.search);
+  location.replace(h);
+}
 
 addEventListener('hashchange', syncSheet);
 syncSheet();

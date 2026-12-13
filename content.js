@@ -265,6 +265,22 @@ export const shared = {
     pdf: ['04', '01', '05', '10', '03', '07'],   // pozycje z listy preview (1 = pierwsza): Kia, Flügger, Brainer, Kia, Pet Republic, VanityStyle
   },
 
+  // Case studies (pierwszy wiersz w Portfolio, nad archiwum i 3D): jeden szablon podstrony (render.js → caseSheet),
+  // dane w items - kolejność tablicy = kolejność case'ów i nawigacji poprzedni / następny (przestawiasz, przestawiając
+  // wpisy). Teksty w pl/en.cases.items[id]. Okładka: animacja w HTML/CSS (jak okładki projektów), nie wideo -
+  // w miejscu [do uzupełnienia] najlepsza reklama 4:5. Podstrony leżą w <template> (budżet DOM), main.js wstawia je
+  // przy pierwszym otwarciu. Materiały z Drive (04 Social Media, 05 Motion & Video, 03 Key Visuals) - dopiero po
+  // zgodzie użytkownika (NDA).
+  cases: {
+    id: 'case-studies',
+    icon: 'assets/icons/case.svg?v=1',
+    sphereLogo: { src: 'assets/case/case-sphere.svg?v=1', w: 64, h: 64, size: .5 },
+    items: [
+      { id: 'case-1', tone: 'a' },
+      { id: 'case-2', tone: 'b' },
+      { id: 'case-3', tone: 'c' },
+    ],
+  },
   // 3D & Motion (wiersz 02 w Portfolio): klik otwiera panel #motion z trzema kreacjami (wideo bez dźwięku -
   // pliki nie mają ścieżki audio), najechanie - na sferze grają po kolei krótkie klipy (sphere: [od sekundy, długość];
   // assets/motion/sphere/<id>.mp4 + .webp, build-previews.mjs). stills: sekundy klatek do PDF (private/motion/).
@@ -433,6 +449,33 @@ export const pl = {
     title: 'Archiwum prac',
     lead: 'Key visuale, banery, rich media i grafiki do social mediów, m.in. dla Flügger, Kia, Pet Republic, Brainer i VanityStyle. Pełne archiwum jest na Google Drive.',
     open: 'otwórz archiwum na Google Drive',
+  },
+  // Case studies (shared.cases): etykiety szablonu i treść trzech case'ów. [do uzupełnienia] = miejsce na prawdziwe dane.
+  cases: {
+    row: 'Case studies', type: 'kampanie z AI',
+    title: 'Case studies',
+    lead: 'Kampanie reklamowe z AI: koncepcja, hooki i kreacje do Meta.',
+    ui: {
+      facts: { client: 'klient / branża', role: 'rola', channels: 'kanały', tools: 'narzędzia' },
+      prev: 'poprzedni case', next: 'następny case', cover: 'najlepsza reklama 4:5 - [do uzupełnienia]',
+    },
+    items: {
+      'case-1': {
+        brand: 'Marka 1', tagline: '[do uzupełnienia: jedno zdanie o kampanii]',
+        client: '[do uzupełnienia: branża]', role: 'AI designer - koncepcja, hooki, kreacje', channels: 'Meta (Facebook, Instagram)', tools: 'Claude · Higgsfield · Magnific · Figma · Photoshop',
+        hooks: ['[hook A]', '[hook B]', '[hook C]'],
+      },
+      'case-2': {
+        brand: 'Marka 2', tagline: '[do uzupełnienia: jedno zdanie o kampanii]',
+        client: '[do uzupełnienia: branża]', role: 'AI designer - koncepcja, hooki, kreacje', channels: 'Meta (Facebook, Instagram)', tools: 'Claude · Higgsfield · Magnific · Figma · Photoshop',
+        hooks: ['[hook A]', '[hook B]', '[hook C]'],
+      },
+      'case-3': {
+        brand: 'Marka 3', tagline: '[do uzupełnienia: jedno zdanie o kampanii]',
+        client: '[do uzupełnienia: branża]', role: 'AI designer - koncepcja, hooki, kreacje', channels: 'Meta (Facebook, Instagram)', tools: 'Claude · Higgsfield · Magnific · Figma · Photoshop',
+        hooks: ['[hook A]', '[hook B]', '[hook C]'],
+      },
+    },
   },
   // Panel #motion (shared.motion): tytuł, wstęp i podpisy trzech kreacji; pdf* - strony PDF „Animacje 3D” i „Rendery 3D”
   motion: {
@@ -898,6 +941,32 @@ export const en = {
     title: 'Work archive',
     lead: 'Key visuals, banners, rich media and social media design, for brands such as Flügger, Kia, Pet Republic, Brainer and VanityStyle. The full archive is on Google Drive.',
     open: 'open the archive on Google Drive',
+  },
+  cases: {
+    row: 'Case studies', type: 'AI campaigns',
+    title: 'Case studies',
+    lead: 'AI ad campaigns: concept, hooks and creatives for Meta.',
+    ui: {
+      facts: { client: 'client / industry', role: 'role', channels: 'channels', tools: 'tools' },
+      prev: 'previous case', next: 'next case', cover: 'best 4:5 ad - [to be added]',
+    },
+    items: {
+      'case-1': {
+        brand: 'Brand 1', tagline: '[to be added: one sentence about the campaign]',
+        client: '[to be added: industry]', role: 'AI designer - concept, hooks, creatives', channels: 'Meta (Facebook, Instagram)', tools: 'Claude · Higgsfield · Magnific · Figma · Photoshop',
+        hooks: ['[hook A]', '[hook B]', '[hook C]'],
+      },
+      'case-2': {
+        brand: 'Brand 2', tagline: '[to be added: one sentence about the campaign]',
+        client: '[to be added: industry]', role: 'AI designer - concept, hooks, creatives', channels: 'Meta (Facebook, Instagram)', tools: 'Claude · Higgsfield · Magnific · Figma · Photoshop',
+        hooks: ['[hook A]', '[hook B]', '[hook C]'],
+      },
+      'case-3': {
+        brand: 'Brand 3', tagline: '[to be added: one sentence about the campaign]',
+        client: '[to be added: industry]', role: 'AI designer - concept, hooks, creatives', channels: 'Meta (Facebook, Instagram)', tools: 'Claude · Higgsfield · Magnific · Figma · Photoshop',
+        hooks: ['[hook A]', '[hook B]', '[hook C]'],
+      },
+    },
   },
   motion: {
     pdfTitle: '3D animation', pdfQr: 'videos on lumerw.com',

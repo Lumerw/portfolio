@@ -369,8 +369,8 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
    treść na środku - na wysokości środka sfery; zwykłe przewijanie, bez przyciągania. Puste pola sąsiednich
    sekcji nachodzą na siebie (--pull), więc między treściami jest tylko tyle miejsca, ile trzeba, żeby na ekranie
    była jedna sekcja.
-   Nagłówek leży na pierwszym ekranie, pasek z profilami na ostatnim. Zamiast nawigatora sekcji (.scrollnav, ukryty -
-   zostaje w HTML tylko jako lista sekcji dla main.js) cienki czarny pasek przewijania (reguły na górze pliku).
+   Nagłówek leży na pierwszym ekranie, pasek z profilami na ostatnim. Zamiast nawigatora sekcji
+   cienki czarny pasek przewijania (reguły na górze pliku).
    ========================================================================== */
 @media (min-width: 1024px) {
   .site-header { position: absolute; top: 0; left: 0; right: 0; }
@@ -1564,23 +1564,6 @@ html:has(.sheet:target) { overflow: hidden; }
 @media (hover: hover) { .site-footer__agent:hover::after { background: var(--ink); } }
 @media (min-width: 400px) { .site-footer .mail { white-space: nowrap; } }   /* przy 320 px adres może się złamać */
 .site-footer__button { gap: var(--s-1); }
-/* Nawigator sekcji (desktop): linia 1 px z samymi kółkami jak znak, aktywne wypełnione. Nazwy sekcji
-   tylko dla czytników ekranu. Linia wypełnia się tuszem wraz z przewijaniem (--p z main.js). */
-.scrollnav { display: none; }
-@media (min-width: 1024px) {
-  .scrollnav { display: none; position: fixed; z-index: 15; right: 24px; top: 50%; translate: 0 -50%; }
-  .scrollnav ol { position: relative; display: grid; gap: var(--s-4); }
-  /* linia od środka pierwszego do środka ostatniego kółka (wiersz ma 24 px) - bez wystających końców */
-  .scrollnav__line { position: absolute; right: 4px; top: 12px; bottom: 12px; width: 1px; background: var(--hair); }
-  .scrollnav__fill { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--p, 0) * 100%); background: var(--ink); }
-  .scrollnav a { position: relative; display: block; width: 24px; height: 24px; margin-left: auto; margin-right: -7.5px; }   /* pole kliknięcia 24 × 24, kółko przy prawej krawędzi */
-  .scrollnav a::after { content: ""; position: absolute; right: 0; top: 50%; width: 9px; height: 9px; translate: 0 -50%; border: var(--hairline) solid var(--ink-3); border-radius: 50%; background: var(--paper); transition: background-color var(--t-line) var(--ease), border-color var(--t-line) var(--ease); }
-  .scrollnav a::after { right: 7.5px; }
-  .scrollnav__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .scrollnav__no { display: none; }
-  .scrollnav a:hover::after, .scrollnav a[aria-current="true"]::after { background: var(--ink); border-color: var(--ink); }
-}
-
 /* Pasek na samym dole strony: profile i ©. Desktop: profile pod treścią, © pod sferą. */
 .colophon { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); padding-block: var(--s-4) var(--s-3); }
 .colophon__links { display: flex; flex-wrap: wrap; }
@@ -2115,3 +2098,29 @@ li.reveal { display: list-item; }
   .mo__item--tall { grid-area: t; contain: size; height: 100%; }
   .mo__item--tall .mo__video { width: 100%; aspect-ratio: 9 / 16; }
 }
+
+/* ==========================================================================
+   Case studies (#case-1…, render.js → caseSheets): układ panelu projektu (kadr 4:5 + opis), jeden ekran. Okładka .csc: animacja w HTML/CSS - marka i trzy hooki zmieniające się po kolei
+   (12 s pętla); przy ograniczonym ruchu stoi pierwszy hook. Tło: tusz z płynącą plamą w odcieniu case'a.
+   ========================================================================== */
+.csc { --c1: #3A3A36; position: relative; display: grid; align-content: space-between; width: 100%; height: 100%; aspect-ratio: 4 / 5; padding: 7%; overflow: hidden; background: #111111; color: #FAFAF7; isolation: isolate; }
+.csc--a { --c1: #2B3A55; }
+.csc--b { --c1: #4A2F3A; }
+.csc--c { --c1: #2F4A3E; }
+.csc::before { content: ""; position: absolute; inset: -30%; z-index: -1; background: radial-gradient(closest-side, var(--c1), transparent 70%) 30% 70% / 70% 70% no-repeat, radial-gradient(closest-side, var(--c1), transparent 70%) 80% 20% / 55% 55% no-repeat; animation: csc-drift 14s ease-in-out infinite alternate; }
+@keyframes csc-drift { to { transform: translate(8%, -6%) rotate(8deg) scale(1.08); } }
+.csc__brand { font-size: clamp(14px, 2.2cqw + 8px, 22px); letter-spacing: .02em; }
+.csc__hooks { position: relative; display: grid; }
+.csc__hooks span { grid-area: 1 / 1; font-size: clamp(22px, 3.4cqw + 10px, 44px); line-height: 1.1; font-weight: var(--fw-medium); opacity: 0; animation: csc-hook 12s calc(var(--i) * 4s) infinite; }
+@keyframes csc-hook { 0% { opacity: 0; translate: 0 .3em; } 4%, 30% { opacity: 1; translate: 0 0; } 34%, 100% { opacity: 0; translate: 0 -.3em; } }
+.csc__tag { font-size: 12px; line-height: 1.5; color: #C9C9C4; }
+.csc--lite { align-content: end; }
+.csc--lite .csc__brand { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) {
+  .csc::before { animation: none; }
+  .csc__hooks span { animation: none; }
+  .csc__hooks span:first-child { opacity: 1; }
+}
+.sheet--case .sheet__video { container-type: inline-size; }
+
+.cs__nav { justify-content: space-between; }

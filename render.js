@@ -277,22 +277,32 @@ function hero(c, t) {
 // „Product & Brand Design” projekty (panele), pod listą mały link „pobierz PDF”. Najechanie / focus na każdym
 // wierszu obraca sferę do jego karty (data-project, main.js). LinkedIn jest przy imieniu w hero.
 function work(c, t) {
-  const a = c.archive, m = c.motion, drive = url(c.drive) !== '#';
+  const a = c.archive, m = c.motion, cs = c.cases, drive = url(c.drive) !== '#';
+  const hasCases = !!(cs?.items.length && t.cases);
+  let no = 0;   // numeracja wierszy: case studies, archiwum, 3D, projekty
   const extra = [
-    drive && a ? `
+    hasCases ? `
         <li ${reveal(3)}>
-          <a class="index__row is-active" href="${esc(c.drive)}" target="_blank" rel="noopener" data-project="${a.id}">
-            <span class="index__no t-meta">01</span>
-            <span class="index__title">${esc(t.ui.drive)}</span>
-            <span class="index__year t-meta index__ext">${driveIcon}${esc(t.ui.driveType)} ↗\uFE0E</span>
+          <a class="index__row is-active" href="#${cs.items[0].id}" data-project="${cs.id}" aria-haspopup="dialog">
+            <span class="index__no t-meta">${num(no++)}</span>
+            <span class="index__title">${esc(t.cases.row)}</span>
+            <span class="index__year t-meta index__ext"><img class="index__glyph mono" src="${esc(cs.icon)}" width="14" height="14" alt="">${esc(t.cases.type)}</span>
           </a>
         </li>` : '',
     m && t.motion ? `
         <li ${reveal(4)}>
           <a class="index__row" href="#${m.id}" data-project="${m.id}" aria-haspopup="dialog">
-            <span class="index__no t-meta">${num(drive && a ? 1 : 0)}</span>
+            <span class="index__no t-meta">${num(no++)}</span>
             <span class="index__title">${esc(t.ui.motion)}</span>
             <span class="index__year t-meta index__ext"><img class="index__glyph mono" src="${esc(m.icon)}" width="14" height="14" alt="">${esc(t.ui.motionType)}</span>
+          </a>
+        </li>` : '',
+    drive && a ? `
+        <li ${reveal(3)}>
+          <a class="index__row${hasCases ? '' : ' is-active'}" href="${esc(c.drive)}" target="_blank" rel="noopener" data-project="${a.id}">
+            <span class="index__no t-meta">${num(no++)}</span>
+            <span class="index__title">${esc(t.ui.drive)}</span>
+            <span class="index__year t-meta index__ext">${driveIcon}${esc(t.ui.driveType)} ↗\uFE0E</span>
           </a>
         </li>` : '',
   ].filter(Boolean);
@@ -363,14 +373,15 @@ function sphere(c, t) {
   // mikroanimację; bez okładki - plansza reel (lite). Gra tylko karta z przodu.
   // Na karcie leży też logo projektu (sphereLogo): poza sekcją Portfolio sfera pokazuje same logo,
   // karta pojawia się po najechaniu (main.js: .home__sphere.is-cards w sekcji Portfolio).
-  // Pierwsze dwie karty: archiwum prac (Google Drive) i 3D & Motion - na karcie pierwszy kadr, po najechaniu na
+  // Pierwsze trzy karty: case studies, 3D & Motion i archiwum prac (Google Drive) - na karcie pierwszy kadr, po najechaniu na
   // wiersz main.js zmienia kadry (data-frames, szybki pokaz). Na miejscu karty - znak: logo Drive / „3D”.
   const flip = (id, frames, logo) => frames?.length ? [{ id, logo, inner: `<img class="sphere__flip" src="${esc(frames[0])}" width="432" height="540" alt="" loading="lazy" decoding="async" data-frames="${esc(JSON.stringify(frames))}">` }] : [];
   // 3D & Motion: jedno <video>, main.js odtwarza po kolei krótkie klipy z każdej kreacji (bez dźwięku, w ich proporcjach)
   const clips = items => `<video class="sphere__flip sphere__flip--video" poster="assets/motion/sphere/${esc(items[0].id)}.webp" muted playsinline preload="none" width="432" height="540" data-clips="${esc(JSON.stringify(items.map(it => `assets/motion/sphere/${it.id}.mp4`)))}"></video>`;
   const entries = [
-    ...(url(c.drive) !== '#' && c.archive ? flip(c.archive.id, c.archive.preview.map(x => x.src), c.archive.sphereLogo) : []),
+    ...(c.cases?.items.length && t.cases ? [{ id: c.cases.id, logo: c.cases.sphereLogo, href: `#${c.cases.items[0].id}`, inner: caseCover(c.cases.items[0], t, { lite: true }) }] : []),
     ...(c.motion && t.motion ? [{ id: c.motion.id, logo: c.motion.sphereLogo, inner: clips(c.motion.items) }] : []),
+    ...(url(c.drive) !== '#' && c.archive ? flip(c.archive.id, c.archive.preview.map(x => x.src), c.archive.sphereLogo) : []),
     ...c.projects.map(p => ({
       id: p.id,
       logo: p.sphereLogo,
@@ -383,7 +394,7 @@ function sphere(c, t) {
   ];
   const n = entries.length;
   const cards = entries.map((e, i) => `
-          <a class="sphere__card${i === 0 ? ' is-active' : ''}" href="${e.id === c.archive?.id ? esc(c.drive) : `#${e.id}`}"${e.id === c.archive?.id ? ' target="_blank" rel="noopener"' : ''} data-project="${e.id}" tabindex="-1" style="--lon:${Math.round((360 / n) * i)}deg;--lat:${CARD_LAT[i % CARD_LAT.length]}deg">
+          <a class="sphere__card${i === 0 ? ' is-active' : ''}" href="${e.id === c.archive?.id ? esc(c.drive) : esc(e.href ?? `#${e.id}`)}"${e.id === c.archive?.id ? ' target="_blank" rel="noopener"' : ''} data-project="${e.id}" tabindex="-1" style="--lon:${Math.round((360 / n) * i)}deg;--lat:${CARD_LAT[i % CARD_LAT.length]}deg">
             <span class="sphere__media">${e.inner}</span>${e.logo ? `
             <span class="sphere__logo" style="--ls:${e.logo.size ?? .8}"><img class="mono" src="${esc(e.logo.src)}" width="${e.logo.w}" height="${e.logo.h}" alt="" loading="lazy" decoding="async"></span>` : ''}
           </a>`).join('');
@@ -534,6 +545,60 @@ function project(p, i, c, t) {
   return sheet({ id: p.id, cls: 'sheet--project', bar, body, t });
 }
 
+// Okładka case study 4:5 - animacja w HTML/CSS (jak okładki projektów, nie wideo): nazwa marki i trzy hooki,
+// które zmieniają się po kolei (styles.css: .csc). Miejsce na najlepszą reklamę 4:5 kampanii.
+// lite: karta na sferze - sama nazwa sekcji na płynącym tle (2 elementy, budżet DOM).
+function caseCover(it, t, { lite = false } = {}) {
+  const tc = t.cases, x = tc.items[it.id];
+  if (lite) return `<div class="csc csc--${esc(it.tone)} csc--lite"><span class="csc__brand">${esc(tc.title)}</span></div>`;
+  return `<div class="csc csc--${esc(it.tone)}" role="img" aria-label="${esc(`${x.brand} - ${tc.ui.cover}`)}">
+            <span class="csc__brand">${esc(x.brand)}</span>
+            <span class="csc__hooks">${x.hooks.map((h, i) => `<span style="--i:${i}">${esc(h)}</span>`).join('')}</span>
+            <span class="csc__tag">${esc(tc.ui.cover)}</span>
+          </div>`;
+}
+
+// Podstrona case study (#case-1, #case-2…; shared.cases.items - kolejność tablicy = kolejność i nawigacja).
+// Ten sam układ co panel projektu (teraz): po lewej okładka 4:5, po prawej marka, zdanie o kampanii, fakty,
+// poprzedni / następny. Tylko ten jeden ekran (bez bloków z briefem, wariantami i wynikami - decyzja z 13.12.2026).
+// Wszystkie podstrony w jednym <template id="case-tpl"> (nie liczą się do budżetu DOM) - main.js wstawia je
+// przy pierwszym kliknięciu w link do case'a albo przy wejściu z adresem #case-….
+function caseSheets(c, t) {
+  const cs = c.cases, tc = t.cases;
+  if (!cs?.items.length || !tc) return '';
+  const u = tc.ui, n = cs.items.length;
+  const sheets = cs.items.map((it, i) => {
+    const x = tc.items[it.id];
+    const prev = cs.items[(i - 1 + n) % n], next = cs.items[(i + 1) % n];
+    const nav = n > 1 ? `<a class="link-u" href="#${prev.id}">← ${esc(u.prev)}</a><a class="link-u" href="#${next.id}">${esc(u.next)} →</a>` : '';
+    const row = (label, value) => `
+            <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+    const bar = `
+      <img class="sygnet sheet__sygnet mono" src="${esc(cs.icon)}" width="20" height="20" alt="">
+      <span class="t-meta sheet__no">${i + 1} / ${n}</span>
+      <span class="t-meta sheet__year">${esc(tc.title)} · ${esc(tc.type)}</span>`;
+    const body = `
+      <div class="pj">
+        <div class="pj__media">
+          <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
+          ${caseCover(it, t)}
+          </figure>
+        </div>
+        <div class="pj__info">
+          <h2 id="${it.id}-title" class="t-name pj__title">${esc(x.brand)}</h2>
+          <p class="t-text pj__tagline">${esc(x.tagline)}</p>
+          <dl class="pj__rows">${row(u.facts.client, x.client)}${row(u.facts.role, x.role)}${row(u.facts.channels, x.channels)}${row(u.facts.tools, x.tools)}
+          </dl>
+          <p class="pj__link cs__nav">${nav}</p>
+        </div>
+      </div>`;
+    return sheet({ id: it.id, cls: 'sheet--project sheet--case', bar, body, t });
+  }).join('');
+  return `
+<template id="case-tpl">${sheets}
+</template>`;
+}
+
 // Panel 3D & Motion (#motion, shared.motion): trzy kreacje - desktop: duże 16:9 i drugie 16:9 jedno pod drugim,
 // obok 9:16 na ich wysokość; telefon: jedna pod drugą. Wideo bez dźwięku (pliki nie mają ścieżki audio), w pętli,
 // z plakatem i preload="none" - gra tylko widoczne (IntersectionObserver w main.js), przy ograniczonym ruchu
@@ -552,7 +617,7 @@ function motionPanel(c, t) {
   const [a, b, d] = m.items;
   const bar = `
       <img class="sygnet sheet__sygnet mono" src="${esc(m.icon)}" width="20" height="20" alt="">
-      <span class="t-meta sheet__no">02</span>
+      <span class="t-meta sheet__no">${num(c.cases?.items.length && t.cases ? 1 : 0)}</span>
       <span class="t-meta sheet__year">${esc(t.ui.motionType)}</span>`;
   const body = `
       <div class="mo">
@@ -838,21 +903,6 @@ function footer(c, t) {
 </footer>`;
 }
 
-// Nawigator przewijania (desktop): pionowa linia 1 px z kółkami i nazwami sekcji (intro, portfolio…);
-// gdy obok sfery brakuje miejsca - same numery. Klik przewija. Zastępuje systemowy pasek przewijania
-// strony (main.js: aktywna sekcja i postęp).
-function scrollnav(c, t) {
-  const ids = ['start', 'portfolio', ...(t.process?.steps?.length ? ['proces'] : []), ...((c.recommendations ?? []).some(r => clean(r.name)) ? ['rekomendacje'] : []), 'kontakt'];
-  const items = ids.map(id => [id, t.ui.nav[id]]);
-  return `
-<nav class="scrollnav" aria-label="${esc(t.ui.sectionsLabel)}">
-  <span class="scrollnav__line" aria-hidden="true"><span class="scrollnav__fill"></span></span>
-  <ol>${items.map(([id, label], i) => `
-    <li><a href="#${id}" data-section="${id}"${i === 0 ? ' aria-current="true"' : ''}><span class="scrollnav__label">${esc(label)}</span><span class="scrollnav__no t-meta">${num(i)}</span></a></li>`).join('')}
-  </ol>
-</nav>`;
-}
-
 // Pasek na samym dole strony: profile (Instagram, LinkedIn…) po lewej, © pod sferą po prawej.
 function colophon(c, t) {
   const links = c.links.filter(l => url(l.href) !== '#');
@@ -908,8 +958,8 @@ export function render(content, lang) {
 <div class="home wrap">
 <main id="tresc" class="home__main">${hero(c, t)}${work(c, t)}${process(t)}${recommendations(c, t, lang)}
 </main>${footer(c, t)}${sphere(c, t)}${colophon(c, t)}
-</div>${scrollnav(c, t)}
-<div class="sheets">${c.projects.map((p, i) => project(p, i, c, t)).join('')}${orbitProject(c, t)}${motionPanel(c, t)}${tools(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
+</div>
+<div class="sheets">${c.projects.map((p, i) => project(p, i, c, t)).join('')}${orbitProject(c, t)}${caseSheets(c, t)}${motionPanel(c, t)}${tools(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
 </div>
 `;
 }
