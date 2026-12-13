@@ -546,6 +546,30 @@ function scrollToSection(sec) {
 }
 
 
+/* Odstępy między sekcjami (desktop): każda sekcja ma wysokość ekranu z treścią na środku, ale sąsiednie sekcje
+   nachodzą na siebie pustymi polami. Odstęp między treściami = większe z dwóch pustych pól (+ SEC_GAP), czyli
+   najmniejszy, przy którym gdy jedna sekcja stoi na środku ekranu, treść sąsiedniej jest jeszcze poza kadrem. */
+const SEC_GAP = 32;
+function fitSections() {
+  const secs = [...app.querySelectorAll('.home > .home__main > :is(.hero, .work, .process, .recs), .home .site-footer')];
+  if (!desktop.matches) { for (const el of secs) el.style.removeProperty('--pull'); return; }
+  const pads = secs.map(el => {
+    const kids = [...el.children].filter(k => k.getClientRects().length);
+    if (!kids.length) return 0;
+    const top = Math.min(...kids.map(k => k.getBoundingClientRect().top));
+    const bottom = Math.max(...kids.map(k => k.getBoundingClientRect().bottom));
+    return Math.max(0, (el.offsetHeight - (bottom - top)) / 2);
+  });
+  secs.forEach((el, i) => {
+    if (!i) return;
+    const pull = Math.max(0, Math.min(pads[i - 1], pads[i]) - SEC_GAP);
+    el.style.setProperty('--pull', `${-Math.round(pull)}px`);
+  });
+}
+addEventListener('resize', fitSections, { passive: true });
+document.fonts?.ready.then(fitSections);
+fitSections();
+
 addEventListener('hashchange', syncSheet);
 syncSheet();
 syncScrollnav();

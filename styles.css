@@ -366,7 +366,9 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
 .hero { padding-block: var(--s-12); }
 /* ==========================================================================
    Desktop: przewijanie po sekcjach. Każda sekcja (start, Portfolio, Rekomendacje, Kontakt) = jeden ekran,
-   treść na środku - na wysokości środka sfery; zwykłe przewijanie, bez przyciągania.
+   treść na środku - na wysokości środka sfery; zwykłe przewijanie, bez przyciągania. Puste pola sąsiednich
+   sekcji nachodzą na siebie (--pull), więc między treściami jest tylko tyle miejsca, ile trzeba, żeby na ekranie
+   była jedna sekcja.
    Nagłówek leży na pierwszym ekranie, pasek z profilami na ostatnim. Zamiast nawigatora sekcji (.scrollnav, ukryty -
    zostaje w HTML tylko jako lista sekcji dla main.js) cienki czarny pasek przewijania (reguły na górze pliku).
    ========================================================================== */
@@ -383,7 +385,9 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
   /* Kontakt leży na dnie strony: ta sama wysokość co kolumna sfery, więc treść stoi na wysokości jej środka
      także przy zwiniętym pasku Safari (100svh byłoby niższe od ekranu i sekcja zjechałaby w dół) */
   .home .site-footer { min-height: 100dvh; }
-}
+  /* Sekcje zachodzą na siebie pustymi polami (main.js → fitSections): odstęp między treściami jest najmniejszy
+     możliwy, przy którym treść sekcji ustawionej na środku ekranu nie wchodzi do kadru sąsiedniej */
+  .home .work, .home .process, .home .recs, .home .site-footer { margin-top: var(--pull, 0px); }
 }
 
 /* Awatar + trzy szybko zmieniające się ikony kreską (jak wcześniej przy znaku).

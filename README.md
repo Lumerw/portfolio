@@ -232,7 +232,7 @@ Model ustawia `MODEL` w `agent/wrangler.toml` (domyślnie `claude-opus-5-5`; tan
 
 ## Przewijanie na desktopie
 
-Każda sekcja (start, Portfolio, Jak pracuję, Rekomendacje, Kontakt) zajmuje jeden ekran, a jej treść stoi na wysokości środka sfery; przewijanie jest zwykłe - bez przyciągania do sekcji i bez animacji (także „kontakt” w hero skacze od razu). Strona ma cienki czarny pasek przewijania (4 px, kolor tuszu); nawigator sekcji `.scrollnav` jest ukryty i zostaje w HTML tylko jako lista sekcji, z której `main.js` wie, kiedy sfera ma pokazać karty (sekcja Portfolio). Pozostałe paski (panele, czat) są cienkie i w kolorze linii. Na telefonie zwykłe przewijanie.
+Każda sekcja (start, Portfolio, Jak pracuję, Rekomendacje, Kontakt) zajmuje jeden ekran, a jej treść stoi na wysokości środka sfery; puste pola sąsiednich sekcji nachodzą na siebie (`fitSections` w `main.js`, `--pull`), więc odstęp między treściami jest najmniejszy, przy którym na ekranie widać jedną sekcję (np. 1920 × 1080: ok. 380-490 px zamiast ok. 700-850 px); przewijanie jest zwykłe - bez przyciągania do sekcji i bez animacji (także „kontakt” w hero skacze od razu). Strona ma cienki czarny pasek przewijania (4 px, kolor tuszu); nawigator sekcji `.scrollnav` jest ukryty i zostaje w HTML tylko jako lista sekcji, z której `main.js` wie, kiedy sfera ma pokazać karty (sekcja Portfolio). Pozostałe paski (panele, czat) są cienkie i w kolorze linii. Na telefonie zwykłe przewijanie.
 
 ## Wyszukiwarki
 
