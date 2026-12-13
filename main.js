@@ -505,7 +505,7 @@ if (hint && copy) {
    linia wypełnia się wraz z przewijaniem. Klik w sekcję (i „kontakt” w hero) przewija bez zmiany adresu. */
 function syncScrollnav() {
   const nav = app.querySelector('.scrollnav');
-  if (!nav || !nav.getClientRects().length) return;   // ukryty (telefon) - fixed nie ma offsetParent
+  if (!nav || !desktop.matches) return;   // nawigator jest ukryty - służy tylko jako lista sekcji (sfera na desktopie)
   const max = document.documentElement.scrollHeight - innerHeight;
   nav.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : '0');
   let best = null, dist = Infinity;
@@ -538,31 +538,13 @@ app.addEventListener('click', e => {
   e.preventDefault();
   scrollToSection(sec);
 });
-/* Płynne przewijanie do sekcji przy scroll-snap: Safari (iPad) przerywa płynny ruch przez kilka sekcji
-   i wraca do najbliższej - na czas ruchu przyciąganie jest wyłączone, wraca po dojechaniu (albo po 2 s). */
+/* „kontakt” w hero przewija do sekcji bez animacji i bez zmiany adresu */
 function scrollToSection(sec) {
   const html = document.documentElement;
   const top = Math.min(sec.getBoundingClientRect().top + scrollY, html.scrollHeight - innerHeight);
-  html.style.scrollSnapType = 'none';
-  scrollTo({ top, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-  const t0 = performance.now();
-  const done = () => {
-    if (Math.abs(scrollY - top) > 1 && performance.now() - t0 < 2000) { requestAnimationFrame(done); return; }
-    html.style.scrollSnapType = '';
-  };
-  requestAnimationFrame(done);
+  scrollTo({ top, behavior: 'auto' });   // bez animacji - zwykły skok, jak każde przewinięcie
 }
 
-/* Przyciąganie sekcji włącza się dopiero przy pierwszym geście przewijania (dotyk, kółko, klawisz) - do tego czasu
-   ruch strony robi tylko przeglądarka (przywrócenie pozycji po odświeżeniu, zmiana paska Safari) i nie może
-   przeskoczyć do następnej sekcji. W miejscu, w którym strona stoi, nic się nie przesuwa. Klik myszą nie włącza
-   (nie przewija, a przeliczenie stylu spowalniałoby pierwsze otwarcie panelu). */
-const SNAP_GESTURES = ['touchstart', 'wheel', 'keydown'];
-const startSnap = () => {
-  root.classList.remove('snap-wait');
-  for (const t of SNAP_GESTURES) removeEventListener(t, startSnap, { capture: true });
-};
-for (const t of SNAP_GESTURES) addEventListener(t, startSnap, { capture: true, passive: true });
 
 addEventListener('hashchange', syncSheet);
 syncSheet();

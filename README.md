@@ -177,7 +177,7 @@ Polska strona to `/` (`index.html`), angielska `/en/` (`en/index.html`) - obie z
 - Na sferze 5 kart: archiwum i 3D mają znak (logo Drive, ikona 3D - piramida, trójkąt 01 z brandbooka z krawędzią głębi, `assets/icons/3d.svg`) i pokaz kadrów w oryginalnych proporcjach, bez ramki karty (archiwum: kadry co 0,65 s - `FLIP_MS` w `main.js`; 3D: po kolei 4-sekundowe klipy wideo bez dźwięku, `shared.motion.items[].sphere`) - gra karta aktywna w sekcji Portfolio albo pod kursorem; przy ograniczonym ruchu stoi pierwszy kadr.
 - Panel `#motion` (`motionPanel()` w `render.js`, `shared.motion` + `pl/en.motion`): 16:9 + 16:9 obok 9:16 na desktopie, jedno pod drugim na telefonie. Wideo ma tylko `data-src` - pobiera się przy pierwszym pokazaniu w otwartym panelu i gra tylko to widoczne (IntersectionObserver). Pliki nie mają ścieżki dźwiękowej, więc bez przycisku dźwięku. Kompresja: `ffmpeg -an -vf scale=1280:-2 -c:v libx264 -crf 27 -preset slow -movflags +faststart`.
 - Hero: obok imienia szara rola (`pl/en.hero.roles`), zmienia się co 1,5 s (`ROLE_MS`); czytnik ekranu czyta listę raz.
-- PDF (maks. 7 stron): okładka (z rolami) → Archiwum prac → 3D & Motion (po jednym kadrze z NightSpot, smoka i Field Reactor, z podpisami, QR do `#motion`) → teraz → loom.studio → reh.ab → kontakt (z linkami: archiwum, LinkedIn, CV na prośbę mailem). Obrazy archiwum, klatek i renderów są w `private/` (lokalnie) - PDF buduje się tylko na Macu.
+- PDF (maks. 7 stron, wszystkie strony treści w jednym układzie: grafika z lewej, tytuł, opis i link z prawej; 9:16 - grafika na górze): okładka (z rolami) → Archiwum prac → 3D & Motion (po jednym kadrze z NightSpot, smoka i Field Reactor, z podpisami, QR do `#motion`) → teraz → loom.studio → reh.ab → kontakt (z linkami: archiwum, LinkedIn, CV na prośbę mailem). Obrazy archiwum, klatek i renderów są w `private/` (lokalnie) - PDF buduje się tylko na Macu.
 
 ## Sfera: logo i karty
 
@@ -232,7 +232,7 @@ Model ustawia `MODEL` w `agent/wrangler.toml` (domyślnie `claude-opus-5-5`; tan
 
 ## Przewijanie na desktopie
 
-Każda sekcja (start, Portfolio, Jak pracuję, Rekomendacje, Kontakt) zajmuje jeden ekran, a jej treść stoi na wysokości środka sfery; przewijanie dociąga do sekcji tylko, gdy zatrzyma się blisko jej początku (`scroll-snap-type: y proximity`, tylko od 1024 px i 640 px wysokości; szybkie przewijanie leci płynnie). Obok cienkiego paska przewijania w kolorze linii jest nawigator sekcji po prawej (`.scrollnav`): linia 1 px wypełniająca się tuszem, same kółka jak znak (nazwy sekcji tylko dla czytników ekranu), aktywne wypełnione; klik przewija. Pozostałe paski (panele, czat) są cienkie i w kolorze linii. Na telefonie zwykłe przewijanie.
+Każda sekcja (start, Portfolio, Jak pracuję, Rekomendacje, Kontakt) zajmuje jeden ekran, a jej treść stoi na wysokości środka sfery; przewijanie jest zwykłe - bez przyciągania do sekcji i bez animacji (także „kontakt” w hero skacze od razu). Strona ma cienki czarny pasek przewijania (4 px, kolor tuszu); nawigator sekcji `.scrollnav` jest ukryty i zostaje w HTML tylko jako lista sekcji, z której `main.js` wie, kiedy sfera ma pokazać karty (sekcja Portfolio). Pozostałe paski (panele, czat) są cienkie i w kolorze linii. Na telefonie zwykłe przewijanie.
 
 ## Wyszukiwarki
 

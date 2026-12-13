@@ -21,6 +21,7 @@ import { content } from '../content.js';
 import { clean, DRIVE_D, coverSrc } from '../render.js';
 import { sphere } from './sphere-svg.mjs';
 import QRCode from 'qrcode';
+import sharp from 'sharp';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8093;
@@ -46,6 +47,13 @@ for (const lang of ['pl', 'en']) {
   const href = `${content.shared.siteUrl.replace(/\/$/, '')}/${lang === 'en' ? 'en/' : ''}#${content.shared.motion?.id ?? 'motion'}`;
   qrSvg[lang] = { href, svg: await QRCode.toString(href, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#111111', light: '#0000' } }) };
 }
+
+// Galeria archiwum w PDF: dwa rzędy po 3 prace w naturalnych proporcjach; każdy rząd wypełnia dokładnie szerokość
+// kolumny grafik (flex-grow = proporcje obrazka → równa wysokość w rzędzie), więc prawa krawędź = linia kadru projektu
+const archiveImgs = content.shared.archive ? await Promise.all(content.shared.archive.pdf.map(async n => {
+  const { width, height } = await sharp(join(root, `private/archive/${n}.jpg`)).metadata();
+  return `<img src="private/archive/${n}.jpg" alt="" style="flex-grow:${(width / height).toFixed(4)};aspect-ratio:${width} / ${height}">`;
+})) : [];
 
 function doc(lang, fmt, dark) {
   const c = content.shared, t = content[lang], U = t.ui;
@@ -121,17 +129,17 @@ function doc(lang, fmt, dark) {
   }).join('');
 
   // Archiwum prac: 4-6 prac (KV, banery, social) w naturalnych proporcjach + link do Drive
-  const driveBtn = `<a class="button" href="${esc(c.drive)}"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="${DRIVE_D}"/></svg>${esc(t.archive?.open ?? U.drive)}</a>`;
+  const galleryRows = c.archive ? archiveImgs.reduce((rows, img, i) => { (rows[Math.floor(i / 3)] ??= []).push(img); return rows; }, []).map(r => `<div class="gallery__row">${r.join('')}</div>`).join('') : '';
   const archivePage = c.archive && t.archive ? `
   <section class="page sec">
     <header class="bar"><svg class="bar__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="${DRIVE_D}"/></svg><span>01</span><span>${esc(U.driveType)}</span><span class="bar__right">${counter(2)}</span></header>
     <div class="sec__body">
+      <div class="gallery">${galleryRows}</div>
       <div class="sec__text">
         <h2 class="pj__title">${esc(t.archive.title)}</h2>
         <p class="pj__lead">${esc(t.archive.lead)}</p>
-        <p class="sec__cta">${driveBtn}</p>
+        <p class="pj__link"><a class="link-u pj__go--site" href="${esc(c.drive)}">${esc(t.archive?.open ?? U.drive)} ↗</a></p>
       </div>
-      <div class="gallery">${c.archive.pdf.map(n => `<img src="private/archive/${n}.jpg" alt="">`).join('')}</div>
     </div>
   </section>` : '';
 
@@ -142,11 +150,6 @@ function doc(lang, fmt, dark) {
   <section class="page sec">
     <header class="bar"><img src="${esc(m.icon)}" alt=""><span>02</span><span>${esc(U.motionType)}</span><span class="bar__right">${counter(3)}</span></header>
     <div class="sec__body sec__body--motion">
-      <div class="sec__text">
-        <h2 class="pj__title">${esc(tm.title)}</h2>
-        <p class="pj__lead">${esc(tm.lead.split('. ')[0])}.</p>
-        <a class="qr" href="${esc(qr.href)}"><span class="qr__code">${qr.svg}</span><span class="qr__label">${esc(tm.pdfQr)} ↗<br><span class="meta">${esc(qr.href.replace(/^https?:\/\//, ''))}</span></span></a>
-      </div>
       <div class="shots">${m.items.map(it => {
         const tx = tm.items[it.id];
         return `
@@ -155,6 +158,11 @@ function doc(lang, fmt, dark) {
           <span class="shot__cap"><span class="reels__title">${esc(tx.title)}</span><span class="meta">${esc(it.tools.join(' · '))} · ${esc(tx.role)}</span></span>
         </a>`;
       }).join('')}
+      </div>
+      <div class="sec__text">
+        <h2 class="pj__title">${esc(tm.title)}</h2>
+        <p class="pj__lead">${esc(tm.lead.split('. ')[0])}.</p>
+        <a class="qr" href="${esc(qr.href)}"><span class="qr__code">${qr.svg}</span><span class="qr__label">${esc(tm.pdfQr)} ↗<br><span class="meta">${esc(qr.href.replace(/^https?:\/\//, ''))}</span></span></a>
       </div>
     </div>
   </section>` : '';
