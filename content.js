@@ -270,8 +270,8 @@ export const shared = {
   // assets/motion/sphere/<id>.mp4 + .webp, build-previews.mjs). stills: sekundy klatek do PDF (private/motion/).
   motion: {
     id: 'motion',
-    icon: 'assets/icons/3d.svg?v=3',
-    sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=3', w: 64, h: 64, size: .5 },
+    icon: 'assets/icons/3d.svg?v=4',
+    sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=4', w: 64, h: 64, size: .5 },
     items: [
       { id: 'nightspot', src: 'assets/motion/nightspot-16x9.mp4', poster: 'assets/motion/nightspot-poster.webp', w: 1280, h: 720, stills: [2, 6, 10, 13.5], sphere: [9, 4], pdf: 'private/motion/nightspot-16x9-13.5.jpg', tools: ['Unreal Engine 5'] },
       { id: 'smok', src: 'assets/motion/smok-9x16.mp4?v=2', poster: 'assets/motion/smok-poster.webp?v=2', w: 720, h: 1280, stills: [4, 8, 11, 13.5], sphere: [6, 4], pdf: 'private/motion/smok-9x16-11.jpg', tools: ['Blender'] },
