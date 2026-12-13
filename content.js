@@ -255,12 +255,13 @@ export const shared = {
   // PDF bierze pełne kadry z private/archive/NN.jpg (pdf: które z nich trafiają na stronę archiwum).
   archive: {
     id: 'archiwum',
-    sphereLogo: { src: 'assets/archive/drive-sphere.svg', w: 64, h: 64, size: .42 },
+    // ?v=2 w adresach podglądów i znaków: pliki mają długi cache (7 dni) - po podmianie obrazków podbij numer
+    sphereLogo: { src: 'assets/archive/drive-sphere.svg?v=2', w: 64, h: 64, size: .42 },
     preview: [
       { from: '01' }, { from: '04' }, { from: '14' }, { from: '18' }, { from: '15' }, { from: '07' }, { from: '30' },
       { from: '02' }, { from: '12' }, { from: '23' }, { from: '05' }, { from: '16' }, { from: '27' }, { from: '06' },
       { from: '11' }, { from: '03' }, { from: '09' }, { from: '20' }, { from: '29' }, { from: '13' }, { from: '17' },
-    ].map((p, i) => ({ ...p, src: `assets/archive/${String(i + 1).padStart(2, '0')}.webp` })),
+    ].map((p, i) => ({ ...p, src: `assets/archive/${String(i + 1).padStart(2, '0')}.webp?v=2` })),
     pdf: ['04', '01', '05', '10', '03', '07'],   // pozycje z listy preview (1 = pierwsza): Kia, Flügger, Brainer, Kia, Pet Republic, VanityStyle
   },
 
@@ -269,14 +270,14 @@ export const shared = {
   // stills: sekundy, z których powstają kadry podglądu i klatki do PDF (private/motion/).
   motion: {
     id: 'motion',
-    icon: 'assets/icons/3d.svg',
-    sphereLogo: { src: 'assets/motion/3d-sphere.svg', w: 64, h: 64, size: .5 },
+    icon: 'assets/icons/3d.svg?v=2',
+    sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=2', w: 64, h: 64, size: .5 },
     items: [
       { id: 'nightspot', src: 'assets/motion/nightspot-16x9.mp4', poster: 'assets/motion/nightspot-poster.webp', w: 1280, h: 720, stills: [2, 6, 10, 13.5], pdf: 'private/motion/nightspot-16x9-13.5.jpg', tools: ['Unreal Engine 5'] },
       { id: 'smok', src: 'assets/motion/smok-9x16.mp4', poster: 'assets/motion/smok-poster.webp', w: 432, h: 768, stills: [4, 8, 11, 13.5], pdf: 'private/motion/smok-9x16-11.jpg', tools: ['Blender'] },
       { id: 'reactor', src: 'assets/motion/reactor-16x9.mp4', poster: 'assets/motion/reactor-poster.webp', w: 1280, h: 720, stills: [4, 11, 19, 27], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender', 'Cycles'] },
     ],
-    preview: Array.from({ length: 12 }, (_, i) => `assets/motion/preview/${String(i + 1).padStart(2, '0')}.webp`),
+    preview: Array.from({ length: 12 }, (_, i) => `assets/motion/preview/${String(i + 1).padStart(2, '0')}.webp?v=2`),
     // pdf: kadr na stronę „3D & Motion” w PDF (private/, tylko lokalnie); renders - zapas, PDF ich nie używa
     renders: ['reactor-exterior', 'reactor-cutaway', 'reactor-fieldlines', 'smok-full', 'smok-head', 'reactor-electrons'],
   },
