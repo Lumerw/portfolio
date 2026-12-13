@@ -276,7 +276,7 @@ img { display: block; }
 :root[data-fmt="9x16"] .cases { grid-template-columns: 1fr; gap: 40px; }
 :root[data-fmt="9x16"] .case { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 36px; align-items: center; }
 /* ---------- Rekomendacje: rząd kart jak karuzela na stronie - na całą szerokość strony (poza marginesy), skrajne
-   karty przycięte krawędzią i wygaszone gradientem do tła (--paper: jasny / ciemny). Pasek dla rekruterów pod spodem. ---------- */
+   karty przycięte krawędzią i wygaszone gradientem do tła (--paper: jasny / ciemny). ---------- */
 .recs { --cw: 360px; position: relative; display: flex; gap: 24px; margin: 48px calc(var(--m) * -1) 0; overflow: hidden; }
 .recs::before, .recs::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: var(--fade); pointer-events: none; }
 .recs::before { left: 0; background: linear-gradient(to right, var(--paper) 30%, transparent); }
@@ -295,14 +295,10 @@ img { display: block; }
 :root[data-fmt="9x16"] .recs--start::after { display: none; }
 :root[data-fmt="9x16"] .recs--end { padding-left: var(--m); margin-top: 24px; }
 :root[data-fmt="9x16"] .recs--end::before { display: none; }
-.facts { display: grid; border-top: 1px solid var(--hair); }
-/* karty i pasek razem, wyśrodkowane w pionie pod paskiem strony */
-.sec--recs .sec__head { margin-top: auto; }
-.sec--recs .facts { margin-top: 56px; margin-bottom: auto; }
-:root[data-fmt="16x9"] .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
-.facts div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding-top: 24px; font-size: 22px; line-height: 1.5; }
-.facts dt { color: var(--ink-3); font-size: 18px; padding-top: 3px; }
-:root[data-fmt="9x16"] .facts div { padding-block: 20px; border-bottom: 1px solid var(--hair); }
+/* tytuł i rząd kart razem, wyśrodkowane w pionie pod paskiem strony */
+.sec--recs .sec__head { margin-top: auto; padding-bottom: 8px; }   /* ogonek „j” w tytule bez podtytułu pod spodem */
+.sec--recs .recs:last-child { margin-bottom: auto; }
+
 /* Lekka wersja (< 1 MB, npm run pdf -- --light): bez rozmytych poświat - Chrome zapisuje rozmycie jako duży obraz;
    tęczowy pierścień awatara i kontur przycisku asystenta zostają */
 :root[data-light] .cover__avatar::after, :root[data-light] .agent-glow::after { display: none; }

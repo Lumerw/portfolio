@@ -481,12 +481,9 @@ export const pl = {
       },
     },
   },
-  // PDF, strona 8 „Rekomendacje” (tools/build-pdf.mjs): cytaty, osoby i zdjęcia z shared.recommendations (jak na
-  // stronie, bez zmian) + pasek dla rekruterów: miejsce, dostępność, języki.
+  // PDF, strona 8 „Rekomendacje” (tools/build-pdf.mjs): sam tytuł nad rzędem kart; osoby - shared.pdfRecs.
   pdfRecs: {
     title: 'Rekomendacje',
-    lead: 'Rekomendacje z LinkedIna - od klientów i ludzi, z którymi pracowałem.',
-    facts: [['miejsce', 'Kraków · zdalnie lub hybrydowo'], ['dostępność', 'ok. 1 miesiąc wypowiedzenia'], ['języki', 'polski (ojczysty) · angielski (C1)']],
   },
   // Panel #motion (shared.motion): tytuł, wstęp i podpisy trzech kreacji; pdf* - strony PDF „Animacje 3D” i „Rendery 3D”
   motion: {
@@ -955,8 +952,6 @@ export const en = {
   },
   pdfRecs: {
     title: 'Recommendations',
-    lead: 'Recommendations from LinkedIn - from clients and people I have worked with.',
-    facts: [['based in', 'Kraków, Poland · remote or hybrid'], ['availability', 'about 1 month notice'], ['languages', 'Polish (native) · English (C1)']],
   },
   cases: {
     row: 'Case studies', type: 'AI campaigns',

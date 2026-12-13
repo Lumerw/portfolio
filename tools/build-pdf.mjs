@@ -199,7 +199,7 @@ function doc(lang, fmt, dark) {
 
   // Rekomendacje: jeden rząd jak karuzela na stronie (shared.pdfRecs - kto i kolejność): cytat, zdjęcie, imię i rola
   // dosłownie jak na stronie; skrajne karty przycięte krawędzią strony i wygaszone gradientem do tła. 9:16 - dwa rzędy
-  // (po dwie pełne karty i jedna wygaszona: w pierwszym z lewej, w drugim z prawej). Pod spodem pasek dla rekruterów.
+  // (po dwie pełne karty i jedna wygaszona: w pierwszym z lewej, w drugim z prawej). Tytuł i karty na środku w pionie.
   const R = t.pdfRecs, byName = new Map((c.recommendations ?? []).map(r => [r.name, r]));
   const recs = (c.pdfRecs ?? []).map(n => byName.get(n)).filter(r => r && clean(r.quote?.[lang]));
   const q = lang === 'pl' ? ['„', '”'] : ['“', '”'];
@@ -208,7 +208,6 @@ function doc(lang, fmt, dark) {
     <header class="bar"><span>${esc(R.title)}</span><span class="bar__right">${counter(total - 1)}</span></header>
     <div class="sec__head">
       <h2 class="pj__title">${esc(R.title)}</h2>
-      <p class="pj__lead">${esc(R.lead)}</p>
     </div>
     ${(wide ? [recs] : [recs.slice(0, 3), recs.slice(3)]).map((row, k) => `<ul class="recs${wide ? '' : ` recs--${k ? 'end' : 'start'}`}">${row.map(r => `
       <li class="rec">
@@ -216,7 +215,6 @@ function doc(lang, fmt, dark) {
         <p class="rec__who">${r.photo ? `<img class="rec__photo" src="${esc(r.photo)}" alt="">` : ''}<span><span class="rec__name">${esc(r.name)}</span><span class="meta">${esc(clean(r.role?.[lang]))}</span></span></p>
       </li>`).join('')}
     </ul>`).join('')}
-    <dl class="facts">${R.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   </section>` : '';
 
   const links = c.links.filter(l => isReal(l.href));
@@ -287,9 +285,10 @@ for (const lang of ['pl', 'en']) {
       // Każda strona dokładnie W × H, treść w kadrze
       const over = await page.evaluate(([W, H]) => [...document.querySelectorAll('.page')].map((s, i) => {
         // ile pikseli treść wychodzi poza stronę (dół, prawa krawędź, przewijanie w bloku); rząd rekomendacji celowo wychodzi
-        // poza krawędzie (karuzela) - jego dół pilnuje pasek .facts pod spodem
-        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar, .sec__body, .sec__head, .renders, .gallery, .reels, .cases, .case__text, .facts')].map(el => {
+        // poza krawędzie (karuzela) - sprawdzamy tylko dół jego cytatów (.rec__quote)
+        const px = Math.max(0, ...[...s.querySelectorAll('.pj__info, .cover__text, .about, .contact, .contact__foot, .cover__foot, .bar, .sec__body, .sec__head, .renders, .gallery, .reels, .cases, .case__text, .rec__quote')].map(el => {
           const r = el.getBoundingClientRect(), b = s.getBoundingClientRect();
+          if (el.matches('.rec__quote')) return r.bottom - b.bottom;   // karuzela: tylko dół
           return Math.max(r.bottom - b.bottom, r.right - b.right, el.scrollHeight - el.clientHeight - .5);
         }));
         return (s.offsetWidth !== W || s.offsetHeight !== H || px > .5) ? `${i + 1} (+${Math.ceil(px)} px)` : null;
