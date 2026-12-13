@@ -349,8 +349,7 @@ function orbit(c, t, layer) {
 // (plansze marek - images.a) rozłożone na powierzchni. Ruch: sphere.js. Duplikat linków z indeksu,
 // więc dla czytników ekranu ukryta, karty poza kolejnością tabulacji.
 const CARD_LAT = [10, -14, 6, -8, 14, -4];
-// 5 kart (archiwum, 3D, 3 projekty) - 8 znaków między nimi (budżet DOM <= 1000)
-const SPHERE_MARKS = [[36, 4], [180, -2], [324, -6], [84, -40], [156, 44], [276, 40], [0, 64], [240, -62]];
+// Na sferze tylko klikalne karty (case studies, 3D, archiwum, 3 projekty) - bez przygaszonych znaków między nimi (13.12.2026)
 function sphere(c, t) {
   const meridians = [0, 30, 60, 90, 120, 150].map(d => `
           <span class="sphere__ring" style="--t:rotateY(${d}deg)"></span>`).join('');
@@ -363,12 +362,6 @@ function sphere(c, t) {
   // obrócone o 90° wokół własnej długości, więc nie znika, gdy patrzy się na nią z boku.
   const axes = ['', 'rotateZ(90deg) ', 'rotateY(90deg) '].flatMap(dir => [dir, `${dir}rotateX(90deg)`]).map(t => `
           <span class="sphere__axis" style="--t:${t.trim() || 'none'}"></span>`).join('');
-  // Znaki kreską z brandbooka (shared.icons) rozsiane między kartami - sfera „z moich linii”
-  const marks = SPHERE_MARKS.map(([lon, lat], i) => {
-    const src = c.icons[i % Math.min(6, c.icons.length)];   // tylko znaki kreską 01-06
-    return `
-          <span class="sphere__mark" style="--lon:${lon}deg;--lat:${lat}deg"><img class="${mono(src).trim()}" src="${esc(src)}" width="40" height="40" alt=""></span>`;
-  }).join('');
   // Karty: okładka projektu (cover, pierwsza klatka okładki z live.js), nad którą main.js wstawia żywą
   // mikroanimację; bez okładki - plansza reel (lite). Gra tylko karta z przodu.
   // Na karcie leży też logo projektu (sphereLogo): poza sekcją Portfolio sfera pokazuje same logo,
@@ -402,7 +395,7 @@ function sphere(c, t) {
   <div class="home__sphere" aria-hidden="true">
     <div class="sphere" data-sphere>${orbit(c, t, 'back')}
       <div class="sphere__world" style="--rx:-12deg;--ry:0deg">${meridians}${parallels}
-${axes}${marks}${cards}
+${axes}${cards}
       </div>${orbit(c, t, 'front')}
     </div>
     <p class="sphere__hint t-meta">${esc(t.ui.sphereHint)}</p>

@@ -54,7 +54,7 @@ Wszystko jest w **`content.js`** — layout nie zawiera tekstu. `[nawiasy]` = mi
 | `shared.calendly` | przycisk „kontakt” → kalendarz Calendly (30 min); też w CV, PDF 1080 i u asystenta |
 | `shared.email`, `shared.links` | stopka (profile: Instagram, LinkedIn, Facebook, GitHub, Behance), przycisk „kontakt”, dane dla Google, asystent, PDF; LinkedIn = wiersz „o mnie” w indeksie |
 | `shared.siteUrl` | QR w PDF, adresy Open Graph, `canonical`, dane strukturalne, `sitemap.xml` i `robots.txt` — **zmień po podpięciu domeny** |
-| `shared.icons` | znaki kreską: trzy miejsca obok awatara i sześć w brandbooku (każde zmienia się we własnym, losowym rytmie 0,5-1,1 s - `ICON_MS` w `main.js`) i drobne znaki na sferze |
+| `shared.icons` | znaki kreską: trzy miejsca obok awatara i sześć w brandbooku (każde zmienia się we własnym, losowym rytmie 0,5-1,1 s - `ICON_MS` w `main.js`); na sferze ich nie ma (tylko klikalne karty, od 13.12.2026) |
 | `shared.avatar` | awatar-moneta w hero: `photo` i `drawing` (koła, WebP 256 px) |
 | `shared.clients` | karuzela firm obok „kontakt”: `name` (tekst alternatywny), `logo` (SVG w jednym kolorze #111, przycięty do krawędzi znaku - w trybie ciemnym odwracany), `h` (wysokość w px - napisy ~20, sygnety ~28, żeby znaki ważyły podobnie), `w` = h × proporcje |
 | `projects[].logo`, `.sygnet` | logo planszy marki; sygnet / favicon przy zakresie prac i w panelu. `mono: false` = kolorowy asset marki (bez odwracania w trybie ciemnym) |

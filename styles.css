@@ -789,20 +789,6 @@ img.recs__avatar { border-color: var(--hair); object-fit: cover; background: var
 .sphere__media::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--paper); opacity: .45; transition: opacity var(--t-swap) var(--ease); pointer-events: none; }
 .sphere__card.is-active .sphere__media::after, .sphere__card:hover .sphere__media::after { opacity: 0; }
 .sphere__card picture, .sphere__card img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.sphere__mark {
-  --mw: calc(var(--d) * .07);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--mw);
-  height: var(--mw);
-  margin: calc(var(--mw) / -2) 0 0 calc(var(--mw) / -2);
-  transform: rotateY(var(--lon)) rotateX(var(--lat)) translateZ(calc(var(--d) / 2 + 1px));
-  backface-visibility: hidden;
-  opacity: .5;
-  pointer-events: none;
-}
-.sphere__mark img { display: block; width: 100%; height: 100%; }
 /* Tryb logo (domyślny; poza sekcją Portfolio): na miejscu kart same logo projektów tuszem, bez ramek.
    Najechanie na logo = w jego miejscu pojawia się karta; klik otwiera panel projektu.
    .home__sphere.is-cards (sekcja Portfolio, main.js) = karty jak dotąd, logo schowane. */
