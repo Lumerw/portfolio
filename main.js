@@ -104,10 +104,26 @@ function activate(id) {
 /* Szybki pokaz kadrów na kartach archiwum prac i 3D & Motion (img.sphere__flip[data-frames]): gra karta aktywna
    w sekcji Portfolio (wiersz pod kursorem / focusem) albo karta pod kursorem w trybie logo. Kadry wczytują się
    przy pierwszym pokazie. Przy ograniczonym ruchu stoi pierwszy kadr. */
-// tempo pokazu: archiwum prac co 0,65 s, 3D & Motion co 3 s (domyślnie 0,65 s)
-const FLIP_MS = { motion: 3000 }, FLIP_DEFAULT = 650;
+// tempo pokazu kadrów (archiwum prac co 0,65 s); 3D & Motion zamiast kadrów odtwarza klipy (playClips)
+const FLIP_MS = {}, FLIP_DEFAULT = 650;
 const flips = new Map();   // img → { frames, i, timer }
+function playClips(v, on) {
+  let f = flips.get(v);
+  if (!f) {
+    f = { clips: JSON.parse(v.dataset.clips || '[]').map(abs), i: 0, on: false };
+    flips.set(v, f);
+    v.addEventListener('ended', () => { if (!f.on) return; f.i = (f.i + 1) % f.clips.length; v.src = f.clips[f.i]; v.play().catch(() => {}); });
+  }
+  if (on && !f.on && f.clips.length && !reduceMotion.matches) {
+    f.on = true;
+    if (!v.getAttribute('src')) v.src = f.clips[f.i];
+    v.play().catch(() => {});
+  } else if (!on && f.on) {
+    f.on = false; v.pause();
+  }
+}
 function playFlip(img, on) {
+  if (img.tagName === 'VIDEO') return playClips(img, on);
   let f = flips.get(img);
   if (!f) { f = { frames: JSON.parse(img.dataset.frames || '[]').map(abs), i: 0, timer: 0, loaded: false }; flips.set(img, f); }
   if (on && !f.timer && f.frames.length > 1 && !reduceMotion.matches) {

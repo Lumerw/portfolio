@@ -366,9 +366,11 @@ function sphere(c, t) {
   // Pierwsze dwie karty: archiwum prac (Google Drive) i 3D & Motion - na karcie pierwszy kadr, po najechaniu na
   // wiersz main.js zmienia kadry (data-frames, szybki pokaz). Na miejscu karty - znak: logo Drive / „3D”.
   const flip = (id, frames, logo) => frames?.length ? [{ id, logo, inner: `<img class="sphere__flip" src="${esc(frames[0])}" width="432" height="540" alt="" loading="lazy" decoding="async" data-frames="${esc(JSON.stringify(frames))}">` }] : [];
+  // 3D & Motion: jedno <video>, main.js odtwarza po kolei krótkie klipy z każdej kreacji (bez dźwięku, w ich proporcjach)
+  const clips = items => `<video class="sphere__flip sphere__flip--video" poster="assets/motion/sphere/${esc(items[0].id)}.webp" muted playsinline preload="none" width="432" height="540" data-clips="${esc(JSON.stringify(items.map(it => `assets/motion/sphere/${it.id}.mp4`)))}"></video>`;
   const entries = [
     ...(url(c.drive) !== '#' && c.archive ? flip(c.archive.id, c.archive.preview.map(x => x.src), c.archive.sphereLogo) : []),
-    ...(c.motion && t.motion ? flip(c.motion.id, c.motion.preview, c.motion.sphereLogo) : []),
+    ...(c.motion && t.motion ? [{ id: c.motion.id, logo: c.motion.sphereLogo, inner: clips(c.motion.items) }] : []),
     ...c.projects.map(p => ({
       id: p.id,
       logo: p.sphereLogo,

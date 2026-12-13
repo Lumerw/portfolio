@@ -266,18 +266,17 @@ export const shared = {
   },
 
   // 3D & Motion (wiersz 02 w Portfolio): klik otwiera panel #motion z trzema kreacjami (wideo bez dźwięku -
-  // pliki nie mają ścieżki audio), najechanie - pokaz kadrów na sferze (preview/NN.webp, build-previews.mjs).
-  // stills: sekundy, z których powstają kadry podglądu i klatki do PDF (private/motion/).
+  // pliki nie mają ścieżki audio), najechanie - na sferze grają po kolei krótkie klipy (sphere: [od sekundy, długość];
+  // assets/motion/sphere/<id>.mp4 + .webp, build-previews.mjs). stills: sekundy klatek do PDF (private/motion/).
   motion: {
     id: 'motion',
-    icon: 'assets/icons/3d.svg?v=2',
-    sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=2', w: 64, h: 64, size: .5 },
+    icon: 'assets/icons/3d.svg?v=3',
+    sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=3', w: 64, h: 64, size: .5 },
     items: [
-      { id: 'nightspot', src: 'assets/motion/nightspot-16x9.mp4', poster: 'assets/motion/nightspot-poster.webp', w: 1280, h: 720, stills: [2, 6, 10, 13.5], pdf: 'private/motion/nightspot-16x9-13.5.jpg', tools: ['Unreal Engine 5'] },
-      { id: 'smok', src: 'assets/motion/smok-9x16.mp4', poster: 'assets/motion/smok-poster.webp', w: 432, h: 768, stills: [4, 8, 11, 13.5], pdf: 'private/motion/smok-9x16-11.jpg', tools: ['Blender'] },
-      { id: 'reactor', src: 'assets/motion/reactor-16x9.mp4', poster: 'assets/motion/reactor-poster.webp', w: 1280, h: 720, stills: [4, 11, 19, 27], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender', 'Cycles'] },
+      { id: 'nightspot', src: 'assets/motion/nightspot-16x9.mp4', poster: 'assets/motion/nightspot-poster.webp', w: 1280, h: 720, stills: [2, 6, 10, 13.5], sphere: [9, 4], pdf: 'private/motion/nightspot-16x9-13.5.jpg', tools: ['Unreal Engine 5'] },
+      { id: 'smok', src: 'assets/motion/smok-9x16.mp4?v=2', poster: 'assets/motion/smok-poster.webp?v=2', w: 720, h: 1280, stills: [4, 8, 11, 13.5], sphere: [6, 4], pdf: 'private/motion/smok-9x16-11.jpg', tools: ['Blender'] },
+      { id: 'reactor', src: 'assets/motion/reactor-16x9.mp4', poster: 'assets/motion/reactor-poster.webp', w: 1280, h: 720, stills: [4, 11, 19, 27], sphere: [8, 4], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender', 'Cycles'] },
     ],
-    preview: Array.from({ length: 12 }, (_, i) => `assets/motion/preview/${String(i + 1).padStart(2, '0')}.webp?v=2`),
     // pdf: kadr na stronę „3D & Motion” w PDF (private/, tylko lokalnie); renders - zapas, PDF ich nie używa
     renders: ['reactor-exterior', 'reactor-cutaway', 'reactor-fieldlines', 'smok-full', 'smok-head', 'reactor-electrons'],
   },

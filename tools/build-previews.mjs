@@ -1,4 +1,4 @@
-// Podglądy na sferze dla wierszy „Archiwum prac” i „3D & Motion” (szybko zmieniające się kadry w oryginalnych proporcjach, mieszczą się w 432 × 540)
+// Podglądy na sferze dla wierszy „Archiwum prac” i „3D & Motion” (archiwum: kadry w oryginalnych proporcjach, 3D: krótkie klipy wideo; mieszczą się w 432 × 540)
 // oraz obrazy do PDF portfolio.
 //
 //   node tools/build-previews.mjs <folder z pracami z Google Drive>
@@ -6,7 +6,7 @@
 // Archiwum: wybrane prace (ARCHIVE niżej, po numerze z nazwy pliku) → assets/archive/NN.webp (do 432 × 540,
 // cały kadr bez przycinania) i private/archive/NN.jpg (pełny kadr do PDF, poza repozytorium).
 // Folder źródłowy podajesz w wierszu poleceń - nie zapisujemy ścieżki do repozytorium.
-// 3D & Motion: kadry z wideo assets/motion/*.mp4 (ffmpeg) → assets/motion/preview/NN.webp i plakaty
+// 3D & Motion: z wideo assets/motion/*.mp4 (ffmpeg) → krótkie klipy na sferę assets/motion/sphere/<id>.mp4 + .webp i plakaty
 // assets/motion/<nazwa>-poster.webp; klatki 16:9 / 9:16 do PDF → private/motion/.
 import sharp from 'sharp';
 import { execFileSync } from 'node:child_process';
@@ -18,6 +18,7 @@ import { shared } from '../content.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const W = 432, H = 540, Q = 72;
+const file = u => u.split('?')[0];   // adresy w content.js mogą mieć ?v=N (cache)
 
 // Kolejność pokazu = kolejność w shared.archive.preview (content.js); tu tylko numery plików źródłowych.
 const ARCHIVE = shared.archive.preview.map(p => p.from);
@@ -48,22 +49,23 @@ async function motion() {
   const items = shared.motion.items;
   // Plakaty (pierwsze pół sekundy) i klatki do PDF
   for (const it of items) {
-    const v = join(root, it.src), name = it.src.split('/').pop().replace('.mp4', '');
+    const v = join(root, file(it.src)), name = file(it.src).split('/').pop().replace('.mp4', '');
     frame(v, 0.5, join(tmp, 'p.jpg'));
-    await sharp(join(tmp, 'p.jpg')).webp({ quality: 78 }).toFile(join(root, it.poster));
+    await sharp(join(tmp, 'p.jpg')).webp({ quality: 78 }).toFile(join(root, file(it.poster)));
     for (const t of it.stills) frame(v, t, join(pdf, `${name}-${t}.jpg`));
   }
-  // Podgląd na sferze: na zmianę kadry z każdego wideo, w proporcjach wideo (16:9 / 9:16)
-  const rounds = Math.max(...items.map(it => it.stills.length));
-  let i = 0;
-  for (let r = 0; r < rounds; r++) for (const it of items) {
-    const t = it.stills[r];
-    if (t == null) continue;
-    frame(join(root, it.src), t, join(tmp, 'f.jpg'));
-    await sharp(join(tmp, 'f.jpg')).resize(W, H, { fit: 'inside' }).webp({ quality: Q }).toFile(join(prev, `${String(++i).padStart(2, '0')}.webp`));
+  // Na sferze: krótki klip z każdego wideo (item.sphere = [od sekundy, długość]) w jego proporcjach, mieszczący się
+  // w 432 × 540, i jego pierwsza klatka jako plakat → assets/motion/sphere/<id>.mp4 / .webp
+  const sph = join(dir, 'sphere');
+  mkdirSync(sph, { recursive: true });
+  for (const it of items) {
+    const [from, len] = it.sphere, v = join(root, file(it.src)), scale = it.h > it.w ? '-2:540' : '432:-2';
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-t', String(len), '-i', v, '-vf', `scale=${scale},fps=24`, '-an', '-c:v', 'libx264', '-crf', '28', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(sph, `${it.id}.mp4`)]);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-i', v, '-frames:v', '1', '-vf', `scale=${scale}`, '-q:v', '3', join(tmp, 's.jpg')]);
+    await sharp(join(tmp, 's.jpg')).webp({ quality: 72 }).toFile(join(sph, `${it.id}.webp`));
   }
   rmSync(tmp, { recursive: true, force: true });
-  console.log(`3D & Motion: ${items.length} plakaty, ${i} kadrów podglądu → assets/motion/`);
+  console.log(`3D & Motion: ${items.length} plakaty i klipy na sferę → assets/motion/`);
 }
 
 const src = process.argv[2];

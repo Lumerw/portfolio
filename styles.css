@@ -353,7 +353,7 @@ html[lang="en"] .lang [data-lang="en"] { color: var(--ink); }
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    --d: min(36vw, 62svh, 640px);             /* średnica sfery (podpis pod nią liczy się od niej) */
+    --d: min(30.6vw, 52.7svh, 544px);         /* średnica sfery, 85% dawnej (36vw, 62svh, 640px); podpis pod nią liczy się od niej */
   }
 }
 
@@ -363,9 +363,9 @@ html[lang="en"] .lang [data-lang="en"] { color: var(--ink); }
 .hero { padding-block: var(--s-12); }
 /* ==========================================================================
    Desktop: przewijanie po sekcjach. Każda sekcja (start, Portfolio, Rekomendacje, Kontakt) = jeden ekran,
-   treść na środku - na wysokości środka sfery; scroll zatrzymuje się na każdej sekcji (scroll snap).
-   Nagłówek leży na pierwszym ekranie, pasek z profilami na ostatnim. Systemowy pasek przewijania
-   zastępuje nawigator sekcji (.scrollnav).
+   treść na środku - na wysokości środka sfery; scroll dociąga do sekcji, gdy zatrzyma się blisko niej (scroll snap proximity).
+   Nagłówek leży na pierwszym ekranie, pasek z profilami na ostatnim. Obok nawigatora sekcji (.scrollnav)
+   zostaje cienki systemowy pasek przewijania w kolorze linii (reguły na górze pliku).
    ========================================================================== */
 @media (min-width: 1024px) {
   .site-header { position: absolute; top: 0; left: 0; right: 0; }
@@ -381,11 +381,11 @@ html[lang="en"] .lang [data-lang="en"] { color: var(--ink); }
   /* Kontakt leży na dnie strony: ta sama wysokość co kolumna sfery, więc treść stoi na wysokości jej środka
      także przy zwiniętym pasku Safari (100svh byłoby niższe od ekranu i sekcja zjechałaby w dół) */
   .home .site-footer { min-height: 100dvh; }
-  html { scrollbar-width: none; }
-  html::-webkit-scrollbar { display: none; }
 }
 @media (min-width: 1024px) and (min-height: 640px) {
-  html { scroll-snap-type: y mandatory; }
+  /* proximity, nie mandatory: przyciąga tylko, gdy przewijanie zatrzyma się blisko początku sekcji - szybkie
+     przewijanie (trackpad, rekruter przeglądający stronę) leci płynnie, bez przeskoków o cały ekran */
+  html { scroll-snap-type: y proximity; }
   /* Do pierwszego ruchu użytkownika bez przyciągania (klasę ustawia skrypt w <head>, zdejmuje main.js):
      Safari na iPadzie przy odświeżeniu (przywrócenie pozycji, zmiana paska adresu) traktował drobny ruch strony
      jak przewinięcie w dół i przyciągał do drugiej sekcji */
@@ -2074,6 +2074,7 @@ li.reveal { display: list-item; }
    ========================================================================== */
 .index__ext { display: inline-flex; align-items: center; gap: 6px; }
 .index__ext .index__glyph { width: 12px; height: 12px; }
+.index__ext img.index__glyph { width: 16px; height: 16px; margin-block: -2px; }   /* kostka 3D: siatka 3 × 3 potrzebuje 16 px, żeby się nie zlewała */
 .index__ext .icon.index__glyph--fill { color: var(--ink-3); }
 .index__group { padding: var(--s-4) 0 var(--s-1); color: var(--ink-3); border-bottom: var(--hairline) solid var(--hair); }
 .index__pdf { margin-top: var(--s-3); }
@@ -2087,8 +2088,8 @@ li.reveal { display: list-item; }
    nieaktywna przygaszona przezroczystością (welon papieru zasłaniałby sferę w pustych polach karty) */
 .sphere__card:has(.sphere__flip) { background: transparent; outline-color: transparent; }
 .sphere__card:has(.sphere__flip) .sphere__media::after { display: none; }
-.sphere__card img.sphere__flip { object-fit: contain; background: none; opacity: .55; transition: opacity var(--t-swap) var(--ease); }
-.sphere__card.is-active img.sphere__flip, .sphere__card:hover img.sphere__flip { opacity: 1; }
+.sphere__card .sphere__flip { display: block; width: 100%; height: 100%; object-fit: contain; background: none; opacity: .55; transition: opacity var(--t-swap) var(--ease); pointer-events: none; }
+.sphere__card.is-active .sphere__flip, .sphere__card:hover .sphere__flip { opacity: 1; }
 
 /* ==========================================================================
    Panel 3D & Motion (#motion): desktop - dwa 16:9 jedno pod drugim, obok 9:16 na ich wysokość;
