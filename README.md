@@ -173,7 +173,7 @@ Polska strona to `/` (`index.html`), angielska `/en/` (`en/index.html`) - obie z
 
 ## Portfolio: archiwum i 3D & Motion (od 11.12.2026)
 
-- Sekcja Portfolio: **01 Case studies** (podstrony `#case-1…`, `shared.cases`), **02 3D & Motion** (panel `#motion`), **03 Archiwum prac** (link do Google Drive, `shared.drive`), etykieta „Product & Brand Design” (`ui.workGroup`), **04-06** projekty; pod listą mały link „pobierz PDF”.
+- Sekcja Portfolio: **01 Case studies** (jeden panel `#cases`, `shared.cases`), **02 3D & Motion** (panel `#motion`), **03 Archiwum prac** (link do Google Drive, `shared.drive`), etykieta „Product & Brand Design” (`ui.workGroup`), **04-06** projekty; pod listą mały link „pobierz PDF”.
 - Na sferze 6 kart: case studies (ikona - stos trzech kreacji 4:5 z linią wyniku, `assets/icons/case.svg`), 3D i archiwum mają znak (ikona 3D - kostka Rubika w rzucie izometrycznym, `assets/icons/3d.svg`; logo Drive) i pokaz kadrów w oryginalnych proporcjach, bez ramki karty (archiwum: kadry co 0,44 s - `FLIP_MS` w `main.js`; 3D: po kolei 4-sekundowe klipy wideo bez dźwięku, `shared.motion.items[].sphere`) - gra karta aktywna w sekcji Portfolio albo pod kursorem; przy ograniczonym ruchu stoi pierwszy kadr.
 - Panel `#motion` (`motionPanel()` w `render.js`, `shared.motion` + `pl/en.motion`): 16:9 + 16:9 obok 9:16 na desktopie, jedno pod drugim na telefonie. Wideo ma tylko `data-src` - pobiera się przy pierwszym pokazaniu w otwartym panelu i gra tylko to widoczne (IntersectionObserver). Pliki nie mają ścieżki dźwiękowej, więc bez przycisku dźwięku. Kompresja: `ffmpeg -an -vf scale=1280:-2 -c:v libx264 -crf 27 -preset slow -movflags +faststart`.
 - Hero: obok imienia szara rola (`pl/en.hero.roles`), zmienia się co 1,5 s (`ROLE_MS`); czytnik ekranu czyta listę raz.
@@ -296,5 +296,6 @@ Wynik widać w zakładce **Actions** repozytorium; GitHub wyśle maila, gdy coś
 
 - Jeden szablon podstrony (`render.js` → `caseSheets`, `caseCover`), dane w `shared.cases.items` (kolejność tablicy = kolejność i nawigacja poprzedni / następny - przestawiasz wpisy), teksty w `pl/en.cases.items[id]`.
 - Układ jak panel projektu (teraz): okładka 4:5 w HTML/CSS (marka i trzy hooki zmieniające się po kolei, płynące tło w odcieniu `tone`; przy ograniczonym ruchu stoi) + marka, zdanie, fakty (klient / branża, rola, kanały, narzędzia), poprzedni / następny. Tylko ten jeden ekran - bez bloków z briefem, wariantami i wynikami (decyzja z 13.12.2026).
-- Podstrony leżą w `<template id="case-tpl">` (poza budżetem DOM); `main.js` wstawia je przy pierwszym kliknięciu w link `#case-…` albo przy wejściu z takim adresem.
+- Jeden panel `#cases` z pasem slajdów (od 14.12.2026): poprzedni / następny przesuwa case'y w tym samym panelu (`main.js` → `showCase`), bez zamykania i otwierania nowej podstrony; numer `1 / 3` w pasku się zmienia. Stare adresy `#case-1…` (linki w PDF) otwierają panel na właściwym case'ie i zamieniają adres na `#cases`.
+- Panel leży w `<template id="case-tpl">` (poza budżetem DOM); `main.js` wstawia go przy pierwszym kliknięciu w link `#cases` albo przy wejściu z adresem `#cases` / `#case-…`.
 - Materiały z Drive (04 Social Media, 05 Motion & Video, 03 Key Visuals) - dopiero po zgodzie (NDA).

@@ -283,7 +283,7 @@ function work(c, t) {
   const extra = [
     hasCases ? `
         <li ${reveal(3)}>
-          <a class="index__row is-active" href="#${cs.items[0].id}" data-project="${cs.id}" aria-haspopup="dialog">
+          <a class="index__row is-active" href="#cases" data-project="${cs.id}" aria-haspopup="dialog">
             <span class="index__no t-meta">${num(no++)}</span>
             <span class="index__title">${esc(t.cases.row)}</span>
             <span class="index__year t-meta index__ext"><img class="index__glyph mono" src="${esc(cs.icon)}" width="14" height="14" alt="">${esc(t.cases.type)}</span>
@@ -372,7 +372,7 @@ function sphere(c, t) {
   // 3D & Motion: jedno <video>, main.js odtwarza po kolei krótkie klipy z każdej kreacji (bez dźwięku, w ich proporcjach)
   const clips = items => `<video class="sphere__flip sphere__flip--video" poster="assets/motion/sphere/${esc(items[0].id)}.webp" muted playsinline preload="none" width="432" height="540" data-clips="${esc(JSON.stringify(items.map(it => `assets/motion/sphere/${it.id}.mp4`)))}"></video>`;
   const entries = [
-    ...(c.cases?.items.length && t.cases ? [{ id: c.cases.id, logo: c.cases.sphereLogo, href: `#${c.cases.items[0].id}`, inner: caseCover(c.cases.items[0], t, { lite: true }) }] : []),
+    ...(c.cases?.items.length && t.cases ? [{ id: c.cases.id, logo: c.cases.sphereLogo, href: '#cases', inner: caseCover(c.cases.items[0], t, { lite: true }) }] : []),
     ...(c.motion && t.motion ? [{ id: c.motion.id, logo: c.motion.sphereLogo, inner: clips(c.motion.items) }] : []),
     ...(url(c.drive) !== '#' && c.archive ? flip(c.archive.id, c.archive.preview.map(x => x.src), c.archive.sphereLogo) : []),
     ...c.projects.map(p => ({
@@ -551,44 +551,48 @@ function caseCover(it, t, { lite = false } = {}) {
           </div>`;
 }
 
-// Podstrona case study (#case-1, #case-2…; shared.cases.items - kolejność tablicy = kolejność i nawigacja).
-// Ten sam układ co panel projektu (teraz): po lewej okładka 4:5, po prawej marka, zdanie o kampanii, fakty,
-// poprzedni / następny. Tylko ten jeden ekran (bez bloków z briefem, wariantami i wynikami - decyzja z 13.12.2026).
-// Wszystkie podstrony w jednym <template id="case-tpl"> (nie liczą się do budżetu DOM) - main.js wstawia je
-// przy pierwszym kliknięciu w link do case'a albo przy wejściu z adresem #case-….
+// Podstrona case studies (#cases; shared.cases.items - kolejność tablicy = kolejność): JEDEN panel, w nim pas
+// z case'ami obok siebie. Poprzedni / następny przesuwa pas w obrębie tego samego panelu (main.js: showCase),
+// bez zamykania i otwierania nowej podstrony (decyzja z 14.12.2026). Stare adresy #case-1… (linki w PDF)
+// main.js zamienia na #cases z właściwym case'em. Każdy slajd: po lewej okładka 4:5, po prawej marka, zdanie
+// o kampanii, fakty i nawigacja. Całość w <template id="case-tpl"> (nie liczy się do budżetu DOM) - main.js
+// wstawia ją przy pierwszym kliknięciu w link do case studies albo przy wejściu z adresem #cases / #case-….
 function caseSheets(c, t) {
   const cs = c.cases, tc = t.cases;
   if (!cs?.items.length || !tc) return '';
   const u = tc.ui, n = cs.items.length;
-  const sheets = cs.items.map((it, i) => {
+  const nav = n > 1 ? `<button type="button" class="link-u cs__step" data-case-step="-1">← ${esc(u.prev)}</button><button type="button" class="link-u cs__step" data-case-step="1">${esc(u.next)} →</button>` : '';
+  const row = (label, value) => `
+              <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+  const slides = cs.items.map((it, i) => {
     const x = tc.items[it.id];
-    const prev = cs.items[(i - 1 + n) % n], next = cs.items[(i + 1) % n];
-    const nav = n > 1 ? `<a class="link-u" href="#${prev.id}">← ${esc(u.prev)}</a><a class="link-u" href="#${next.id}">${esc(u.next)} →</a>` : '';
-    const row = (label, value) => `
-            <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
-    const bar = `
+    return `
+        <article class="pj cs__slide" data-case="${esc(it.id)}" aria-roledescription="slide" aria-label="${i + 1} / ${n}"${i ? ' inert' : ''}>
+          <div class="pj__media">
+            <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
+            ${caseCover(it, t)}
+            </figure>
+          </div>
+          <div class="pj__info">
+            <h2 class="t-name pj__title">${esc(x.brand)}</h2>
+            <p class="t-text pj__tagline">${esc(x.tagline)}</p>
+            <dl class="pj__rows">${row(u.facts.client, x.client)}${row(u.facts.role, x.role)}${row(u.facts.channels, x.channels)}${row(u.facts.tools, x.tools)}
+            </dl>
+            <p class="pj__link cs__nav">${nav}</p>
+          </div>
+        </article>`;
+  }).join('');
+  const bar = `
       <img class="sygnet sheet__sygnet mono" src="${esc(cs.icon)}" width="20" height="20" alt="">
-      <span class="t-meta sheet__no">${i + 1} / ${n}</span>
-      <span class="t-meta sheet__year">${esc(tc.title)} · ${esc(tc.type)}</span>`;
-    const body = `
-      <div class="pj">
-        <div class="pj__media">
-          <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
-          ${caseCover(it, t)}
-          </figure>
-        </div>
-        <div class="pj__info">
-          <h2 id="${it.id}-title" class="t-name pj__title">${esc(x.brand)}</h2>
-          <p class="t-text pj__tagline">${esc(x.tagline)}</p>
-          <dl class="pj__rows">${row(u.facts.client, x.client)}${row(u.facts.role, x.role)}${row(u.facts.channels, x.channels)}${row(u.facts.tools, x.tools)}
-          </dl>
-          <p class="pj__link cs__nav">${nav}</p>
+      <span class="t-meta sheet__no" data-case-no aria-live="polite">1 / ${n}</span>
+      <span class="t-meta sheet__year" id="cases-title">${esc(tc.title)} · ${esc(tc.type)}</span>`;
+  const body = `
+      <div class="cs__view">
+        <div class="cs__track">${slides}
         </div>
       </div>`;
-    return sheet({ id: it.id, cls: 'sheet--project sheet--case', bar, body, t });
-  }).join('');
   return `
-<template id="case-tpl">${sheets}
+<template id="case-tpl">${sheet({ id: 'cases', cls: 'sheet--project sheet--case', bar, body, t })}
 </template>`;
 }
 

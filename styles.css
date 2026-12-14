@@ -2110,3 +2110,10 @@ li.reveal { display: list-item; }
 .sheet--case .sheet__video { container-type: inline-size; }
 
 .cs__nav { justify-content: space-between; }
+/* Jeden panel, case'y obok siebie w pasie - poprzedni / następny przesuwa pas (main.js: showCase) */
+.cs__view { overflow-x: clip; }
+.cs__track { --gap: 96px; display: flex; gap: var(--gap); align-items: flex-start; transition: transform var(--t-sheet) var(--ease); }
+.cs__track.is-instant { transition: none; }
+.cs__slide { flex: 0 0 100%; min-width: 0; }
+.cs__step { font: inherit; background: none; border-width: 0 0 var(--hairline); padding: 0; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .cs__track { transition: none; } }

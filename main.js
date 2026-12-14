@@ -564,20 +564,46 @@ addEventListener('resize', fitSections, { passive: true });
 document.fonts?.ready.then(fitSections);
 fitSections();
 
-/* Podstrony case studies leżą w <template id="case-tpl"> (nie liczą się do budżetu DOM strony). Wstawiamy je przy
-   pierwszym kliknięciu w link do case'a (przed przejściem pod #case-…, więc :target działa) albo przy wejściu
-   z takim adresem - wtedy po wstawieniu ponawiamy przejście pod ten sam adres (bez nowego wpisu w historii). */
+/* Case studies: jeden panel #cases, w nim pas slajdów (render.js → caseSheets). Panel leży w <template id="case-tpl">
+   (nie liczy się do budżetu DOM strony) - wstawiamy go przy pierwszym kliknięciu w link #cases (przed przejściem,
+   więc :target działa) albo przy wejściu z takim adresem. Poprzedni / następny przesuwa pas w tym samym panelu.
+   Stare adresy #case-1… (linki w PDF) otwierają panel na właściwym case'ie i zamieniają adres na #cases. */
 function ensureCases() {
   const tpl = document.getElementById('case-tpl');
-  if (!tpl) return false;
-  tpl.replaceWith(tpl.content.cloneNode(true));
+  if (tpl) tpl.replaceWith(tpl.content.cloneNode(true));
+  return !!document.getElementById('cases');
+}
+let caseIdx = 0;
+function showCase(i, animate = true) {
+  const panel = document.getElementById('cases');
+  if (!panel) return;
+  const slides = [...panel.querySelectorAll('.cs__slide')], n = slides.length;
+  caseIdx = (i + n) % n;
+  const track = panel.querySelector('.cs__track');
+  track.classList.toggle('is-instant', !animate);
+  track.style.transform = `translateX(calc(${-100 * caseIdx}% - ${caseIdx} * var(--gap)))`;
+  slides.forEach((s, k) => { s.inert = k !== caseIdx; });
+  panel.querySelector('[data-case-no]').textContent = `${caseIdx + 1} / ${n}`;
+  panel.querySelector('.sheet__body')?.scrollTo({ top: 0, behavior: animate ? 'smooth' : 'auto' });
+}
+// #case-2 → #cases z drugim case'em (bez nowego wpisu w historii)
+function caseFromHash() {
+  const m = /^#case-(\d+)$/.exec(location.hash);
+  if (!m || !ensureCases()) return false;
+  const k = [...document.querySelectorAll('#cases .cs__slide')].findIndex(s => s.dataset.case === `case-${m[1]}`);
+  showCase(Math.max(0, k), false);
+  location.replace('#cases');
   return true;
 }
-app.addEventListener('click', e => { if (e.target.closest?.('a[href^="#case-"]')) ensureCases(); }, true);
-if (/^#case-/.test(location.hash) && ensureCases()) {
-  const h = location.hash;
+app.addEventListener('click', e => {
+  if (e.target.closest?.('a[href="#cases"]') && !e.target.closest('#cases')) { ensureCases(); showCase(0, false); }
+  const step = e.target.closest?.('[data-case-step]');
+  if (step) showCase(caseIdx + Number(step.dataset.caseStep));
+}, true);
+addEventListener('hashchange', caseFromHash);
+if (!caseFromHash() && location.hash === '#cases' && ensureCases()) {
   history.replaceState(null, '', location.pathname + location.search);
-  location.replace(h);
+  location.replace('#cases');
 }
 
 addEventListener('hashchange', syncSheet);

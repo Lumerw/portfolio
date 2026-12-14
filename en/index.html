@@ -121,7 +121,7 @@
     <nav class="index" aria-label="Projects">
       <ul>
         <li class="reveal" style="--n:3">
-          <a class="index__row is-active" href="#case-1" data-project="case-studies" aria-haspopup="dialog">
+          <a class="index__row is-active" href="#cases" data-project="case-studies" aria-haspopup="dialog">
             <span class="index__no t-meta">01</span>
             <span class="index__title">Case studies</span>
             <span class="index__year t-meta index__ext"><img class="index__glyph mono" src="../assets/icons/case.svg?v=2" width="14" height="14" alt="">AI campaigns</span>
@@ -313,7 +313,7 @@
           <span class="sphere__axis" style="--t:rotateZ(90deg) rotateX(90deg)"></span>
           <span class="sphere__axis" style="--t:rotateY(90deg)"></span>
           <span class="sphere__axis" style="--t:rotateY(90deg) rotateX(90deg)"></span>
-          <a class="sphere__card is-active" href="#case-1" data-project="case-studies" tabindex="-1" style="--lon:0deg;--lat:10deg">
+          <a class="sphere__card is-active" href="#cases" data-project="case-studies" tabindex="-1" style="--lon:0deg;--lat:10deg">
             <span class="sphere__media"><div class="csc csc--a csc--lite"><span class="csc__brand">Case studies</span></div></span>
             <span class="sphere__logo" style="--ls:0.5"><img class="mono" src="../assets/case/case-sphere.svg?v=2" width="64" height="64" alt="" loading="lazy" decoding="async"></span>
           </a>
@@ -586,109 +586,85 @@
   </div>
 </section>
 <template id="case-tpl">
-<section id="case-1" class="sheet sheet--project sheet--case" role="dialog" aria-modal="true" aria-labelledby="case-1-title">
+<section id="cases" class="sheet sheet--project sheet--case" role="dialog" aria-modal="true" aria-labelledby="cases-title">
   <a class="sheet__backdrop" href="#start" tabindex="-1" aria-hidden="true"></a>
   <div class="sheet__panel">
     <span class="sheet__grab" aria-hidden="true"></span>
     <div class="sheet__bar wrap">
       <img class="sygnet sheet__sygnet mono" src="../assets/icons/case.svg?v=2" width="20" height="20" alt="">
-      <span class="t-meta sheet__no">1 / 3</span>
-      <span class="t-meta sheet__year">Case studies · AI campaigns</span>
+      <span class="t-meta sheet__no" data-case-no aria-live="polite">1 / 3</span>
+      <span class="t-meta sheet__year" id="cases-title">Case studies · AI campaigns</span>
       <a class="sheet__close" href="#start" data-close aria-label="close"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/></svg></a>
     </div>
     <div class="sheet__body wrap">
-      <div class="pj">
-        <div class="pj__media">
-          <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
-          <div class="csc csc--a" role="img" aria-label="Brand 1 - best 4:5 ad - [to be added]">
+      <div class="cs__view">
+        <div class="cs__track">
+        <article class="pj cs__slide" data-case="case-1" aria-roledescription="slide" aria-label="1 / 3">
+          <div class="pj__media">
+            <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
+            <div class="csc csc--a" role="img" aria-label="Brand 1 - best 4:5 ad - [to be added]">
             <span class="csc__brand">Brand 1</span>
             <span class="csc__hooks"><span style="--i:0">[hook A]</span><span style="--i:1">[hook B]</span><span style="--i:2">[hook C]</span></span>
             <span class="csc__tag">best 4:5 ad - [to be added]</span>
           </div>
-          </figure>
-        </div>
-        <div class="pj__info">
-          <h2 id="case-1-title" class="t-name pj__title">Brand 1</h2>
-          <p class="t-text pj__tagline">[to be added: one sentence about the campaign]</p>
-          <dl class="pj__rows">
-            <div class="pj__row"><dt class="t-meta">client / industry</dt><dd>[to be added: industry]</dd></div>
-            <div class="pj__row"><dt class="t-meta">role</dt><dd>AI designer - concept, hooks, creatives</dd></div>
-            <div class="pj__row"><dt class="t-meta">channels</dt><dd>Meta (Facebook, Instagram)</dd></div>
-            <div class="pj__row"><dt class="t-meta">tools</dt><dd>Claude · Higgsfield · Magnific · Figma · Photoshop</dd></div>
-          </dl>
-          <p class="pj__link cs__nav"><a class="link-u" href="#case-3">← previous case</a><a class="link-u" href="#case-2">next case →</a></p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-<section id="case-2" class="sheet sheet--project sheet--case" role="dialog" aria-modal="true" aria-labelledby="case-2-title">
-  <a class="sheet__backdrop" href="#start" tabindex="-1" aria-hidden="true"></a>
-  <div class="sheet__panel">
-    <span class="sheet__grab" aria-hidden="true"></span>
-    <div class="sheet__bar wrap">
-      <img class="sygnet sheet__sygnet mono" src="../assets/icons/case.svg?v=2" width="20" height="20" alt="">
-      <span class="t-meta sheet__no">2 / 3</span>
-      <span class="t-meta sheet__year">Case studies · AI campaigns</span>
-      <a class="sheet__close" href="#start" data-close aria-label="close"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/></svg></a>
-    </div>
-    <div class="sheet__body wrap">
-      <div class="pj">
-        <div class="pj__media">
-          <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
-          <div class="csc csc--b" role="img" aria-label="Brand 2 - best 4:5 ad - [to be added]">
+            </figure>
+          </div>
+          <div class="pj__info">
+            <h2 class="t-name pj__title">Brand 1</h2>
+            <p class="t-text pj__tagline">[to be added: one sentence about the campaign]</p>
+            <dl class="pj__rows">
+              <div class="pj__row"><dt class="t-meta">client / industry</dt><dd>[to be added: industry]</dd></div>
+              <div class="pj__row"><dt class="t-meta">role</dt><dd>AI designer - concept, hooks, creatives</dd></div>
+              <div class="pj__row"><dt class="t-meta">channels</dt><dd>Meta (Facebook, Instagram)</dd></div>
+              <div class="pj__row"><dt class="t-meta">tools</dt><dd>Claude · Higgsfield · Magnific · Figma · Photoshop</dd></div>
+            </dl>
+            <p class="pj__link cs__nav"><button type="button" class="link-u cs__step" data-case-step="-1">← previous case</button><button type="button" class="link-u cs__step" data-case-step="1">next case →</button></p>
+          </div>
+        </article>
+        <article class="pj cs__slide" data-case="case-2" aria-roledescription="slide" aria-label="2 / 3" inert>
+          <div class="pj__media">
+            <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
+            <div class="csc csc--b" role="img" aria-label="Brand 2 - best 4:5 ad - [to be added]">
             <span class="csc__brand">Brand 2</span>
             <span class="csc__hooks"><span style="--i:0">[hook A]</span><span style="--i:1">[hook B]</span><span style="--i:2">[hook C]</span></span>
             <span class="csc__tag">best 4:5 ad - [to be added]</span>
           </div>
-          </figure>
-        </div>
-        <div class="pj__info">
-          <h2 id="case-2-title" class="t-name pj__title">Brand 2</h2>
-          <p class="t-text pj__tagline">[to be added: one sentence about the campaign]</p>
-          <dl class="pj__rows">
-            <div class="pj__row"><dt class="t-meta">client / industry</dt><dd>[to be added: industry]</dd></div>
-            <div class="pj__row"><dt class="t-meta">role</dt><dd>AI designer - concept, hooks, creatives</dd></div>
-            <div class="pj__row"><dt class="t-meta">channels</dt><dd>Meta (Facebook, Instagram)</dd></div>
-            <div class="pj__row"><dt class="t-meta">tools</dt><dd>Claude · Higgsfield · Magnific · Figma · Photoshop</dd></div>
-          </dl>
-          <p class="pj__link cs__nav"><a class="link-u" href="#case-1">← previous case</a><a class="link-u" href="#case-3">next case →</a></p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-<section id="case-3" class="sheet sheet--project sheet--case" role="dialog" aria-modal="true" aria-labelledby="case-3-title">
-  <a class="sheet__backdrop" href="#start" tabindex="-1" aria-hidden="true"></a>
-  <div class="sheet__panel">
-    <span class="sheet__grab" aria-hidden="true"></span>
-    <div class="sheet__bar wrap">
-      <img class="sygnet sheet__sygnet mono" src="../assets/icons/case.svg?v=2" width="20" height="20" alt="">
-      <span class="t-meta sheet__no">3 / 3</span>
-      <span class="t-meta sheet__year">Case studies · AI campaigns</span>
-      <a class="sheet__close" href="#start" data-close aria-label="close"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/></svg></a>
-    </div>
-    <div class="sheet__body wrap">
-      <div class="pj">
-        <div class="pj__media">
-          <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
-          <div class="csc csc--c" role="img" aria-label="Brand 3 - best 4:5 ad - [to be added]">
+            </figure>
+          </div>
+          <div class="pj__info">
+            <h2 class="t-name pj__title">Brand 2</h2>
+            <p class="t-text pj__tagline">[to be added: one sentence about the campaign]</p>
+            <dl class="pj__rows">
+              <div class="pj__row"><dt class="t-meta">client / industry</dt><dd>[to be added: industry]</dd></div>
+              <div class="pj__row"><dt class="t-meta">role</dt><dd>AI designer - concept, hooks, creatives</dd></div>
+              <div class="pj__row"><dt class="t-meta">channels</dt><dd>Meta (Facebook, Instagram)</dd></div>
+              <div class="pj__row"><dt class="t-meta">tools</dt><dd>Claude · Higgsfield · Magnific · Figma · Photoshop</dd></div>
+            </dl>
+            <p class="pj__link cs__nav"><button type="button" class="link-u cs__step" data-case-step="-1">← previous case</button><button type="button" class="link-u cs__step" data-case-step="1">next case →</button></p>
+          </div>
+        </article>
+        <article class="pj cs__slide" data-case="case-3" aria-roledescription="slide" aria-label="3 / 3" inert>
+          <div class="pj__media">
+            <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
+            <div class="csc csc--c" role="img" aria-label="Brand 3 - best 4:5 ad - [to be added]">
             <span class="csc__brand">Brand 3</span>
             <span class="csc__hooks"><span style="--i:0">[hook A]</span><span style="--i:1">[hook B]</span><span style="--i:2">[hook C]</span></span>
             <span class="csc__tag">best 4:5 ad - [to be added]</span>
           </div>
-          </figure>
-        </div>
-        <div class="pj__info">
-          <h2 id="case-3-title" class="t-name pj__title">Brand 3</h2>
-          <p class="t-text pj__tagline">[to be added: one sentence about the campaign]</p>
-          <dl class="pj__rows">
-            <div class="pj__row"><dt class="t-meta">client / industry</dt><dd>[to be added: industry]</dd></div>
-            <div class="pj__row"><dt class="t-meta">role</dt><dd>AI designer - concept, hooks, creatives</dd></div>
-            <div class="pj__row"><dt class="t-meta">channels</dt><dd>Meta (Facebook, Instagram)</dd></div>
-            <div class="pj__row"><dt class="t-meta">tools</dt><dd>Claude · Higgsfield · Magnific · Figma · Photoshop</dd></div>
-          </dl>
-          <p class="pj__link cs__nav"><a class="link-u" href="#case-2">← previous case</a><a class="link-u" href="#case-1">next case →</a></p>
+            </figure>
+          </div>
+          <div class="pj__info">
+            <h2 class="t-name pj__title">Brand 3</h2>
+            <p class="t-text pj__tagline">[to be added: one sentence about the campaign]</p>
+            <dl class="pj__rows">
+              <div class="pj__row"><dt class="t-meta">client / industry</dt><dd>[to be added: industry]</dd></div>
+              <div class="pj__row"><dt class="t-meta">role</dt><dd>AI designer - concept, hooks, creatives</dd></div>
+              <div class="pj__row"><dt class="t-meta">channels</dt><dd>Meta (Facebook, Instagram)</dd></div>
+              <div class="pj__row"><dt class="t-meta">tools</dt><dd>Claude · Higgsfield · Magnific · Figma · Photoshop</dd></div>
+            </dl>
+            <p class="pj__link cs__nav"><button type="button" class="link-u cs__step" data-case-step="-1">← previous case</button><button type="button" class="link-u cs__step" data-case-step="1">next case →</button></p>
+          </div>
+        </article>
         </div>
       </div>
     </div>
