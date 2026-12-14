@@ -568,20 +568,48 @@ fitSections();
    (nie liczy się do budżetu DOM strony) - wstawiamy go przy pierwszym kliknięciu w link #cases (przed przejściem,
    więc :target działa) albo przy wejściu z takim adresem. Poprzedni / następny przesuwa pas w tym samym panelu.
    Stare adresy #case-1… (linki w PDF) otwierają panel na właściwym case'ie i zamieniają adres na #cases. */
+// Pętla bez końca: na brzegach pasa leżą kopie (przed pierwszym - ostatni, za ostatnim - pierwszy). Po
+// przejeździe na kopię pas po cichu (bez animacji) przeskakuje na prawdziwy slajd - wygląda jak ciągła karuzela.
 function ensureCases() {
   const tpl = document.getElementById('case-tpl');
-  if (tpl) tpl.replaceWith(tpl.content.cloneNode(true));
+  if (tpl) {
+    tpl.replaceWith(tpl.content.cloneNode(true));
+    const track = document.querySelector('#cases .cs__track'), real = [...track.children];
+    if (real.length > 1) {
+      const clone = el => { const c = el.cloneNode(true); c.classList.add('is-clone'); c.inert = true; c.setAttribute('aria-hidden', 'true'); return c; };
+      track.prepend(clone(real.at(-1)));
+      track.append(clone(real[0]));
+      track.addEventListener('transitionend', e => { if (e.target === track) settleCase(); });
+      caseIdx = 0; casePos = 1; placeTrack(track, 1, false);   // start na pierwszym prawdziwym
+    }
+  }
   return !!document.getElementById('cases');
 }
-let caseIdx = 0;
+var caseIdx = 0, casePos = 0;   // caseIdx: prawdziwy case 0…n-1; casePos: miejsce w pasie (z kopiami)
+function placeTrack(track, pos, animate) {
+  track.classList.toggle('is-instant', !animate);
+  if (!animate) void track.offsetWidth;   // bez animacji: przeglądarka ma najpierw przyjąć „bez przejścia”
+  track.style.transform = `translateX(calc(${-100 * pos}% - ${pos} * var(--gap)))`;
+}
+// po dojeździe na kopię - przeskok na prawdziwy slajd w tym samym miejscu obrazu
+function settleCase() {
+  const track = document.querySelector('#cases .cs__track');
+  if (!track) return;
+  const pos = caseIdx + (track.querySelector('.is-clone') ? 1 : 0);
+  if (pos !== casePos) { casePos = pos; placeTrack(track, pos, false); }
+}
 function showCase(i, animate = true) {
   const panel = document.getElementById('cases');
   if (!panel) return;
-  const slides = [...panel.querySelectorAll('.cs__slide')], n = slides.length;
-  caseIdx = (i + n) % n;
   const track = panel.querySelector('.cs__track');
-  track.classList.toggle('is-instant', !animate);
-  track.style.transform = `translateX(calc(${-100 * caseIdx}% - ${caseIdx} * var(--gap)))`;
+  const slides = [...track.querySelectorAll('.cs__slide:not(.is-clone)')], n = slides.length;
+  const loop = !!track.querySelector('.is-clone');
+  if (animate && casePos !== caseIdx + (loop ? 1 : 0)) settleCase();   // szybkie klikanie: najpierw dokończ przeskok
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  casePos = (loop ? 1 : 0) + (animate && !reduce ? i : (i + n) % n);  // i = -1 lub n → jedziemy na kopię
+  caseIdx = (i + n) % n;
+  placeTrack(track, casePos, animate && !reduce);
+  if (!animate || reduce) casePos = caseIdx + (loop ? 1 : 0);
   slides.forEach((s, k) => { s.inert = k !== caseIdx; });
   panel.querySelector('[data-case-no]').textContent = `${caseIdx + 1} / ${n}`;
   panel.querySelector('.sheet__body')?.scrollTo({ top: 0, behavior: animate ? 'smooth' : 'auto' });
@@ -590,7 +618,7 @@ function showCase(i, animate = true) {
 function caseFromHash() {
   const m = /^#case-(\d+)$/.exec(location.hash);
   if (!m || !ensureCases()) return false;
-  const k = [...document.querySelectorAll('#cases .cs__slide')].findIndex(s => s.dataset.case === `case-${m[1]}`);
+  const k = [...document.querySelectorAll('#cases .cs__slide:not(.is-clone)')].findIndex(s => s.dataset.case === `case-${m[1]}`);
   showCase(Math.max(0, k), false);
   location.replace('#cases');
   return true;
@@ -598,7 +626,7 @@ function caseFromHash() {
 app.addEventListener('click', e => {
   if (e.target.closest?.('a[href="#cases"]') && !e.target.closest('#cases')) { ensureCases(); showCase(0, false); }
   const step = e.target.closest?.('[data-case-step]');
-  if (step) showCase(caseIdx + Number(step.dataset.caseStep));
+  if (step && !step.closest('.is-clone')) showCase(caseIdx + Number(step.dataset.caseStep));
 }, true);
 addEventListener('hashchange', caseFromHash);
 if (!caseFromHash() && location.hash === '#cases' && ensureCases()) {
