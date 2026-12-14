@@ -272,7 +272,10 @@ img { display: block; }
 .case__title { font-size: 28px; font-weight: 500; }
 .case__line { color: var(--ink-2); }
 .case__text .meta { font-size: 18px; }
-:root[data-fmt="16x9"] .cases { grid-template-columns: repeat(3, 360px); justify-content: space-between; }   /* lewa do lewej krawędzi treści, prawa do prawej, środkowa na środku */
+:root[data-fmt="16x9"] .cases { grid-template-columns: repeat(3, 420px); justify-content: space-between; }   /* 3 duże karty (okładka 420×525, więcej nie mieści się na wysokość): lewa do lewej krawędzi treści, prawa do prawej, środkowa na środku */
+:root[data-fmt="16x9"] .case__cover { padding: 32px; }
+:root[data-fmt="16x9"] .cases { margin-top: 32px; }
+:root[data-fmt="16x9"] .case__hook { font-size: 42px; }
 :root[data-fmt="9x16"] .cases { grid-template-columns: 1fr; gap: 40px; }
 :root[data-fmt="9x16"] .case { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 36px; align-items: center; }
 /* ---------- Rekomendacje: rząd kart jak karuzela na stronie - na całą szerokość strony (poza marginesy), skrajne
