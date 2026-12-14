@@ -277,8 +277,8 @@ export const shared = {
   // zgodzie użytkownika (NDA).
   cases: {
     id: 'case-studies',
-    icon: 'assets/icons/case.svg?v=1',
-    sphereLogo: { src: 'assets/case/case-sphere.svg?v=1', w: 64, h: 64, size: .5 },
+    icon: 'assets/icons/case.svg?v=2',
+    sphereLogo: { src: 'assets/case/case-sphere.svg?v=2', w: 64, h: 64, size: .5 },
     items: [
       { id: 'case-1', tone: 'a' },
       { id: 'case-2', tone: 'b' },
