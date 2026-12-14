@@ -50,7 +50,7 @@ Wszystko jest w **`content.js`** — layout nie zawiera tekstu. `[nawiasy]` = mi
 |---|---|
 | `shared.name` | imię nad hasłem (bez roli) |
 | `pl/en.hero.role` | rola - tylko w CV, danych dla Google i asystencie (na stronie nad hasłem jest samo imię) |
-| `pl/en.hero.title`, `.line` | hasło (h1: „Design is how it works.” / „Design to to, jak coś działa.”) i akapit pod nim; też okładka PDF i `og.jpg` |
+| `pl/en.hero.title`, `.line` | hasło (h1: „Design is how it works.” / „Design, który działa.”) i akapit pod nim; też okładka PDF i `og.jpg` |
 | `shared.calendly` | przycisk „kontakt” → kalendarz Calendly (30 min); też w CV, PDF 1080 i u asystenta |
 | `shared.email`, `shared.links` | stopka (profile: Instagram, LinkedIn, Facebook, GitHub, Behance), przycisk „kontakt”, dane dla Google, asystent, PDF; LinkedIn = wiersz „o mnie” w indeksie |
 | `shared.siteUrl` | QR w PDF, adresy Open Graph, `canonical`, dane strukturalne, `sitemap.xml` i `robots.txt` — **zmień po podpięciu domeny** |

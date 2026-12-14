@@ -306,7 +306,7 @@ export const pl = {
   email: 'kontakt@lumerw.com',         // przekierowanie Cloudflare Email Routing → gmail
   meta: {
     title: 'Wojciech Lumer - portfolio',
-    description: 'Design to to, jak coś działa. Projektuję identyfikacje, strony i produkty cyfrowe - od pomysłu, przez ciągłe testowanie, do wdrożenia.',
+    description: 'Design, który działa. Projektuję identyfikacje, strony i produkty cyfrowe - od pomysłu, przez ciągłe testowanie, do wdrożenia.',
   },
   ui: {
     langSwitch: 'EN',
@@ -364,10 +364,10 @@ export const pl = {
     role: 'projektant',                                   // podpis przy imieniu nad hasłem
     // szary tekst obok imienia, zmienia się co 1,5 s (main.js, ROLE_MS); czytnik ekranu czyta całą listę raz
     roles: ['AI Designer', 'Brand Designer', 'Motion & 3D Designer', 'Web Designer', 'Product Designer'],
-    title: 'Design to to, jak coś działa.',               // hasło (h1)
+    title: 'Design, który działa.',                       // hasło (h1)
     line: 'Od pomysłu, przez ciągłe testowanie, aż do finalnego wdrożenia.',
     // telefon: hasło i zdanie zawsze w dwóch liniach - złamane po tym fragmencie (render.js, mobileBreak)
-    breaks: { title: 'Design to to,', line: 'przez ciągłe testowanie,' },
+    breaks: { title: 'Design,', line: 'przez ciągłe testowanie,' },
   },
   projects: {
     teraz: {
