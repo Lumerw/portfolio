@@ -294,7 +294,7 @@ export const shared = {
     sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=4', w: 64, h: 64, size: .5 },
     items: [
       { id: 'nightspot', src: 'assets/motion/nightspot-16x9.mp4', poster: 'assets/motion/nightspot-poster.webp', w: 1280, h: 720, stills: [2, 6, 10, 13.5], sphere: [9, 4], pdf: 'private/motion/nightspot-16x9-13.5.jpg', tools: ['Unreal Engine 5'] },
-      { id: 'smok', src: 'assets/motion/smok-9x16.mp4?v=2', poster: 'assets/motion/smok-poster.webp?v=2', w: 720, h: 1280, stills: [4, 8, 11, 13.5], sphere: [6, 4], pdf: 'private/motion/smok-9x16-11.jpg', tools: ['Blender'] },
+      { id: 'smok', src: 'assets/motion/smok-9x16.mp4?v=3', poster: 'assets/motion/smok-poster.webp?v=3', w: 432, h: 768, stills: [2.4, 4, 8, 11], sphere: [1.5, 4], pdf: 'private/motion/smok-9x16-2.4.jpg', tools: ['Blender'] },
       { id: 'reactor', src: 'assets/motion/reactor-16x9.mp4', poster: 'assets/motion/reactor-poster.webp', w: 1280, h: 720, stills: [4, 11, 19, 27], sphere: [8, 4], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender', 'Cycles'] },
     ],
     // pdf: kadr na stronę „3D & Motion” w PDF (private/, tylko lokalnie); renders - zapas, PDF ich nie używa
