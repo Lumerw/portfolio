@@ -291,7 +291,7 @@ function work(c, t) {
         </li>` : '',
     m && t.motion ? `
         <li ${reveal(4)}>
-          <a class="index__row" href="#${m.id}" data-project="${m.id}" aria-haspopup="dialog">
+          <a class="index__row${hasCases ? '' : ' is-active'}" href="#${m.id}" data-project="${m.id}" aria-haspopup="dialog">
             <span class="index__no t-meta">${num(no++)}</span>
             <span class="index__title">${esc(t.ui.motion)}</span>
             <span class="index__year t-meta index__ext"><img class="index__glyph mono" src="${esc(m.icon)}" width="14" height="14" alt="">${esc(t.ui.motionType)}</span>
@@ -299,7 +299,7 @@ function work(c, t) {
         </li>` : '',
     drive && a ? `
         <li ${reveal(3)}>
-          <a class="index__row${hasCases ? '' : ' is-active'}" href="${esc(c.drive)}" target="_blank" rel="noopener" data-project="${a.id}">
+          <a class="index__row${hasCases || (m && t.motion) ? '' : ' is-active'}" href="${esc(c.drive)}" target="_blank" rel="noopener" data-project="${a.id}">
             <span class="index__no t-meta">${num(no++)}</span>
             <span class="index__title">${esc(t.ui.drive)}</span>
             <span class="index__year t-meta index__ext">${driveIcon}${esc(t.ui.driveType)} ↗\uFE0E</span>

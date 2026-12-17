@@ -279,7 +279,10 @@ export const shared = {
     id: 'case-studies',
     icon: 'assets/icons/case.svg?v=2',
     sphereLogo: { src: 'assets/case/case-sphere.svg?v=2', w: 64, h: 64, size: .5 },
-    items: [
+    // UKRYTE od 17.12.2026 (same szablony, bez treści): puste items = brak wiersza, karty na sferze, panelu i strony
+    // w PDF. Gotowy case przenieś z drafts do items, potem npm run build, npm run pdf, npm run pdf -- --light.
+    items: [],
+    drafts: [
       { id: 'case-1', tone: 'a' },
       { id: 'case-2', tone: 'b' },
       { id: 'case-3', tone: 'c' },

@@ -294,6 +294,8 @@ Wynik widać w zakładce **Actions** repozytorium; GitHub wyśle maila, gdy coś
 
 ## Case studies (od 13.12.2026, szablon - treść [do uzupełnienia])
 
+**Ukryte od 17.12.2026** na stronie i w PDF, bo są w nich tylko szablony. Wpisy czekają w `shared.cases.drafts`; gotowy case przenieś do `shared.cases.items` (strona, sfera, numeracja i PDF dopasują się same), potem `npm run build`, `npm run pdf`, `npm run pdf -- --light` i `npm run publish-pdf`.
+
 - Jeden szablon podstrony (`render.js` → `caseSheets`, `caseCover`), dane w `shared.cases.items` (kolejność tablicy = kolejność i nawigacja poprzedni / następny - przestawiasz wpisy), teksty w `pl/en.cases.items[id]`.
 - Układ jak panel projektu (teraz): okładka 4:5 w HTML/CSS (marka i trzy hooki zmieniające się po kolei, płynące tło w odcieniu `tone`; przy ograniczonym ruchu stoi) + marka, zdanie, fakty (klient / branża, rola, kanały, narzędzia), poprzedni / następny. Tylko ten jeden ekran - bez bloków z briefem, wariantami i wynikami (decyzja z 13.12.2026).
 - Jeden panel `#cases` z pasem slajdów (od 14.12.2026): poprzedni / następny przesuwa case'y w tym samym panelu w pętli bez końca (`main.js` → `showCase`; na brzegach pasa kopie pierwszego i ostatniego, po dojeździe na kopię cichy przeskok na prawdziwy slajd), bez zamykania i otwierania nowej podstrony; numer `1 / 3` w pasku się zmienia. Stare adresy `#case-1…` (linki w PDF) otwierają panel na właściwym case'ie i zamieniają adres na `#cases`.
