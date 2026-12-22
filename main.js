@@ -366,7 +366,7 @@ async function openBooking(sheet) {
 /* Ikony obok awatara: każde miejsce zmienia się we własnym, losowym rytmie (ICON_MS) i nigdy nie pokazuje tej samej
    ikony co sąsiad. W miejscu zbierają się ikony (dokładane przy pierwszym użyciu, pokazywane dopiero po wczytaniu -
    bez mignięcia), widoczna ma .is-on. Ruszają tylko, gdy żaden panel nie jest otwarty. */
-const ICON_MS = [500, 1100];
+const ICON_MS = [1400, 2600];   // spokojniej obok roli i sfery (audyt 12.2026)
 const ICON_SETS = [
   {
     sel: '.hero__slot',
@@ -749,9 +749,9 @@ app.addEventListener('click', e => {
   app.querySelector('#agent-q')?.focus({ preventScroll: true });
 });
 
-/* Rola obok imienia w hero (pl/en.hero.roles): co 1,5 s następna wersja z delikatnym wejściem. Czytnik ekranu
+/* Rola obok imienia w hero (pl/en.hero.roles): co 3 s następna wersja z delikatnym wejściem. Czytnik ekranu
    czyta całą listę raz (ukryty tekst obok), ta etykieta jest aria-hidden. Ograniczony ruch: stoi pierwsza. */
-const ROLE_MS = 1500;
+const ROLE_MS = 3000;   // 1,5 s było za szybko, żeby przeczytać (audyt 12.2026)
 {
   const el = app.querySelector('.hero__role-text[data-roles]');
   const roles = el ? JSON.parse(el.dataset.roles) : [];

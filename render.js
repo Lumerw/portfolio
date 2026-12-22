@@ -140,6 +140,10 @@ function reel(p, tp, fmt, { eager = false, decorative = false, lite = false } = 
   </div></div>`;
 }
 
+// Ile wierszy stoi w indeksie Portfolio nad projektami (case studies, 3D & Motion, archiwum) - ten sam numer
+// ma wiersz projektu i nagłówek jego panelu (teraz 03 w indeksie = 03 w panelu).
+const rowsBeforeProjects = (c, t) => [c.cases?.items.length && t.cases, c.motion && t.motion, url(c.drive) !== '#' && c.archive].filter(Boolean).length;
+
 // Wiersz projektu: otwiera panel; najechanie / focus obraca sferę do karty projektu (main.js).
 function indexRow(p, i) {
   return `
@@ -306,7 +310,7 @@ function work(c, t) {
           </a>
         </li>` : '',
   ].filter(Boolean);
-  const off = extra.length;
+  const off = extra.length;   // to samo przesunięcie co rowsBeforeProjects - numery paneli projektów
   return `
   <section id="portfolio" class="work" aria-labelledby="work-title">
     <h2 id="work-title" class="work__title t-name section-title">${esc(t.ui.work)}</h2>
@@ -956,7 +960,7 @@ export function render(content, lang) {
 <main id="tresc" class="home__main">${hero(c, t)}${work(c, t)}${process(t)}${recommendations(c, t, lang)}
 </main>${footer(c, t)}${sphere(c, t)}${colophon(c, t)}
 </div>
-<div class="sheets">${c.projects.map((p, i) => project(p, i, c, t)).join('')}${orbitProject(c, t)}${caseSheets(c, t)}${motionPanel(c, t)}${tools(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
+<div class="sheets">${c.projects.map((p, i) => project(p, i + rowsBeforeProjects(c, t), c, t)).join('')}${orbitProject(c, t)}${caseSheets(c, t)}${motionPanel(c, t)}${tools(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
 </div>
 `;
 }

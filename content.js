@@ -308,7 +308,7 @@ export const shared = {
 export const pl = {
   email: 'kontakt@lumerw.com',         // przekierowanie Cloudflare Email Routing → gmail
   meta: {
-    title: 'Wojciech Lumer - portfolio',
+    title: 'Wojciech Lumer - AI Designer, Brand & Motion · Kraków',
     description: 'Design, który działa. Projektuję identyfikacje, strony i produkty cyfrowe - od pomysłu, przez ciągłe testowanie, do wdrożenia.',
   },
   ui: {
@@ -364,8 +364,8 @@ export const pl = {
     qr: 'wersja www',
   },
   hero: {
-    role: 'projektant',                                   // podpis przy imieniu nad hasłem
-    // szary tekst obok imienia, zmienia się co 1,5 s (main.js, ROLE_MS); czytnik ekranu czyta całą listę raz
+    role: 'AI designer',                                     // podpis przy imieniu nad hasłem
+    // szary tekst obok imienia, zmienia się co 3 s (main.js, ROLE_MS); czytnik ekranu czyta całą listę raz
     roles: ['AI Designer', 'Brand Designer', 'Motion & 3D Designer', 'Web Designer', 'Product Designer'],
     title: 'Design, który działa.',                       // hasło (h1)
     line: 'Od pomysłu, przez ciągłe testowanie, aż do finalnego wdrożenia.',
@@ -494,7 +494,7 @@ export const pl = {
     rendersTitle: 'Rendery 3D', rendersLead: 'Field Reactor: model urządzenia z patentu, przekrój, linie pola i symulacja elektronów (Blender, Cycles). Smok FOOH: model z bloków do animacji wokół Pałacu Kultury (Blender).',
     cv: 'CV - wyślę mailem',
     title: '3D & Motion',
-    lead: 'Animacje i sceny 3D: spot samochodowy w Unreal Engine, FOOH ze smokiem wokół Pałacu Kultury i wizualizacja urządzenia z patentu. Wideo gra bez dźwięku, tylko to, które widać.',
+    lead: 'Animacje i sceny 3D: spot samochodowy w Unreal Engine, FOOH ze smokiem wokół Pałacu Kultury i wizualizacja urządzenia z patentu.',
     tools: 'narzędzia', role: 'rola',
     items: {
       nightspot: { title: 'Night Spot - spot samochodowy', role: 'koncepcja, scena, światło i kamera', alt: 'Auto nocą na mokrej ulicy w świetle neonów' },
@@ -725,7 +725,7 @@ export const pl = {
     steps: [
       { title: 'Discovery', text: '30 minut rozmowy, w czasie której ustalimy, jak rozwiązać Twój problem.', result: 'feedback, wycenę i plan' },
       { title: 'Projektowanie', text: 'Moodboard i projekty zgodne z briefem.', result: 'gotowy design i spójny system' },
-      { title: 'Wdrożenie', text: 'Testowanie kreacji w wybranej technologii.', result: 'w pełni działający design' },
+      { title: 'Wdrożenie', text: 'Publikuję, mierzę wyniki i poprawiam na podstawie danych.', result: 'w pełni działający design' },
     ],
   },
   booking: {
@@ -808,7 +808,7 @@ export const pl = {
 export const en = {
   email: 'contact@lumerw.com',         // przekierowanie Cloudflare Email Routing → gmail
   meta: {
-    title: 'Wojciech Lumer - portfolio',
+    title: 'Wojciech Lumer - AI Designer, Brand & Motion · Kraków',
     description: 'Design is how it works. I design identities, websites and digital products - from idea, through continuous testing, to launch.',
   },
   ui: {
@@ -864,7 +864,7 @@ export const en = {
     qr: 'website',
   },
   hero: {
-    role: 'designer',
+    role: 'AI designer',
     roles: ['AI Designer', 'Brand Designer', 'Motion & 3D Designer', 'Web Designer', 'Product Designer'],
     title: 'Design is how it works.',
     line: 'From idea, through continuous testing, all the way to final launch.',
@@ -987,7 +987,7 @@ export const en = {
     rendersTitle: '3D renders', rendersLead: 'Field Reactor: a model of the patented device, cutaway, field lines and an electron simulation (Blender, Cycles). FOOH dragon: a block-built model animated around the Palace of Culture (Blender).',
     cv: 'CV - on request by email',
     title: '3D & Motion',
-    lead: '3D animation and scenes: a car spot in Unreal Engine, a FOOH dragon around the Palace of Culture in Warsaw and a visualisation of a patented device. Videos play muted, only the one in view.',
+    lead: '3D animation and scenes: a car spot in Unreal Engine, a FOOH dragon around the Palace of Culture in Warsaw and a visualisation of a patented device.',
     tools: 'tools', role: 'role',
     items: {
       nightspot: { title: 'Night Spot - car spot', role: 'concept, scene, lighting and camera', alt: 'A car at night on a wet street lit by neon' },
@@ -1207,7 +1207,7 @@ export const en = {
     steps: [
       { title: 'Discovery', text: 'A 30-minute call where we figure out how to solve your problem.', result: 'feedback, a quote and a plan' },
       { title: 'Design', text: 'A moodboard and designs that follow the brief.', result: 'finished design and a consistent system' },
-      { title: 'Launch', text: 'Testing the creative in your chosen technology.', result: 'a fully working design' },
+      { title: 'Launch', text: 'I ship, measure the results and iterate on the data.', result: 'a fully working design' },
     ],
   },
   booking: {

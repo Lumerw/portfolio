@@ -696,8 +696,8 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
 /* Pętla bez końca: lista + kopia przesuwane o połowę (jak karuzela logo), pauza po najechaniu */
 .recs__marquee {
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
 }
 .recs__track { display: flex; width: max-content; gap: var(--gutter); padding-right: var(--gutter); animation: marquee 70s linear infinite; }
 /* Karuzela jedzie cały czas (decyzja właściciela) - zatrzymuje ją tylko fokus z klawiatury (WCAG 2.2.2) */
@@ -1398,6 +1398,8 @@ html:has(.sheet:target) { overflow: hidden; }
 }
 .sheet__close .icon { width: 16px; height: 16px; }
 .sheet__link + .sheet__close { margin-left: var(--s-2); }
+/* Telefon: bez wysunięcia w prawo - przy fokusie obrys przycisku dochodził prawie do krawędzi ekranu (audyt 12.2026) */
+@media (max-width: 767px) { .sheet__close { margin-right: 0; } }
 
 .sheet__body {
   flex: 1;

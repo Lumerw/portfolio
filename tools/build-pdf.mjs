@@ -197,9 +197,9 @@ function doc(lang, fmt, dark) {
     </div>
   </section>` : '';
 
-  // Rekomendacje: jeden rząd jak karuzela na stronie (shared.pdfRecs - kto i kolejność): cytat, zdjęcie, imię i rola
-  // dosłownie jak na stronie; skrajne karty przycięte krawędzią strony i wygaszone gradientem do tła. 9:16 - dwa rzędy
-  // (po dwie pełne karty i jedna wygaszona: w pierwszym z lewej, w drugim z prawej). Tytuł i karty na środku w pionie.
+  // Rekomendacje (shared.pdfRecs - kto i kolejność): cytat, zdjęcie, imię i rola dosłownie jak na stronie. Tylko pełne
+  // karty - przycięte krawędzią wyglądały w druku na błąd (audyt 12.2026): 16:9 - jeden rząd 4 kart, 9:16 - dwa rzędy
+  // po 2. Tytuł i karty na środku w pionie.
   const R = t.pdfRecs, byName = new Map((c.recommendations ?? []).map(r => [r.name, r]));
   const recs = (c.pdfRecs ?? []).map(n => byName.get(n)).filter(r => r && clean(r.quote?.[lang]));
   const q = lang === 'pl' ? ['„', '”'] : ['“', '”'];
@@ -209,7 +209,7 @@ function doc(lang, fmt, dark) {
     <div class="sec__head">
       <h2 class="pj__title">${esc(R.title)}</h2>
     </div>
-    ${(wide ? [recs] : [recs.slice(0, 3), recs.slice(3)]).map((row, k) => `<ul class="recs${wide ? '' : ` recs--${k ? 'end' : 'start'}`}">${row.map(r => `
+    ${(wide ? [recs.slice(0, 4)] : [recs.slice(0, 2), recs.slice(2, 4)]).map(row => `<ul class="recs">${row.map(r => `
       <li class="rec">
         <blockquote class="rec__quote">${q[0]}${esc(r.quote[lang])}${q[1]}</blockquote>
         <p class="rec__who">${r.photo ? `<img class="rec__photo" src="${esc(r.photo)}" alt="">` : ''}<span><span class="rec__name">${esc(r.name)}</span><span class="meta">${esc(clean(r.role?.[lang]))}</span></span></p>

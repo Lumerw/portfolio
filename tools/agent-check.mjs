@@ -20,7 +20,7 @@ const CASES = {
     ['Opowiedz o teraz', /^teraz - /],
     ['co to loom?', /^loom\.studio - /],
     ['reh.ab', /^reh\.ab - /],
-    ['Kim jest Wojciech?', /projektant/],
+    ['Kim jest Wojciech?', /AI designer/],   // pl.hero.role
     ['Jakie kolory ma marka?', /#generator/],
     ['Jaka jest pogoda?', /Tego nie ma w portfolio/],
   ],
