@@ -267,36 +267,15 @@ function syncSheet() {
 
 // Pętla wideo: gra tylko widoczna wersja (16:9 albo 4:5) w otwartym panelu.
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-/* Panel 3D & Motion: wideo ma tylko data-src (nic się nie pobiera przy wejściu na stronę); src dostaje przy
-   pierwszym pokazaniu w otwartym panelu. Gra tylko wideo widoczne w panelu (min. 40%), reszta pauza. */
-let motionIO = null;
-function syncMotion(sheet) {
-  const panel = app.querySelector('.sheet--motion');
-  if (!panel) return;
-  const open = sheet === panel;
-  if (!open) { motionIO?.disconnect(); motionIO = null; for (const v of panel.querySelectorAll('video')) v.pause(); return; }
-  if (motionIO) return;
-  // Siatka wideo jest w <template> (budżet DOM strony) - wstawiana przy pierwszym otwarciu panelu
-  const tpl = panel.querySelector('template.mo__tpl');
-  if (tpl) tpl.replaceWith(tpl.content.cloneNode(true));
-  const body = panel.querySelector('.sheet__body');
-  motionIO = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      const v = e.target;
-      if (e.isIntersecting && !v.getAttribute('src')) { v.src = v.dataset.src; v.preload = 'metadata'; }
-      v.controls = reduceMotion.matches;
-      if (e.isIntersecting && !reduceMotion.matches) v.play().catch(() => {});
-      else v.pause();
-    }
-  }, { root: body, threshold: 0.4 });
-  for (const v of panel.querySelectorAll('video')) motionIO.observe(v);
-}
-
+/* Wideo w panelach: gra tylko widoczne. Panel projektu - widoczna wersja formatu; panel z pasem slajdów
+   (Case studies, 3D & Motion) - tylko bieżący slajd (pozostałe i kopie na brzegach pasa są inert). Wideo
+   z data-src (3D & Motion) nic nie pobiera przy wejściu na stronę - src dostaje przy pierwszym pokazaniu slajdu. */
 function playVisible(sheet) {
-  syncMotion(sheet);
-  if (!sheet || sheet.classList.contains('sheet--motion')) return;
+  if (!sheet) return;
   for (const v of sheet.querySelectorAll('video')) {
-    const visible = v.offsetParent !== null;
+    const slide = v.closest('.cs__slide');
+    const visible = slide ? !slide.inert : v.offsetParent !== null;
+    if (visible && v.dataset.src && !v.getAttribute('src')) { v.src = abs(v.dataset.src); v.preload = 'metadata'; }   // abs: data-src bez „../” na /en/
     if (visible && !reduceMotion.matches) v.play().catch(() => {});
     else v.pause();
     v.controls = reduceMotion.matches; // bez ruchu: użytkownik sam włącza
@@ -564,75 +543,86 @@ addEventListener('resize', fitSections, { passive: true });
 document.fonts?.ready.then(fitSections);
 fitSections();
 
-/* Case studies: jeden panel #cases, w nim pas slajdów (render.js → caseSheets). Panel leży w <template id="case-tpl">
-   (nie liczy się do budżetu DOM strony) - wstawiamy go przy pierwszym kliknięciu w link #cases (przed przejściem,
-   więc :target działa) albo przy wejściu z takim adresem. Poprzedni / następny przesuwa pas w tym samym panelu.
-   Stare adresy #case-1… (linki w PDF) otwierają panel na właściwym case'ie i zamieniają adres na #cases. */
+/* Panele z pasem slajdów (render.js → carousel): Case studies (#cases) i 3D & Motion (#motion). Panel leży
+   w <template id="<id>-tpl"> (nie liczy się do budżetu DOM strony) - wstawiamy go przy pierwszym kliknięciu w link
+   do panelu (przed przejściem, więc :target działa) albo przy wejściu z takim adresem. Poprzedni / następny przesuwa
+   pas w tym samym panelu. Adresy slajdów (#case-1… - linki w PDF, #nightspot, #smok, #reactor) otwierają panel
+   na właściwym slajdzie i zamieniają adres na adres panelu. */
 // Pętla bez końca: na brzegach pasa leżą kopie (przed pierwszym - ostatni, za ostatnim - pierwszy). Po
 // przejeździe na kopię pas po cichu (bez animacji) przeskakuje na prawdziwy slajd - wygląda jak ciągła karuzela.
-function ensureCases() {
-  const tpl = document.getElementById('case-tpl');
+// idx: prawdziwy slajd 0…n-1; pos: miejsce w pasie (z kopiami)
+const carousels = [['cases', content.shared.cases?.items], [content.shared.motion?.id, content.shared.motion?.items]]
+  .filter(([id, items]) => id && items?.length)
+  .map(([id, items]) => ({ id, slides: items.map(it => it.id), idx: 0, pos: 0 }));
+const carouselOf = id => carousels.find(car => car.id === id);
+function ensureCarousel(car) {
+  const tpl = document.getElementById(`${car.id}-tpl`);
   if (tpl) {
     tpl.replaceWith(tpl.content.cloneNode(true));
-    const track = document.querySelector('#cases .cs__track'), real = [...track.children];
+    const track = document.querySelector(`#${car.id} .cs__track`), real = [...track.children];
     if (real.length > 1) {
       const clone = el => { const c = el.cloneNode(true); c.classList.add('is-clone'); c.inert = true; c.setAttribute('aria-hidden', 'true'); return c; };
       track.prepend(clone(real.at(-1)));
       track.append(clone(real[0]));
-      track.addEventListener('transitionend', e => { if (e.target === track) settleCase(); });
-      caseIdx = 0; casePos = 1; placeTrack(track, 1, false);   // start na pierwszym prawdziwym
+      track.addEventListener('transitionend', e => { if (e.target === track) settleSlide(car); });
+      car.idx = 0; car.pos = 1; placeTrack(track, 1, false);   // start na pierwszym prawdziwym
     }
   }
-  return !!document.getElementById('cases');
+  return !!document.getElementById(car.id);
 }
-var caseIdx = 0, casePos = 0;   // caseIdx: prawdziwy case 0…n-1; casePos: miejsce w pasie (z kopiami)
 function placeTrack(track, pos, animate) {
   track.classList.toggle('is-instant', !animate);
   if (!animate) void track.offsetWidth;   // bez animacji: przeglądarka ma najpierw przyjąć „bez przejścia”
   track.style.transform = `translateX(calc(${-100 * pos}% - ${pos} * var(--gap)))`;
 }
 // po dojeździe na kopię - przeskok na prawdziwy slajd w tym samym miejscu obrazu
-function settleCase() {
-  const track = document.querySelector('#cases .cs__track');
+function settleSlide(car) {
+  const track = document.querySelector(`#${car.id} .cs__track`);
   if (!track) return;
-  const pos = caseIdx + (track.querySelector('.is-clone') ? 1 : 0);
-  if (pos !== casePos) { casePos = pos; placeTrack(track, pos, false); }
+  const pos = car.idx + (track.querySelector('.is-clone') ? 1 : 0);
+  if (pos !== car.pos) { car.pos = pos; placeTrack(track, pos, false); }
 }
-function showCase(i, animate = true) {
-  const panel = document.getElementById('cases');
+function showSlide(car, i, animate = true) {
+  const panel = document.getElementById(car.id);
   if (!panel) return;
   const track = panel.querySelector('.cs__track');
   const slides = [...track.querySelectorAll('.cs__slide:not(.is-clone)')], n = slides.length;
   const loop = !!track.querySelector('.is-clone');
-  if (animate && casePos !== caseIdx + (loop ? 1 : 0)) settleCase();   // szybkie klikanie: najpierw dokończ przeskok
+  if (animate && car.pos !== car.idx + (loop ? 1 : 0)) settleSlide(car);   // szybkie klikanie: najpierw dokończ przeskok
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  casePos = (loop ? 1 : 0) + (animate && !reduce ? i : (i + n) % n);  // i = -1 lub n → jedziemy na kopię
-  caseIdx = (i + n) % n;
-  placeTrack(track, casePos, animate && !reduce);
-  if (!animate || reduce) casePos = caseIdx + (loop ? 1 : 0);
-  slides.forEach((s, k) => { s.inert = k !== caseIdx; });
-  panel.querySelector('[data-case-no]').textContent = `${caseIdx + 1} / ${n}`;
+  car.pos = (loop ? 1 : 0) + (animate && !reduce ? i : (i + n) % n);  // i = -1 lub n → jedziemy na kopię
+  car.idx = (i + n) % n;
+  placeTrack(track, car.pos, animate && !reduce);
+  if (!animate || reduce) car.pos = car.idx + (loop ? 1 : 0);
+  // fokus na przycisku poprzedni / następny przechodzi na ten sam przycisk nowego slajdu (stary staje się inert)
+  const step = document.activeElement?.closest?.('[data-case-step]');
+  slides.forEach((s, k) => { s.inert = k !== car.idx; });
+  if (step && panel.contains(step)) slides[car.idx].querySelector(`[data-case-step="${step.dataset.caseStep}"]`)?.focus({ preventScroll: true });
+  panel.querySelector('[data-case-no]').textContent = `${car.idx + 1} / ${n}`;
   panel.querySelector('.sheet__body')?.scrollTo({ top: 0, behavior: animate ? 'smooth' : 'auto' });
+  if (openSheet() === panel) playVisible(panel);   // wideo: gra tylko bieżący slajd
 }
-// #case-2 → #cases z drugim case'em (bez nowego wpisu w historii)
-function caseFromHash() {
-  const m = /^#case-(\d+)$/.exec(location.hash);
-  if (!m || !ensureCases()) return false;
-  const k = [...document.querySelectorAll('#cases .cs__slide:not(.is-clone)')].findIndex(s => s.dataset.case === `case-${m[1]}`);
-  showCase(Math.max(0, k), false);
-  location.replace('#cases');
+// #case-2 / #smok → panel z tym slajdem; #cases / #motion przed wstawieniem panelu → wstawienie i ponowne przejście
+// (bez nowego wpisu w historii, :target łapie dopiero wstawiony panel)
+function carouselFromHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const car = carousels.find(c => c.slides.includes(id)) ?? carouselOf(id);
+  if (!car || (car.id === id && !document.getElementById(`${car.id}-tpl`)) || !ensureCarousel(car)) return false;
+  showSlide(car, Math.max(0, car.slides.indexOf(id)), false);
+  if (car.id === id) history.replaceState(null, '', location.pathname + location.search);
+  location.replace(`#${car.id}`);
   return true;
 }
 app.addEventListener('click', e => {
-  if (e.target.closest?.('a[href="#cases"]') && !e.target.closest('#cases')) { ensureCases(); showCase(0, false); }
+  const link = e.target.closest?.('a[href^="#"]');
+  const car = link && carouselOf(link.getAttribute('href').slice(1));
+  if (car && !link.closest(`#${car.id}`)) { ensureCarousel(car); showSlide(car, 0, false); }
   const step = e.target.closest?.('[data-case-step]');
-  if (step && !step.closest('.is-clone')) showCase(caseIdx + Number(step.dataset.caseStep));
+  const own = step && !step.closest('.is-clone') && carouselOf(step.closest('.sheet')?.id);
+  if (own) showSlide(own, own.idx + Number(step.dataset.caseStep));
 }, true);
-addEventListener('hashchange', caseFromHash);
-if (!caseFromHash() && location.hash === '#cases' && ensureCases()) {
-  history.replaceState(null, '', location.pathname + location.search);
-  location.replace('#cases');
-}
+addEventListener('hashchange', carouselFromHash);
+carouselFromHash();
 
 addEventListener('hashchange', syncSheet);
 syncSheet();

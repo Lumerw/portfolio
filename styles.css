@@ -2061,33 +2061,6 @@ li.reveal { display: list-item; }
 .sphere__card.is-active .sphere__flip, .sphere__card:hover .sphere__flip { opacity: 1; }
 
 /* ==========================================================================
-   Panel 3D & Motion (#motion): desktop - dwa 16:9 jedno pod drugim, obok 9:16 na ich wysokość;
-   telefon - jedno pod drugim. Gra tylko widoczne wideo (main.js).
-   ========================================================================== */
-.mo { display: grid; gap: var(--s-4); max-width: 1180px; margin-inline: auto; }
-.mo__lead { max-width: 40em; margin-top: calc(var(--s-2) - var(--s-4)); }
-.mo__grid { display: grid; gap: var(--s-4); }
-.mo__item { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
-.mo__video { display: block; width: 100%; height: auto; aspect-ratio: var(--ratio); object-fit: cover; background: var(--ink); outline: var(--hairline) solid var(--hair); outline-offset: -1px; }
-.mo__item--tall .mo__video { width: min(100%, 420px); margin-inline: auto; }
-.mo__title { display: block; margin-bottom: 2px; color: var(--ink); font-size: var(--fs-text, 15px); font-weight: var(--fw-regular); }
-@media (min-width: 900px) {
-  /* Dwa 16:9 jedno pod drugim, obok prawdziwe 9:16. Szerokość kolumny 9:16 (--tw) liczona tak, żeby dół smoka
-     wypadał równo z dołem drugiego 16:9 (podpisy obu w jednej linii):
-       wysokość 9:16 = tw·16/9 = 2·A·9/16 + k, A = W − gap − tw, k = 8 (odstęp) + 43 (podpis 1. wideo) + 32 (gap)
-       → tw = (0,6328·(W − 32) + 0,5625·k) / 1,6328. Podpis 1. wideo ma stałą wysokość (tytuł + jedna linia). */
-  /* szerokość tak, żeby całość z podpisami mieściła się na wysokości ekranu: W = (wysokość − 420) · 1,4514 − 42 */
-  .mo { max-width: max(640px, calc((100dvh - 420px) * 1.4514 - 42px)); container-type: inline-size; }
-  .mo__grid { --tw: calc((63.28125cqw - 20.25px + 46.6875px) / 1.6328125); grid-template-columns: minmax(0, 1fr) var(--tw); grid-template-areas: "a t" "c t"; align-items: start; }
-  .mo__item--a { grid-area: a; }
-  .mo__item--c { grid-area: c; }
-  .mo__item--a .mo__cap { height: 43px; overflow: hidden; }
-  /* 9:16 nie rozpycha wierszy siatki (contain: size) - jego podpis może być dłuższy niż podpis Reactora */
-  .mo__item--tall { grid-area: t; contain: size; height: 100%; }
-  .mo__item--tall .mo__video { width: 100%; aspect-ratio: 9 / 16; }
-}
-
-/* ==========================================================================
    Case studies (#case-1…, render.js → caseSheets): układ panelu projektu (kadr 4:5 + opis), jeden ekran. Okładka .csc: animacja w HTML/CSS - marka i trzy hooki zmieniające się po kolei
    (12 s pętla); przy ograniczonym ruchu stoi pierwszy hook. Tło: tusz z płynącą plamą w odcieniu case'a.
    ========================================================================== */
@@ -2112,10 +2085,29 @@ li.reveal { display: list-item; }
 .sheet--case .sheet__video { container-type: inline-size; }
 
 .cs__nav { justify-content: space-between; }
-/* Jeden panel, case'y obok siebie w pasie - poprzedni / następny przesuwa pas (main.js: showCase) */
+/* Panel z pasem slajdów (Case studies, 3D & Motion; render.js → carousel): slajdy obok siebie w pasie -
+   poprzedni / następny przesuwa pas (main.js: showSlide). Ekran poziomy: pas na całą wysokość ciała panelu,
+   więc kadr i opis stoją jak w panelu projektu (wyśrodkowane w pionie). */
 .cs__view { overflow-x: clip; }
+@media screen and (min-width: 560px) and (orientation: landscape) {
+  .sheet--carousel .cs__view, .sheet--carousel .cs__track { height: 100%; }
+  .sheet--carousel .cs__track { align-items: stretch; }
+}
 .cs__track { --gap: 96px; display: flex; gap: var(--gap); align-items: flex-start; transition: transform var(--t-sheet) var(--ease); }
 .cs__track.is-instant { transition: none; }
 .cs__slide { flex: 0 0 100%; min-width: 0; }
 .cs__step { font: inherit; background: none; border-width: 0 0 var(--hairline); padding: 0; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .cs__track { transition: none; } }
+
+/* ==========================================================================
+   3D & Motion (#motion, render.js → motionPanel): pas slajdów jak Case studies, kreacja w układzie panelu projektu.
+   Kadr 4:5 jak w panelach projektów; wideo w swoich proporcjach (16:9, 9:16) wpasowane bez przycinania, wolne pola
+   w kolorze tła wideo - ciemne w obu motywach (cienka ramka .sheet__video::after zostaje). Wideo i kontrolki
+   (przy ograniczonym ruchu): main.js → playVisible.
+   ========================================================================== */
+.mo__frame video { object-fit: contain; background: #111111; }
+/* Kadr nad opisem (telefon, tablet pionowo - jak panele projektów): wideo 16:9 na całą szerokość w ramce 16:9,
+   bez szerokich pustych pól nad i pod nim; 9:16 zostaje w ramce 4:5 */
+@media (orientation: portrait), (max-width: 559px) {
+  .mo__frame--wide { aspect-ratio: 16 / 9; }   /* --ratio stoi w atrybucie style (4:5) */
+}

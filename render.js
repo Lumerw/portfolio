@@ -555,79 +555,90 @@ function caseCover(it, t, { lite = false } = {}) {
           </div>`;
 }
 
-// Podstrona case studies (#cases; shared.cases.items - kolejność tablicy = kolejność): JEDEN panel, w nim pas
-// z case'ami obok siebie. Poprzedni / następny przesuwa pas w obrębie tego samego panelu (main.js: showCase),
-// bez zamykania i otwierania nowej podstrony (decyzja z 14.12.2026). Stare adresy #case-1… (linki w PDF)
-// main.js zamienia na #cases z właściwym case'em. Każdy slajd: po lewej okładka 4:5, po prawej marka, zdanie
-// o kampanii, fakty i nawigacja. Całość w <template id="case-tpl"> (nie liczy się do budżetu DOM) - main.js
-// wstawia ją przy pierwszym kliknięciu w link do case studies albo przy wejściu z adresem #cases / #case-….
-function caseSheets(c, t) {
-  const cs = c.cases, tc = t.cases;
-  if (!cs?.items.length || !tc) return '';
-  const u = tc.ui, n = cs.items.length;
-  const nav = n > 1 ? `<button type="button" class="link-u cs__step" data-case-step="-1">← ${esc(u.prev)}</button><button type="button" class="link-u cs__step" data-case-step="1">${esc(u.next)} →</button>` : '';
-  const row = (label, value) => `
-              <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
-  const slides = cs.items.map((it, i) => {
-    const x = tc.items[it.id];
-    return `
-        <article class="pj cs__slide" data-case="${esc(it.id)}" aria-roledescription="slide" aria-label="${i + 1} / ${n}"${i ? ' inert' : ''}>
-          <div class="pj__media">
-            <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
-            ${caseCover(it, t)}
-            </figure>
+// Panel z pasem slajdów (Case studies #cases, 3D & Motion #motion): JEDEN panel, w nim slajdy obok siebie.
+// Poprzedni / następny przesuwa pas w obrębie tego samego panelu (main.js: showSlide), w pętli bez końca, bez
+// zamykania i otwierania nowej podstrony (decyzja z 14.12.2026); numer „1 / 3” w pasku się zmienia. Każdy slajd
+// w układzie panelu projektu: po lewej kadr 4:5 (media), po prawej opis (info) i nawigacja. Całość w
+// <template id="<id>-tpl"> (nie liczy się do budżetu DOM) - main.js wstawia ją przy pierwszym kliknięciu w link
+// do panelu albo przy wejściu z adresem panelu / slajdu (#case-1…, #nightspot…).
+function carousel({ id, cls, icon, label, prev, next, slides, t }) {
+  const n = slides.length;
+  const nav = n > 1 ? `<button type="button" class="link-u cs__step" data-case-step="-1">← ${esc(prev)}</button><button type="button" class="link-u cs__step" data-case-step="1">${esc(next)} →</button>` : '';
+  const items = slides.map((s, i) => `
+        <article class="pj cs__slide" data-case="${esc(s.id)}" aria-roledescription="slide" aria-label="${i + 1} / ${n}"${i ? ' inert' : ''}>
+          <div class="pj__media">${s.media}
           </div>
-          <div class="pj__info">
-            <h2 class="t-name pj__title">${esc(x.brand)}</h2>
-            <p class="t-text pj__tagline">${esc(x.tagline)}</p>
-            <dl class="pj__rows">${row(u.facts.client, x.client)}${row(u.facts.role, x.role)}${row(u.facts.channels, x.channels)}${row(u.facts.tools, x.tools)}
-            </dl>
+          <div class="pj__info">${s.info}
             <p class="pj__link cs__nav">${nav}</p>
           </div>
-        </article>`;
-  }).join('');
+        </article>`).join('');
   const bar = `
-      <img class="sygnet sheet__sygnet mono" src="${esc(cs.icon)}" width="20" height="20" alt="">
+      <img class="sygnet sheet__sygnet mono" src="${esc(icon)}" width="20" height="20" alt="">
       <span class="t-meta sheet__no" data-case-no aria-live="polite">1 / ${n}</span>
-      <span class="t-meta sheet__year" id="cases-title">${esc(tc.title)} · ${esc(tc.type)}</span>`;
+      <span class="t-meta sheet__year" id="${id}-title">${esc(label)}</span>`;
   const body = `
       <div class="cs__view">
-        <div class="cs__track">${slides}
+        <div class="cs__track">${items}
         </div>
       </div>`;
   return `
-<template id="case-tpl">${sheet({ id: 'cases', cls: 'sheet--project sheet--case', bar, body, t })}
+<template id="${id}-tpl">${sheet({ id, cls: `sheet--project sheet--carousel ${cls}`, bar, body, t })}
 </template>`;
 }
+const pjRow = (label, value) => value ? `
+              <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd>${esc(value)}</dd></div>` : '';
 
-// Panel 3D & Motion (#motion, shared.motion): trzy kreacje - desktop: duże 16:9 i drugie 16:9 jedno pod drugim,
-// obok 9:16 na ich wysokość; telefon: jedna pod drugą. Wideo bez dźwięku (pliki nie mają ścieżki audio), w pętli,
-// z plakatem i preload="none" - gra tylko widoczne (IntersectionObserver w main.js), przy ograniczonym ruchu
-// stoi z kontrolkami. Pod każdym podpis: tytuł, narzędzia, rola.
+// Case studies (#cases; shared.cases.items - kolejność tablicy = kolejność): okładka 4:5, marka, zdanie
+// o kampanii i fakty. Stare adresy #case-1… (linki w PDF) main.js zamienia na #cases z właściwym case'em.
+function caseSheets(c, t) {
+  const cs = c.cases, tc = t.cases;
+  if (!cs?.items.length || !tc) return '';
+  const u = tc.ui;
+  const slides = cs.items.map(it => {
+    const x = tc.items[it.id];
+    return {
+      id: it.id,
+      media: `
+            <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
+            ${caseCover(it, t)}
+            </figure>`,
+      info: `
+            <h2 class="t-name pj__title">${esc(x.brand)}</h2>
+            <p class="t-text pj__tagline">${esc(x.tagline)}</p>
+            <dl class="pj__rows">${pjRow(u.facts.client, x.client)}${pjRow(u.facts.role, x.role)}${pjRow(u.facts.channels, x.channels)}${pjRow(u.facts.tools, x.tools)}
+            </dl>`,
+    };
+  });
+  return carousel({ id: 'cases', cls: 'sheet--case', icon: cs.icon, label: `${tc.title} · ${tc.type}`, prev: u.prev, next: u.next, slides, t });
+}
+
+// 3D & Motion (#motion, shared.motion.items - kolejność tablicy = kolejność): ten sam pas co Case studies, każda
+// kreacja w układzie panelu projektu. Kadr 4:5 jak w panelach projektów, wideo w swoich proporcjach (16:9, 9:16)
+// wpasowane bez przycinania na ciemnym tle (kadr nad opisem - telefon, tablet pionowo: 16:9 w ramce 16:9, bez pustych
+// pól). Wideo bez dźwięku (pliki nie mają ścieżki audio), w pętli, z plakatem;
+// ma tylko data-src - main.js daje src przy pierwszym pokazaniu slajdu i gra tylko widoczny slajd; przy
+// ograniczonym ruchu stoi z kontrolkami. Opis: tytuł, zdanie (alt), rola, narzędzia i źródło nagrania (note).
+// Adresy #nightspot, #smok, #reactor otwierają panel na tej kreacji.
 function motionPanel(c, t) {
   const m = c.motion, tm = t.motion;
-  if (!m || !tm) return '';
-  const fig = (it, cls) => {
+  if (!m?.items.length || !tm) return '';
+  const slides = m.items.map(it => {
     const tx = tm.items[it.id];
-    return `
-        <figure class="mo__item ${cls}">
-          <video class="mo__video" data-src="${esc(it.src)}" poster="${esc(it.poster)}" width="${it.w}" height="${it.h}" style="--ratio:${it.w} / ${it.h}" muted loop playsinline preload="none" aria-label="${esc(tx.alt)}"></video>
-          <figcaption class="mo__cap t-meta"><b class="mo__title">${esc(tx.title)}</b>${esc(it.tools.join(' · '))} · ${esc(tx.role)}${tx.note ? ` · ${esc(tx.note)}` : ''}</figcaption>
-        </figure>`;
-  };
-  const [a, b, d] = m.items;
-  const bar = `
-      <img class="sygnet sheet__sygnet mono" src="${esc(m.icon)}" width="20" height="20" alt="">
-      <span class="t-meta sheet__no">${num(c.cases?.items.length && t.cases ? 1 : 0)}</span>
-      <span class="t-meta sheet__year">${esc(t.ui.motionType)}</span>`;
-  const body = `
-      <div class="mo">
-        <h2 id="${m.id}-title" class="t-name pj__title">${esc(tm.title)}</h2>
-        <p class="t-text t-muted pj__lead mo__lead">${esc(tm.lead)}</p>
-        <template class="mo__tpl"><div class="mo__grid">${fig(a, 'mo__item--a')}${fig(b, 'mo__item--tall')}${fig(d, 'mo__item--c')}
-        </div></template>
-      </div>`;
-  return sheet({ id: m.id, cls: 'sheet--motion', bar, body, t });
+    const note = /^([^:]+):\s*(.+)$/.exec(tx.note ?? '');   // „nagranie: Pexels (…)” → wiersz „nagranie” | „Pexels (…)”
+    return {
+      id: it.id,
+      media: `
+            <figure class="sheet__video sheet__video--4x5 media mo__frame${it.w > it.h ? ' mo__frame--wide' : ''}" style="--ratio:4 / 5; --ar:.8">
+              <video data-src="${esc(it.src)}" poster="${esc(it.poster)}" width="${it.w}" height="${it.h}" muted loop playsinline preload="none" aria-label="${esc(tx.alt)}"></video>
+            </figure>`,
+      info: `
+            <h2 class="t-name pj__title">${esc(tx.title)}</h2>
+            <p class="t-text pj__tagline">${esc(tx.alt)}</p>
+            <dl class="pj__rows">${pjRow(tm.role, tx.role)}${pjRow(tm.tools, it.tools.join(' · '))}${note ? pjRow(note[1], note[2]) : ''}
+            </dl>`,
+    };
+  });
+  return carousel({ id: m.id, cls: 'sheet--motion', icon: m.icon, label: `${tm.title} · ${t.ui.motionType}`, prev: tm.prev, next: tm.next, slides, t });
 }
 
 // Panel projektu z orbity (#orbita): ten sam układ co panele projektów - po lewej kadr 4:5 na wideo

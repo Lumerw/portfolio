@@ -288,7 +288,9 @@ export const shared = {
       { id: 'case-3', tone: 'c' },
     ],
   },
-  // 3D & Motion (wiersz 02 w Portfolio): klik otwiera panel #motion z trzema kreacjami (wideo bez dźwięku -
+  // 3D & Motion (wiersz 01 w Portfolio): klik otwiera panel #motion z trzema kreacjami jak Case studies - jedna
+  // naraz w układzie panelu projektu, poprzedni / następny w pętli; kolejność tablicy = kolejność w panelu; adres
+  // #<id> otwiera panel na tej kreacji (wideo bez dźwięku -
   // pliki nie mają ścieżki audio), najechanie - na sferze grają po kolei krótkie klipy (sphere: [od sekundy, długość];
   // assets/motion/sphere/<id>.mp4 + .webp, build-previews.mjs). stills: sekundy klatek do PDF (private/motion/).
   motion: {
@@ -488,7 +490,8 @@ export const pl = {
   pdfRecs: {
     title: 'Rekomendacje',
   },
-  // Panel #motion (shared.motion): tytuł, wstęp i podpisy trzech kreacji; pdf* - strony PDF „Animacje 3D” i „Rendery 3D”
+  // Panel #motion (shared.motion): tytuł, etykiety i opisy trzech kreacji (alt - też zdanie pod tytułem, note - wiersz
+  // „nagranie”); lead - PDF; pdf* - strony PDF „Animacje 3D” i „Rendery 3D”
   motion: {
     pdfTitle: 'Animacje 3D', pdfQr: 'wideo na lumerw.com',
     rendersTitle: 'Rendery 3D', rendersLead: 'Field Reactor: model urządzenia z patentu, przekrój, linie pola i symulacja elektronów (Blender, Cycles). Smok FOOH: model z bloków do animacji wokół Pałacu Kultury (Blender).',
@@ -496,6 +499,7 @@ export const pl = {
     title: '3D & Motion',
     lead: 'Animacje i sceny 3D: spot samochodowy w Unreal Engine, FOOH ze smokiem wokół Pałacu Kultury i wizualizacja urządzenia z patentu.',
     tools: 'narzędzia', role: 'rola',
+    prev: 'poprzedni', next: 'następny',   // nawigacja między kreacjami w panelu (jak w Case studies)
     items: {
       nightspot: { title: 'Night Spot - spot samochodowy', role: 'koncepcja, scena, światło i kamera', alt: 'Auto nocą na mokrej ulicy w świetle neonów' },
       smok: { title: 'FOOH: smok wokół Pałacu Kultury', role: 'koncepcja, model i animacja smoka, wpasowanie w nagranie z drona', note: 'nagranie: Pexels (MART PRODUCTION)', alt: 'Czerwony smok z bloków owija się wokół Pałacu Kultury i Nauki' },
@@ -989,6 +993,7 @@ export const en = {
     title: '3D & Motion',
     lead: '3D animation and scenes: a car spot in Unreal Engine, a FOOH dragon around the Palace of Culture in Warsaw and a visualisation of a patented device.',
     tools: 'tools', role: 'role',
+    prev: 'previous', next: 'next',
     items: {
       nightspot: { title: 'Night Spot - car spot', role: 'concept, scene, lighting and camera', alt: 'A car at night on a wet street lit by neon' },
       smok: { title: 'FOOH: dragon around the Palace of Culture', role: 'concept, dragon model and animation, match to drone footage', note: 'footage: Pexels (MART PRODUCTION)', alt: 'A red block dragon wrapping around the Palace of Culture and Science' },
