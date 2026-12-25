@@ -68,6 +68,7 @@ export function warm(root) {
 export function initBooking(root, { lang, copy, email, calendly = '' }) {
   const ui = root.querySelector('[data-booking-ui]');
   const user = root.dataset.user;
+  const inline = 'inline' in root.dataset;   // kalendarz w sekcji Kontakt: własne id pól, strona nie przewija się sama
   // „30min:30,15min:15” → [{ slug, minutes }], pierwszy domyślny
   const events = eventsOf(root);
   const tz = zone();
@@ -105,7 +106,7 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
       slots = Object.fromEntries(Object.entries(json.data || {})
         .map(([d, list]) => [d, list.map(x => (typeof x === 'string' ? x : x.start)).filter(Boolean)])
         .filter(([, list]) => list.length));
-      day = Object.keys(slots).sort()[0] ?? null;
+      day = inline ? null : Object.keys(slots).sort()[0] ?? null;   // kreator: dzień wybiera odwiedzający
       render();
     } catch {
       if (my !== seq) return;
@@ -117,18 +118,9 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
     }
   }
 
-  function render(loading) {
-    const parts = [];
-    // 1. Długość rozmowy (gdy jest więcej niż jeden typ spotkania)
-    if (events.length > 1) {
-      const lens = group('book__lens', copy.length);
-      for (const e of events) lens.append(button('book__len', `${e.minutes} min`, e === ev, () => { if (e !== ev) { ev = e; load(); } }));
-      parts.push(el('p', 'book__label t-meta', copy.length), lens);
-    }
-    if (!loading && !Object.keys(slots).length) { ui.removeAttribute('aria-busy'); ui.replaceChildren(...parts, status(copy.empty, true)); return; }
-
-    // 2. Dzień: siatka 4 tygodni pn-nd, aktywne tylko dni z wolnymi terminami. Podczas wczytywania ten sam układ
-    // od razu, z przyszłymi dniami jako pustymi polami, przez które po skosie przechodzi fala („sprawdzam dzień po dniu”).
+  // Dzień: siatka 4 tygodni pn-nd, aktywne tylko dni z wolnymi terminami. Podczas wczytywania ten sam układ
+  // od razu, z przyszłymi dniami jako pustymi polami, przez które po skosie przechodzi fala („sprawdzam dzień po dniu”).
+  function calendar(loading) {
     const cal = group('book__cal', copy.day);
     for (let i = 0; i < 7; i++) cal.append(el('span', 'book__wd t-meta', fmtWeekday.format(at(i)).replace('.', '')));
     const today = ymd(new Date());
@@ -149,6 +141,50 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
         cal.append(off);
       }
     }
+    return cal;
+  }
+
+  /* Kreator w sekcji Kontakt: po jednym kroku - dzień → godzina → dane. Strzałka cofa o krok. */
+  let shown = -1;
+  function steps(loading) {
+    if (!loading && !Object.keys(slots).length) { ui.removeAttribute('aria-busy'); ui.replaceChildren(status(copy.empty, true)); return; }
+    const at3 = slot ? 2 : day ? 1 : 0, box = el('div', `cal__step${at3 < shown ? ' is-back' : ''}`), bar = el('div', 'cal__bar');
+    if (at3) {
+      const back = button('cal__back', '←\uFE0E', null, () => { if (slot) slot = null; else day = null; render(); });
+      back.setAttribute('aria-label', copy.back);
+      bar.append(back);
+    }
+    const name = el('p', 'cal__name t-text', copy.steps[at3]);
+    name.tabIndex = -1;
+    if (at3) name.append(el('span', '', ` · ${at3 === 2 ? fmtFull.format(new Date(slot)) : fmtDay.format(new Date(`${day}T12:00:00`))}`));
+    bar.append(name);
+    box.append(bar);
+    if (at3 === 2) box.append(form());
+    else if (at3 === 1) {
+      const times = group('book__times', copy.time);
+      for (const iso of slots[day] || []) times.append(button('book__time', fmtTime.format(new Date(iso)), null, () => { slot = iso; render(); }));
+      box.append(times);
+    } else box.append(calendar(loading));
+    const moved = shown >= 0 && shown !== at3;
+    shown = at3;
+    root.querySelectorAll('.cal__marks i').forEach((m, i) => m.classList.toggle('is-on', i === at3));
+    ui.toggleAttribute('aria-busy', !!loading);
+    ui.replaceChildren(box);
+    // po zmianie kroku fokus na jego nazwie (czytnik ją odczyta), w formularzu - na pierwszym polu
+    if (moved) (at3 === 2 ? box.querySelector('input') : name).focus({ preventScroll: true });
+  }
+  function render(loading) {
+    if (inline) { steps(loading); return; }
+    const parts = [];
+    // 1. Długość rozmowy (gdy jest więcej niż jeden typ spotkania)
+    if (events.length > 1) {
+      const lens = group('book__lens', copy.length);
+      for (const e of events) lens.append(button('book__len', `${e.minutes} min`, e === ev, () => { if (e !== ev) { ev = e; load(); } }));
+      parts.push(el('p', 'book__label t-meta', copy.length), lens);
+    }
+    if (!loading && !Object.keys(slots).length) { ui.removeAttribute('aria-busy'); ui.replaceChildren(...parts, status(copy.empty, true)); return; }
+
+    const cal = calendar(loading);
     const months = [...new Set([at(0), at(WEEKS * 7 - 1)].map(d => fmtMonth.format(d)))].join(' / ');
     const left = el('div', 'book__col');
     left.append(el('p', 'book__label t-meta', `${copy.day} · ${months}`), cal);
@@ -178,9 +214,9 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
       for (const iso of slots[day] || []) {
         times.append(button('book__time', fmtTime.format(new Date(iso)), false, () => {
           slot = iso; render();
-          const name = ui.querySelector('#book-name');
+          const name = ui.querySelector('[name="book-name"]');
           name?.focus({ preventScroll: true });
-          name?.closest('.book__form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          if (!inline) name?.closest('.book__form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }));
       }
       right.append(el('p', 'book__label t-meta', `${copy.time} · ${fmtDay.format(new Date(`${day}T12:00:00`))}`), times);
@@ -197,13 +233,14 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
     const f = el('form', 'book__form');
     // wybrany termin + powrót do listy godzin
     const when = el('div', 'book__when');
-    when.append(el('p', 't-text', `${fmtFull.format(new Date(slot))} · ${ev.minutes} min`), button('book__back link-u t-meta', `← ${copy.change}`, null, () => { slot = null; render(); }));
-    f.append(when);
+    when.append(el('p', 't-text', `${fmtFull.format(new Date(slot))} · ${ev.minutes} min`));
+    when.append(button('book__back link-u t-meta', `← ${copy.change}`, null, () => { slot = null; render(); }));
+    if (!inline) f.append(when);   // w kreatorze termin stoi w nazwie kroku
     const field = (id, label, type, required) => {
       const l = el('label', 'book__field');
       l.append(el('span', 't-meta', label));
       const i = el(type === 'textarea' ? 'textarea' : 'input');
-      i.id = id;
+      i.id = inline ? `cal-${id}` : id;
       i.name = id;
       if (type !== 'textarea') i.type = type;
       i.required = required;
@@ -241,6 +278,7 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
         if (!res.ok || json.status !== 'success') throw Object.assign(new Error(json.error?.message || res.status), { status: res.status });
         const done = el('div', 'book__done');
         done.append(el('p', 'book__status t-text', `${copy.done} ${fmtFull.format(new Date(slot))} (${ev.minutes} min).`), el('p', 't-text t-muted', copy.doneNote));
+        root.querySelector('.cal__marks')?.classList.add('is-done');
         ui.replaceChildren(done);
         done.setAttribute('tabindex', '-1');
         done.focus();
@@ -248,7 +286,7 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
         // Powód z Cal.com: zajęty termin (409) → odśwież listę; adres, na który nie da się wysłać maila
         // (np. domena bez skrzynek) → popraw e-mail; reszta → ogólny komunikat z mailem.
         console.warn('Cal.com:', er.message);
-        if (er.status === 409) { load().then(() => ui.prepend(status(copy.taken))); return; }
+        if (er.status === 409) { load().then(() => { const name = ui.querySelector('.cal__name'); if (name) name.textContent = copy.taken; else ui.prepend(status(copy.taken)); }); return; }
         submit.disabled = false;
         submit.textContent = copy.submit;
         f.querySelector('.book__error')?.remove();
@@ -256,7 +294,7 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
         const err = status(bad ? copy.badEmail : copy.error, !bad);
         err.classList.add('book__error');
         err.setAttribute('role', 'alert');
-        f.append(err);
+        if (inline) f.querySelector('.book__actions').before(err); else f.append(err);
       }
     });
     return f;

@@ -398,13 +398,14 @@ function sphere(c, t) {
             <span class="sphere__logo" style="--ls:${e.logo.size ?? .8}"><img class="mono" src="${esc(e.logo.src)}" width="${e.logo.w}" height="${e.logo.h}" alt="" loading="lazy" decoding="async"></span>` : ''}
           </a>`).join('');
   return `
-  <div class="home__sphere" aria-hidden="true">
+  <div class="home__sphere" data-stage="sphere" aria-hidden="true">
     <div class="sphere" data-sphere>${orbit(c, t, 'back')}
       <div class="sphere__world" style="--rx:-12deg;--ry:0deg">${meridians}${parallels}
 ${axes}${cards}
       </div>${orbit(c, t, 'front')}
     </div>
     <p class="sphere__hint t-meta">${esc(t.ui.sphereHint)}</p>
+    <canvas class="stage__line" data-line></canvas>
   </div>`;
 }
 
@@ -461,7 +462,8 @@ function promo(p, tp, t) {
   if (!real && p.reel) {
     return `
         <figure class="sheet__video sheet__video--${fmt} media" style="${ratio}">
-          ${reel(p, tp, fmt)}${open}
+          ${reel(p, tp, fmt)}${(p.clips ?? []).map((v, i) => `
+          <video class="pj__clip" data-src="${esc(v.src)}" data-av1="${esc(v.av1)}" width="${v.w}" height="${v.h}" muted playsinline preload="none" aria-label="${esc(tp.clips[i])}"></video>`).join('')}${open}
         </figure>`;
   }
   const cover = coverSrc(p, fmt);
@@ -479,9 +481,9 @@ function promo(p, tp, t) {
         </figure>`;
 }
 
-// Trzy paski pod animacją projektu: szerszy = bieżący slajd, klik przesuwa animację (main.js: STEPS)
-const steps = t => `
-          <div class="pj__steps" role="group" aria-label="${esc(t.ui.steps)}">${[1, 2, 3].map(n => `<button type="button" aria-label="${n} / 3"></button>`).join('')}</div>`;
+// Paski pod animacją projektu (trzy sceny; projekt z wideo: plansza + każde wideo): szerszy = bieżący slajd, klik przesuwa animację (main.js: STEPS)
+const steps = (t, n = 3) => `
+          <div class="pj__steps" role="group" aria-label="${esc(t.ui.steps)}">${Array.from({ length: n }, (_, i) => `<button type="button" aria-label="${i + 1} / ${n}"></button>`).join('')}</div>`;
 
 // Panel projektu: po lewej kadr 4:5 (wideo / animacja), po prawej opis - numer i typ, nazwa, hasło, opis,
 // zakres, narzędzia, najważniejsze punkty i link. Telefon: kadr na całą szerokość, opis pod spodem.
@@ -516,7 +518,7 @@ function project(p, i, c, t) {
 
   const body = `
       <div class="pj">
-        <div class="pj__media">${promo(p, tp, t)}${steps(t)}
+        <div class="pj__media">${promo(p, tp, t)}${steps(t, p.clips ? 1 + p.clips.length : 3)}
           <p class="pj__link pj__link--top">${links}</p>
         </div>
         <div class="pj__info">
@@ -545,7 +547,7 @@ function project(p, i, c, t) {
         </div>
       </div>`;
 
-  return sheet({ id: p.id, cls: 'sheet--project sheet--steps', bar, body, t });
+  return sheet({ id: p.id, cls: 'sheet--project', bar, body, t });
 }
 
 // Okładka case study 4:5 - animacja w HTML/CSS (jak okładki projektów, nie wideo): nazwa marki i trzy hooki,
@@ -627,11 +629,11 @@ function caseSheets(c, t) {
 
 // 3D & Motion (#motion, shared.motion.items - kolejność tablicy = kolejność): ten sam pas co Case studies, każda
 // kreacja w układzie panelu projektu. Kadr 4:5 jak w panelach projektów, wideo w swoich proporcjach (16:9, 9:16)
-// wpasowane bez przycinania na ciemnym tle (kadr nad opisem - telefon, tablet pionowo: 16:9 w ramce 16:9, bez pustych
-// pól). Wideo bez dźwięku (pliki nie mają ścieżki audio), w pętli, z plakatem;
+// wpasowane bez przycinania na ciemnym tle (wideo 16:9 nad opisem - w ramce 16:9, bez pustych pól; obecne kreacje mają
+// wersje 4:5). Wideo bez dźwięku (pliki nie mają ścieżki audio), w pętli, z plakatem;
 // ma tylko data-src - main.js daje src przy pierwszym pokazaniu slajdu i gra tylko widoczny slajd; przy
-// ograniczonym ruchu stoi z kontrolkami. Kreacja z formats (Night Spot): trzy kadry - 4:5 na ekran poziomy, 3:5 na
-// tablet pionowo, 9:19 na telefon pionowo; CSS pokazuje jeden i tylko ten się pobiera (main.js: playVisible). Opis: tytuł, zdanie (alt), rola, narzędzia i źródło nagrania (note).
+// ograniczonym ruchu stoi z kontrolkami. Kreacja z formats (Night Spot): dwa kadry - 3:5 na tablet pionowo,
+// 4:5 na resztę; CSS pokazuje jeden i tylko ten się pobiera (main.js: playVisible). Opis: tytuł, zdanie (alt), rola, narzędzia i źródło nagrania (note).
 // Adresy #nightspot, #smok, #reactor otwierają panel na tej kreacji.
 function motionPanel(c, t) {
   const m = c.motion, tm = t.motion;
@@ -895,6 +897,21 @@ function booking(c, t) {
   return sheet({ id: 'rozmowa', cls: 'sheet--booking', bar, body, t });
 }
 
+// Kalendarz w sekcji Kontakt (desktop, prawa kolumna): ta sama rezerwacja co w panelu #rozmowa (booking.js), od razu
+// na stronie. Wczytuje się, gdy sekcja jest blisko ekranu. Telefon i bez JS: ukryty, zostaje przycisk i panel.
+function footerBooking(c, t) {
+  if (!hasBooking(c)) return '';
+  const g = t.booking;
+  return `
+ <section class="cal" aria-labelledby="cal-title">
+  <header class="cal__head"><h3 id="cal-title" class="cal__title">${calendarIcon}${esc(g.title)}</h3><p class="t-meta">${esc(g.short)}</p></header>
+  <div data-booking data-inline data-user="${esc(c.booking.calUsername)}" data-events="${esc(c.booking.events.filter(e => isReal(e.slug)).map(e => `${e.slug}:${e.minutes}`).join(','))}">
+   <div class="cal__ui" data-booking-ui></div>
+   <div class="cal__foot"><span class="cal__marks" aria-hidden="true"><i class="is-on"></i><i></i><i></i></span><p class="t-meta" title="${esc(g.tz)}"><span class="visually-hidden">${esc(g.tz)}: </span><span data-book-tz>Europe/Warsaw</span></p></div>
+  </div>
+ </section>`;
+}
+
 function footer(c, t) {
   const mailHref = isReal(t.email) ? `mailto:${esc(t.email)}` : '#kontakt';
   // Przycisk „umów rozmowę”: własny kalendarz (#rozmowa, Cal.com) → strona rezerwacji (shared.calendly) → mail.
@@ -906,9 +923,10 @@ function footer(c, t) {
  <canvas class="dots dots--band" data-dots="band" aria-hidden="true"></canvas>` : ''}
  <div class="site-footer__in">
   <h2 id="contact-title" class="site-footer__title t-name section-title">${esc(t.contact.title)}</h2>
-  ${clean(t.contact.line) ? `<p class="site-footer__line t-text t-muted print-only">${esc(clean(t.contact.line))}</p>` : ''}
+  ${clean(t.contact.line) ? `<p class="site-footer__line t-text t-muted">${esc(clean(t.contact.line))}</p>` : ''}
   <div class="site-footer__contact">
     <p class="contact__mail">
+      <span class="contact__label t-meta">${esc(t.contact.rows.mail)}</span>
       <a class="mail" href="${mailHref}">${esc(t.email)}</a>
       <button class="copy" type="button" data-copy="${esc(t.email)}" aria-label="${esc(t.ui.copy)}">${copyIcon}</button>
       <span class="copy__status t-meta" role="status" aria-live="polite" data-copied="${esc(t.ui.copied)}"></span>
@@ -919,13 +937,14 @@ function footer(c, t) {
   </div>
   <div class="site-footer__actions">
     <a class="button button--primary site-footer__button" href="${book ? '#rozmowa' : cal ? esc(cal) : mailHref}"${book ? ' aria-haspopup="dialog"' : cal ? ' target="_blank" rel="noopener"' : ''}>${book || cal ? calendarIcon : ''}${esc(t.ui.contactButton)}</a>
+    <span class="contact__label t-meta">${esc(t.contact.rows.agent)}</span>
     <a class="button site-footer__agent" href="#agent" aria-haspopup="dialog"><span class="agent-glow" aria-hidden="true"></span><img class="agent-btn-face" src="${esc(c.avatar.drawing)}" width="256" height="256" alt="" loading="lazy" decoding="async">${esc(t.ui.askAgent)}</a>
   </div>
   <figure class="contact__qr print-only">
     <img src="assets/qr.svg" width="96" height="96" alt="QR - ${esc(c.siteUrl)}">
     <figcaption class="t-meta">${esc(t.ui.qr)} - ${esc(c.siteUrl.replace(/^https?:\/\//, ''))}</figcaption>
   </figure>
- </div>
+ </div>${footerBooking(c, t)}
  <p class="site-footer__copy t-meta print-only">© ${esc(c.year)} ${esc(c.name)}</p>
 </footer>`;
 }

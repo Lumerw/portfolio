@@ -166,6 +166,11 @@ export const shared = {
         '4x5':  { src: '', poster: 'assets/teraz/video-4x5.svg',  w: 1080, h: 1350 }, // tablet pionowo (>= 768 + pionowo)
       },
       reel: true,                    // animowana plansza „Dwie role, jedna rozmowa” w panelu projektu (dopóki nie ma src)
+      // Kolejne slajdy karuzeli w panelu (pierwszy to cała plansza): wideo 4:5 bez dźwięku, każde gra raz, potem następne
+      // i znów plansza (main.js: withClips). Nowe wideo = nowy wpis tu i opis w pl/en.projects.teraz.clips.
+      clips: [
+        { src: 'assets/teraz/klip-4x5.mp4', av1: 'assets/teraz/klip-4x5-av1.mp4', w: 1080, h: 1350 },
+      ],
       // Okładka (live.js): czerń, organicznie płynąca niebieska łuna, logo na środku - karta na sferze i PDF.
       live: true,
       cover: { card: 'assets/teraz/cover-card.webp', '4x5': 'assets/teraz/cover-4x5.webp' },
@@ -301,16 +306,16 @@ export const shared = {
     // Cycles to silnik renderujący Blendera i nie ma własnego znaku, stąd „Blender (Cycles)”
     toolLogos: { 'Unreal Engine': 'assets/logos/unreal-engine.svg', Blender: 'assets/logos/blender.svg' },
     items: [
-      // av1: lżejsza wersja (H.264 z src - zapas); formats: kadry na tablet pionowo (3x5) i telefon pionowo (9x19), 4:5 na resztę ekranów;
+      // av1: lżejsza wersja (H.264 z src - zapas); formats: osobny kadr na tablet pionowo (3x5), 4:5 na resztę ekranów, także telefon;
       // wide: 16:9 tylko dla build-previews.mjs (klatki do PDF i klip na sferę) - strona go nie pobiera
       { id: 'nightspot', src: 'assets/motion/nightspot2-4x5.mp4', av1: 'assets/motion/nightspot2-4x5-av1.mp4', poster: 'assets/motion/nightspot2-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/nightspot2-16x9.mp4', stills: [2, 3.8, 6, 10], sphere: [3.5, 4], sphereV: 2, pdf: 'private/motion/nightspot2-16x9-3.8.jpg', tools: ['Unreal Engine 5', 'Blender'],
         formats: {
           '3x5': { src: 'assets/motion/nightspot2-3x5.mp4', av1: 'assets/motion/nightspot2-3x5-av1.mp4', poster: 'assets/motion/nightspot2-3x5.webp', w: 1080, h: 1800 },
-          '9x19': { src: 'assets/motion/nightspot2-9x19.mp4', av1: 'assets/motion/nightspot2-9x19-av1.mp4', poster: 'assets/motion/nightspot2-9x19.webp', w: 1080, h: 2280 },
         } },
       // smok: z oryginału 9:16 (1080 × 1920) przycięty do kadru panelu 4:5 - bez czarnych pasów; kadr jedzie w górę za smokiem
       { id: 'smok', src: 'assets/motion/smok-4x5.mp4', av1: 'assets/motion/smok-4x5-av1.mp4', poster: 'assets/motion/smok-4x5.webp', w: 1080, h: 1350, stills: [1.7, 4, 8, 11], sphere: [1.5, 4], sphereV: 2, pdf: 'private/motion/smok-9x16-2.4.jpg', tools: ['Blender'] },
-      { id: 'reactor', src: 'assets/motion/reactor-16x9.mp4', poster: 'assets/motion/reactor-poster.webp', w: 1280, h: 720, stills: [4, 11, 19, 27], sphere: [8, 4], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender (Cycles)'] },
+      // reactor: całe nagranie 16:9 w kadrze 4:5, góra i dół to rozmyte przedłużenie tła (bez czarnych pasów i bez przycinania)
+      { id: 'reactor', src: 'assets/motion/reactor-4x5.mp4', av1: 'assets/motion/reactor-4x5-av1.mp4', poster: 'assets/motion/reactor-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/reactor-16x9.mp4', stills: [4, 11, 19, 27], sphere: [8, 4], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender (Cycles)'] },
     ],
     // pdf: kadr na stronę „3D & Motion” w PDF (private/, tylko lokalnie); renders - zapas, PDF ich nie używa
     renders: ['reactor-exterior', 'reactor-cutaway', 'reactor-fieldlines', 'smok-full', 'smok-head', 'reactor-electrons'],
@@ -369,6 +374,8 @@ export const pl = {
     drive: 'Archiwum prac',         // wiersz w Portfolio → folder Google Drive
     education: 'Wykształcenie', certificates: 'Certyfikaty',   // PDF portfolio, okładka
     driveType: 'Google Drive',
+    player: { play: 'Odtwórz', pause: 'Zatrzymaj', seek: 'Przewijanie animacji' },   // kontrolki wideo w 3D & Motion
+    loading: 'Wczytuję animację',   // kółko na kadrze (czytnik ekranu)
     motion: '3D & Motion',          // wiersz 02 w Portfolio → panel #motion
     motionType: 'animacje 3D',
     workGroup: 'Product & Brand Design',   // mała etykieta nad projektami (teraz, loom.studio, reh.ab)
@@ -388,6 +395,7 @@ export const pl = {
   projects: {
     teraz: {
       meta: ['produkt', 'UX/UI', 'identyfikacja', 'kod z AI'], // [potwierdź] - zakres w jednej linii panelu
+      clips: ['Słowo teraz powtórzone na całym kadrze, przez które przechodzą fale różu i błękitu'],
       tagline: 'Marketplace dla ekspertów z branży kreatywnej', // krótki opis pod podglądem
       lead: 'Tu i teraz znajdziesz eksperta z Twojej branży. Feedback do portfolio, alternatywa dla drogich kursów i realny zarobek dla ekspertów.',
       // Plansza animowana (reel, 15 s): plakat → słuchacz → ekspert → społeczność → rozmowa 1:1 → plakat.
@@ -745,6 +753,8 @@ export const pl = {
   },
   booking: {
     title: 'Umów rozmowę',
+    short: '30 minut · online',   // kalendarz w sekcji Kontakt: nagłówek i nazwy trzech kroków
+    steps: ['Wybierz dzień', 'Wybierz godzinę', 'Twoje dane'], back: 'wróć',
     intro: 'Porozmawiajmy o Twoim projekcie. Wybierz dzień i godzinę.',
     // kolumna informacji obok kalendarza (desktop: po lewej, telefon: nad kalendarzem)
     facts: ['30 minut', 'online - potwierdzenie i link do spotkania od razu na e-mail'],
@@ -817,6 +827,7 @@ export const pl = {
   contact: {
     title: 'Kontakt',
     line: 'Chętnie porozmawiam o Twoim projekcie.',
+    rows: { mail: 'E-mail', agent: 'Asystent AI' },   // etykiety wierszy (desktop)
   },
 };
 
@@ -872,6 +883,8 @@ export const en = {
     drive: 'Work archive',
     education: 'Education', certificates: 'Certificates',
     driveType: 'Google Drive',
+    player: { play: 'Play', pause: 'Pause', seek: 'Seek' },
+    loading: 'Loading the animation',
     motion: '3D & Motion',
     motionType: '3D animation',
     workGroup: 'Product & Brand Design',
@@ -889,6 +902,7 @@ export const en = {
   projects: {
     teraz: {
       meta: ['product', 'UX/UI', 'identity', 'AI-assisted build'],   // zakres w jednej linii panelu
+      clips: ['The word teraz repeated across the frame, with waves of pink and blue passing through it'],
       tagline: 'A marketplace for experts from the creative industry', // krótki opis pod podglądem
       lead: 'Find an expert from your industry, here and now. Portfolio feedback, an alternative to expensive courses and real earnings for experts.',
       // Plansza animowana (reel, 15 s). Słuchacz po angielsku: „listener” (decyzja właściciela; teraz.eu używa „learner”).
@@ -1229,6 +1243,8 @@ export const en = {
   },
   booking: {
     title: 'Book a call',
+    short: '30 minutes · online',
+    steps: ['Pick a day', 'Pick a time', 'Your details'], back: 'back',
     intro: 'Let’s talk about your project. Pick a day and time.',
     facts: ['30 minutes', 'online - confirmation and meeting link sent to your e-mail right away'],
     length: 'Call length',
@@ -1298,6 +1314,7 @@ export const en = {
   contact: {
     title: 'Contact',
     line: 'Happy to talk about your project.',
+    rows: { mail: 'Email', agent: 'AI assistant' },
   },
 };
 

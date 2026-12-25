@@ -33,9 +33,10 @@ export function initSphere(el, { reduce = false } = {}) {
     world.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
   };
 
+  const onStage = () => (el.parentElement?.dataset.stage ?? 'sphere') === 'sphere';   // main.js → setStage
   const frame = now => {
     raf = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || !onStage()) return;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     if (!drag?.live) {
@@ -55,7 +56,7 @@ export function initSphere(el, { reduce = false } = {}) {
     write();
     raf = requestAnimationFrame(frame);
   };
-  const run = () => { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+  const run = () => { if (!raf && visible && !document.hidden && onStage()) { last = 0; raf = requestAnimationFrame(frame); } };
 
   // Przeciąganie (mysz, rysik, palec). Wskaźnik przechwytywany dopiero po ruchu > 4 px - zwykły klik
   // w kartę otwiera panel projektu; karta po przeciągnięciu panelu nie otwiera.
@@ -121,6 +122,7 @@ export function initSphere(el, { reduce = false } = {}) {
       if (instant || reduce) { rx = target.rx; ry = target.ry; write(); }
       run();
     },
+    wake: run,   // sfera wraca na scenę
     // Koniec obrotu do karty - sfera znów się kręci (po chwili ciszy)
     release() { target = null; quietUntil = performance.now() + IDLE_MS; },
     stop() {

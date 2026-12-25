@@ -3,6 +3,12 @@
 import { content } from './content.js';
 
 const root = document.documentElement;
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
 const app = document.getElementById('app');
 // Katalog główny strony (main.js leży w nim): polska wersja = /, angielska = /en/. Ścieżki assetów
 // z content.js liczone od niego, więc działają z obu adresów.
@@ -160,6 +166,25 @@ async function mountSphere() {
   sphereApi = initSphere(el, { reduce: reduceMotion.matches });
 }
 desktop.addEventListener('change', mountSphere);
+/* Prawa kolumna na desktopie to scena: start i Portfolio - sfera, Jak pracuję - animacja linii (line.js, ładowana przy
+   pierwszym wejściu), dalej pusta (karty rekomendacji, kalendarz). Krycie zależy tylko od położenia strony, więc gaśnie
+   i rozjaśnia się tak samo w górę i w dół: pełne, gdy sekcja stoi na środku, zero w połowie drogi do sąsiedniej. */
+let line = null, lineOn = false;
+const dim = d => { const x = Math.min(1, Math.max(0, (d - .06) / .38)); return 1 - x * x * (3 - 2 * x); };   // d: odległość od środka ekranu w jego wysokościach
+function syncStage() {
+  const el = app.querySelector('.home__sphere'), off = id => { const r = document.getElementById(id)?.getBoundingClientRect(); return r ? (r.top + r.height / 2) / innerHeight - .5 : 0; };
+  if (!el) return;
+  const show = (node, o) => { if (!node) return; node.style.opacity = o.toFixed(3); node.style.visibility = o > 0 ? 'visible' : 'hidden'; };
+  const sph = dim(Math.max(0, -off('portfolio'))), ln = dim(Math.abs(off('proces'))), canvas = el.querySelector('[data-line]');
+  show(el.querySelector('.sphere'), sph); show(el.querySelector('.sphere__hint'), sph); show(canvas, ln);
+  el.style.pointerEvents = sph > .5 ? '' : 'none';
+  const stage = sph > 0 ? 'sphere' : 'none';
+  if (el.dataset.stage !== stage) { el.dataset.stage = stage; sphereApi?.wake?.(); }
+  if (lineOn === ln > 0) return;
+  lineOn = ln > 0;
+  if (lineOn) line ??= import('./line.js').then(m => m.initLine(canvas, { reduce: reduceMotion.matches }));
+  line?.then(api => (lineOn ? api.play() : api.pause()));
+}
 app.addEventListener('pointerout', e => {
   if (e.target.closest?.('.index') && !e.relatedTarget?.closest?.('.index')) sphereApi?.release();
 });
@@ -189,9 +214,12 @@ async function showLive(host, id) {
   if (!host || !liveIds.has(id) || reduceMotion.matches || host.offsetParent === null) return;
   const old = host.querySelector('.live');
   if (old) { for (const a of old.getAnimations({ subtree: true })) a.currentTime = 0; return; }
-  liveMod ??= import('./live.js');
-  const { liveMarkup, startLive, loadCss } = await liveMod;
-  await loadCss();
+  if (!host.querySelector(':scope > img')) return;   // panel teraz: plansza reel, nie ma czego podmieniać
+  const fig = host.closest('.sheet__video');   // karta na sferze - bez kółka
+  setBusy(fig, true);
+  let mod;
+  try { liveMod ??= import('./live.js'); mod = await liveMod; await mod.loadCss(); } catch (e) { liveMod = null; throw e; } finally { setBusy(fig, false); }
+  const { liveMarkup, startLive } = mod;
   const img = host.querySelector(':scope > img');
   if (!img || host.querySelector('.live') || !host.isConnected) return;
   // Karta na sferze: wersja uproszczona (lite); panel: pełna
@@ -201,8 +229,8 @@ async function showLive(host, id) {
 }
 const visibleFigure = sheet => [...sheet.querySelectorAll('.sheet__video')].find(f => f.offsetParent !== null);
 
-/* Trzy paski pod animacją projektu (teraz, loom.studio, reh.ab): szerszy = bieżący slajd; klik albo przesunięcie palcem
-   po kadrze przewija animację. Slajdy: teraz - słuchacz / ekspert / społeczność i rozmowa (zegar planszy 15 s),
+/* Paski pod animacją projektu (teraz, loom.studio, reh.ab): szerszy = bieżący slajd; klik albo przesunięcie palcem
+   po kadrze przewija animację. Slajdy: teraz - cała plansza (15 s) i wideo,
    reh.ab - kolejne słowo z listy (pętla 6,3 s), loom.studio - ujęcia z live.css (data-step, zmiana co LOOM_MS).
    Każdy wpis: at(kadr) → numer slajdu, go(kadr, numer). Czasy = początek wejścia sceny w styles.css / live.css. */
 const LOOM_MS = 6000;
@@ -213,8 +241,38 @@ const timed = (name, len, cuts, seeks) => ({
     for (const a of fig.getAnimations({ subtree: true })) if (a.effect.getComputedTiming().duration === len) a.currentTime = seeks[i];
   },
 });
+// Plansza jako jeden slajd, po niej wideo (.pj__clip) po kolei, każde gra raz, potem plansza od początku. Pierwsze wideo
+// pobiera się, gdy plansza dojdzie do `load` ms, i wchodzi na końcu jej pętli (`end`); następne - gdy gra poprzednie.
+// Nie zdążyło się pobrać: plansza robi jeszcze jedną pętlę.
+const withClips = (name, load, end) => {
+  const clips = fig => [...fig.querySelectorAll('.pj__clip')], now = fig => clips(fig).findIndex(v => v.classList.contains('is-on'));
+  const show = (fig, k) => {   // k: numer wideo, -1 = plansza
+    const all = clips(fig), old = all[now(fig)], v = all[k];
+    fig.querySelector('.reel')?.classList.toggle('is-paused', !!v);
+    if (old && old !== v) { old.classList.remove('is-on'); old.pause(); }
+    if (!v) { restartReel(fig); return; }
+    loadVideo(v, 'auto');
+    if (all[k + 1]) loadVideo(all[k + 1], 'auto');
+    v.currentTime = 0;
+    v.onended = () => { if (v.classList.contains('is-on')) show(fig, all[k + 1] ? k + 1 : -1); };
+    v.classList.add('is-on');
+    v.play().catch(() => {});
+  };
+  return {
+    reset: fig => { if (now(fig) >= 0) show(fig, -1); },
+    go: (fig, i) => show(fig, i - 1),
+    at: fig => {
+      const k = now(fig), first = clips(fig)[0];
+      if (k >= 0) return k + 1;
+      const a = clockOf(fig, name), t = a?.playState === 'running' ? a.currentTime % a.effect.getComputedTiming().duration : 0;
+      if (t >= load) loadVideo(first, 'auto');
+      if (t >= end && first.readyState >= 3) { show(fig, 0); return 1; }
+      return 0;
+    },
+  };
+};
 const STEPS = {
-  teraz: timed('reel-clock', 15000, [0, 6100, 9300, 14450], [2750, 6100, 9300]),
+  teraz: withClips('reel-clock', 9300, 14450),
   rehab: timed('rh-tick', 6300, [0, 1750, 3850, 5950], [5600, 1400, 3500]),
   loom: (() => {
     let since = 0;
@@ -243,7 +301,7 @@ function syncSteps(sheet) {
   if (!fig || !marks.length) return;
   S.reset?.(fig);
   const paint = () => { const i = S.at(fig); marks.forEach((m, k) => { if ((k === i) !== m.hasAttribute('aria-current')) m.toggleAttribute('aria-current', k === i); }); };
-  const go = i => { S.go(fig, (i + 3) % 3); paint(); };
+  const n = marks.length, go = i => { S.go(fig, (i + n) % n); paint(); };
   marks.forEach((m, k) => { m.onclick = () => go(k); });
   let x = null, y = 0;
   fig.ontouchstart = e => { x = e.touches.length === 1 ? e.touches[0].clientX : null; y = e.touches[0].clientY; };
@@ -326,21 +384,104 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 /* Wideo w panelach: gra tylko widoczne. Panel projektu - widoczna wersja formatu; panel z pasem slajdów
    (Case studies, 3D & Motion) - tylko bieżący slajd (pozostałe i kopie na brzegach pasa są inert). Wideo
    z data-src (3D & Motion) nic nie pobiera przy wejściu na stronę - src dostaje przy pierwszym pokazaniu slajdu. */
+/* Kółko wczytywania na kadrze (wideo, plansze live.js): kadr przyciemniony, łuk się kręci i rośnie z pobraną częścią pliku.
+   Pojawia się dopiero po chwili (styles.css: .load), więc przy szybkim łączu nie miga; wraca, gdy wideo zatnie się w trakcie. */
+function setBusy(fig, on, part = 0) {
+  if (!fig) return;
+  let l = fig.querySelector(':scope > .load');
+  if (on && !l) {
+    l = el('span', 'load');
+    l.setAttribute('role', 'status');
+    l.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="22" pathLength="100"/></svg>';
+    fig.append(l);
+    l.getBoundingClientRect();   // stan początkowy, żeby zadziałało opóźnione wejście
+  }
+  if (!l) return;
+  if (on) l.style.setProperty('--p', Math.round(20 + 75 * Math.min(1, part)));
+  if (on === l.classList.contains('is-on')) return;
+  l.classList.toggle('is-on', on);
+  l.querySelector('.visually-hidden')?.remove();
+  if (on) l.append(el('span', 'visually-hidden', content[root.lang].ui.loading));
+}
+function watchVideo(v) {
+  if (v.__watched) return;
+  v.__watched = true;
+  const check = () => {
+    const wants = !v.paused && !v.ended && !v.error && v.readyState < 3;   // ma grać, a nie ma z czego
+    const got = v.buffered.length && v.duration ? v.buffered.end(v.buffered.length - 1) / v.duration : 0;
+    setBusy(v.closest('.sheet__video'), wants, got);
+  };
+  for (const e of ['play', 'loadstart', 'loadedmetadata', 'progress', 'waiting', 'canplay', 'playing', 'pause', 'ended', 'error']) v.addEventListener(e, check);
+}
+/* Kontrolki wideo (3D & Motion) na dole kadru: odtwórz / zatrzymaj, pasek do przewijania i czas. Klik w kadr też
+   zatrzymuje i wznawia. Przeciąganie paska wstrzymuje wideo, po puszczeniu gra dalej, jeśli grało. */
+const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const PLAYER_ICONS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="vc__play" d="M4 2.5v11l9-5.5z"/><path class="vc__pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>';
+function addPlayer(v) {
+  if (v.__player) return;
+  v.__player = true;
+  const t = content[root.lang].ui.player, bar = el('div', 'vc'), btn = el('button', 'vc__btn'), seek = el('input', 'vc__seek'), time = el('span', 'vc__time t-meta');
+  btn.type = 'button';
+  btn.innerHTML = PLAYER_ICONS;
+  Object.assign(seek, { type: 'range', min: 0, max: 100, step: .01, value: 0 });
+  seek.setAttribute('aria-label', t.seek);
+  time.setAttribute('aria-hidden', 'true');
+  bar.append(btn, seek, time);
+  v.after(bar);
+  let raf = 0, drag = false, resume = false, want = null;
+  const paint = () => {
+    const d = v.duration || 0, now = want ?? v.currentTime;
+    if (d) seek.max = d;
+    seek.value = now;
+    seek.style.setProperty('--at', d ? `${(now / d) * 100}%` : '0%');
+    const text = `${clockText(now)} / ${clockText(d)}`;
+    if (time.textContent !== text) { time.textContent = text; seek.setAttribute('aria-valuetext', text); }
+  };
+  const state = () => {
+    const on = !v.paused || (drag && resume);
+    bar.classList.toggle('is-playing', on);
+    btn.setAttribute('aria-label', on ? t.pause : t.play);
+    cancelAnimationFrame(raf);
+    const tick = () => { paint(); if (!v.paused) raf = requestAnimationFrame(tick); };
+    tick();
+  };
+  const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+  // Jeden skok naraz: przy szybkim przeciąganiu następny (najnowszy) idzie dopiero, gdy poprzednia klatka jest gotowa
+  const jump = () => { if (want === null || v.seeking || !v.duration) return; const to = want; want = null; v.currentTime = Math.min(to, v.duration - .05); };
+  btn.addEventListener('click', toggle);
+  v.addEventListener('click', toggle);
+  seek.addEventListener('input', () => { want = Number(seek.value); paint(); jump(); });
+  seek.addEventListener('pointerdown', () => { drag = true; resume = !v.paused; v.pause(); });
+  const drop = () => { if (!drag) return; drag = false; if (resume) v.play().catch(() => {}); else state(); };
+  for (const e of ['pointerup', 'pointercancel', 'change']) seek.addEventListener(e, drop);
+  // strzałki = co 1 s (krok paska jest drobny, żeby przeciągało się płynnie)
+  seek.addEventListener('keydown', e => {
+    const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (by) { e.preventDefault(); want = Math.max(0, Math.min(v.duration || 0, (want ?? v.currentTime) + by)); paint(); jump(); }
+  });
+  v.addEventListener('seeked', () => { jump(); paint(); });
+  for (const e of ['play', 'pause', 'loadedmetadata']) v.addEventListener(e, state);
+  state();
+}
+// Adres wideo dopiero przy pierwszym pokazaniu. data-av1: lżejszy plik, gdy przeglądarka gra AV1; przy błędzie
+// odtwarzania - H.264 z data-src
+function loadVideo(v, preload = 'metadata') {
+  watchVideo(v);
+  if (!v.dataset.src || v.getAttribute('src')) return;
+  const av1 = v.dataset.av1 && v.canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably';
+  if (av1) v.addEventListener('error', () => { v.src = abs(v.dataset.src); if (!reduceMotion.matches) v.play().catch(() => {}); }, { once: true });
+  v.preload = preload;
+  v.src = abs(av1 ? v.dataset.av1 : v.dataset.src);   // abs: adres bez „../” na /en/
+}
 function playVisible(sheet) {
   if (!sheet) return;
-  for (const v of sheet.querySelectorAll('video')) {
+  for (const v of sheet.querySelectorAll('video:not(.pj__clip)')) {   // klip w karuzeli projektu prowadzi withClips
     const slide = v.closest('.cs__slide');
     const visible = !slide?.inert && v.offsetParent !== null;   // ukryty format (display: none) nie gra i się nie pobiera
-    if (visible && v.dataset.src && !v.getAttribute('src')) {
-      // data-av1: lżejszy plik, gdy przeglądarka gra AV1; przy błędzie odtwarzania - H.264 z data-src
-      const av1 = v.dataset.av1 && v.canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably';
-      if (av1) v.addEventListener('error', () => { v.src = abs(v.dataset.src); if (!reduceMotion.matches) v.play().catch(() => {}); }, { once: true });
-      v.src = abs(av1 ? v.dataset.av1 : v.dataset.src);   // abs: adres bez „../” na /en/
-      v.preload = 'metadata';
-    }
+    if (visible) { loadVideo(v); if (v.closest('.mo__frame')) addPlayer(v); }
     if (visible && !reduceMotion.matches) v.play().catch(() => {});
     else v.pause();
-    v.controls = reduceMotion.matches; // bez ruchu: użytkownik sam włącza
+    // bez ruchu wideo stoi, dopóki ktoś go sam nie włączy (addPlayer)
   }
 }
 // = warunek formatu 4:5 w styles.css (tablet pionowo). Po obrocie focus z ukrytego przełącznika
@@ -395,6 +536,13 @@ const warmBooking = e => {
   if (root) (bookMod ??= import('./booking.js')).then(m => m.warm(root));
 };
 for (const type of ['pointerover', 'focusin', 'touchstart']) document.addEventListener(type, warmBooking, { passive: true });
+
+/* Kalendarz w sekcji Kontakt (desktop): wolne terminy pobierają się dopiero, gdy sekcja jest o ekran od widoku. */
+const cal = app.querySelector('.cal');
+if (cal) {
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && desktop.matches) { io.disconnect(); openBooking(cal); } }, { rootMargin: '100% 0px' });
+  io.observe(cal);
+}
 
 async function openBooking(sheet) {
   const root = sheet.querySelector('[data-booking]');
@@ -554,6 +702,7 @@ function syncScrollnav() {
     if (d < dist) { dist = d; best = sec; }
   }
   // Sfera: w sekcji Portfolio karty projektów, w pozostałych same logo (karta po najechaniu)
+  syncStage();
   const cards = best?.id === 'portfolio';
   const sph = app.querySelector('.home__sphere');
   if (sph && sph.classList.contains('is-cards') !== cards) {
@@ -699,12 +848,6 @@ mountSphere();
    silnik agent.js ładuje się przy pierwszym pytaniu: AI przez shared.agent.endpoint albo tryb lokalny.
    Odpowiedzi trafiają do DOM jako tekst (textContent) - żadnego HTML z zewnątrz. */
 
-const el = (tag, cls, text) => {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text != null) n.textContent = text;
-  return n;
-};
 // Adresy www i maile w odpowiedzi AI → linki; reszta zwykłym tekstem.
 function appendText(node, text) {
   let i = 0;
