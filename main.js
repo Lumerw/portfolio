@@ -775,9 +775,18 @@ function ensureCarousel(car) {
     if (real.length > 1) {
       const clone = el => { const c = el.cloneNode(true); c.classList.add('is-clone'); c.inert = true; c.setAttribute('aria-hidden', 'true'); return c; };
       track.prepend(clone(real.at(-1)));
-      track.append(clone(real[0]));
+      track.append(clone(real[0]), clone(real[1]));   // druga kopia: wystający „następny” także w trakcie przejścia przez koniec pętli
       track.addEventListener('transitionend', e => { if (e.target === track) settleSlide(car); });
       car.idx = 0; car.pos = 1; placeTrack(track, 1, false);   // start na pierwszym prawdziwym
+      // Przesunięcie palcem po kadrze (poza paskiem wideo) = poprzedni / następny
+      let x = null, y = 0;
+      track.addEventListener('touchstart', e => { x = e.touches.length === 1 && e.target.closest('.pj__media') && !e.target.closest('.vc') ? e.touches[0].clientX : null; y = e.touches[0].clientY; }, { passive: true });
+      track.addEventListener('touchend', e => {
+        if (x === null) return;
+        const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+        x = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); showSlide(car, car.idx + (dx < 0 ? 1 : -1)); }
+      });
     }
   }
   return !!document.getElementById(car.id);
@@ -785,7 +794,8 @@ function ensureCarousel(car) {
 function placeTrack(track, pos, animate) {
   track.classList.toggle('is-instant', !animate);
   if (!animate) void track.offsetWidth;   // bez animacji: przeglądarka ma najpierw przyjąć „bez przejścia”
-  track.style.transform = `translateX(calc(${-100 * pos}% - ${pos} * var(--gap)))`;
+  [...track.children].forEach((s, k) => s.classList.toggle('is-current', k === pos));
+  track.style.transform = `translateX(calc(${-pos} * var(--step, calc(100% + var(--gap)))))`;   // --step: ekran poziomy, slajd węższy od widoku
 }
 // po dojeździe na kopię - przeskok na prawdziwy slajd w tym samym miejscu obrazu
 function settleSlide(car) {

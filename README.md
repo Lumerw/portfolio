@@ -236,6 +236,8 @@ Prawa kolumna (desktop) zmienia się z przewijaniem (`syncStage` w main.js): sta
 
 Wideo w karuzeli projektu (`projects[].clips`, na razie teraz): pierwszy pasek pod grafiką to cała plansza HTML, każdy następny - jedno wideo 4:5 bez dźwięku. Pobierają się dopiero pod koniec planszy, każde gra raz i karuzela wraca do początku (`withClips` w main.js). Nowe wideo = nowy wpis w `clips` i opis w `pl/en.projects.<id>.clips`. Pliki: AV1 + zapas H.264; przy ograniczonym ruchu ich nie widać.
 
+Przejścia w 3D & Motion (i Case studies; `carousel` → `go` w render.js, `.cs__go` w styles.css): na ekranie poziomym kadr następnego projektu wystaje z prawej i cały jest przyciskiem, powrót to strzałka na lewym marginesie; na telefonie i tablecie pionowo strzałki z nazwą następnego pod kadrem i przesuwanie palcem. Szerokość wystającego kadru: `--peek`; krótkie nazwy: `pl/en.motion.items.<id>.short`.
+
 Kontrolki wideo w 3D & Motion (`addPlayer` w main.js, `.vc` w styles.css): na dole kadru odtwórz / zatrzymaj, pasek do przewijania i czas; klik w kadr też zatrzymuje, strzałki na pasku skaczą o 1 s. Przy ograniczonym ruchu wideo stoi, dopóki ktoś go nie włączy.
 
 Kółko wczytywania (`setBusy`, `watchVideo` w main.js; `.load` w styles.css): gdy wideo albo plansza live.js w panelu jeszcze się pobiera, kadr jest przyciemniony, a na środku kręci się kółko, którego łuk rośnie z pobraną częścią pliku. Wchodzi po 0,3 s, wraca przy zacięciu w trakcie.

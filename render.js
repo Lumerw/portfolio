@@ -571,13 +571,23 @@ function caseCover(it, t, { lite = false } = {}) {
 // do panelu albo przy wejściu z adresem panelu / slajdu (#case-1…, #nightspot…).
 function carousel({ id, cls, icon, label, prev, next, slides, t }) {
   const n = slides.length;
-  const nav = n > 1 ? `<button type="button" class="link-u cs__step" data-case-step="-1">← ${esc(prev)}</button><button type="button" class="link-u cs__step" data-case-step="1">${esc(next)} →</button>` : '';
+  // Nawigacja przy kadrze: ekran poziomy - następny projekt wystaje z prawej i cały jest przyciskiem, powrót to strzałka
+  // na lewym marginesie; telefon i tablet pionowo - strzałki z nazwą następnego pod kadrem (styles.css: .cs__go)
+  const arrow = d => `<span class="cs__arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="${d < 0 ? 'M14 8H2M7 3L2 8l5 5' : 'M2 8h12M9 3l5 5-5 5'}"/></svg></span>`;
+  const go = i => {
+    if (n < 2) return '';
+    const p = (i - 1 + n) % n, x = (i + 1) % n, name = k => slides[k].short ?? '';
+    return `
+            <div class="cs__go">
+              <button type="button" class="cs__step cs__step--prev" data-case-step="-1" aria-label="${esc(`${prev}: ${name(p)} (${p + 1} / ${n})`)}">${arrow(-1)}</button>
+              <button type="button" class="cs__step cs__step--next" data-case-step="1" aria-label="${esc(`${next}: ${name(x)} (${x + 1} / ${n})`)}"><span class="cs__label"><span class="t-meta">${esc(next)} ${x + 1} / ${n}</span><span>${esc(name(x))}</span></span>${arrow(1)}</button>
+            </div>`;
+  };
   const items = slides.map((s, i) => `
         <article class="pj cs__slide" data-case="${esc(s.id)}" aria-roledescription="slide" aria-label="${i + 1} / ${n}"${i ? ' inert' : ''}>
-          <div class="pj__media">${s.media}
+          <div class="pj__media">${s.media}${go(i)}
           </div>
           <div class="pj__info">${s.info}
-            <p class="pj__link cs__nav">${nav}</p>
           </div>
         </article>`).join('');
   const bar = `
@@ -613,6 +623,7 @@ function caseSheets(c, t) {
     const x = tc.items[it.id];
     return {
       id: it.id,
+      short: x.brand,
       media: `
             <figure class="sheet__video sheet__video--4x5 media" style="--ratio:4 / 5; --ar:.8">
             ${caseCover(it, t)}
@@ -647,6 +658,7 @@ function motionPanel(c, t) {
             </figure>`;
     return {
       id: it.id,
+      short: tx.short,
       media: frame(it, it.formats ? ' mo__frame--f4x5' : '') + Object.entries(it.formats ?? {}).map(([k, v]) => frame(v, ` mo__frame--f${k}`)).join(''),
       info: `
             <h2 class="t-name pj__title">${esc(tx.title)}</h2>

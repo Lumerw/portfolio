@@ -520,9 +520,9 @@ export const pl = {
     tools: 'narzędzia', role: 'rola',
     prev: 'poprzedni', next: 'następny',   // nawigacja między kreacjami w panelu (jak w Case studies)
     items: {
-      nightspot: { title: 'Night Spot - spot samochodowy', role: 'koncepcja, scena, światło i kamera', alt: 'Auto nocą na mokrej ulicy w świetle neonów' },
-      smok: { title: 'FOOH: smok wokół Pałacu Kultury', role: 'koncepcja, model i animacja smoka, wpasowanie w nagranie z drona', note: 'nagranie: Pexels (MART PRODUCTION)', alt: 'Czerwony smok z bloków owija się wokół Pałacu Kultury i Nauki' },
-      reactor: { title: 'Field Reactor - wizualizacja patentu', role: 'model 3D, fizyka pola magnetycznego, animacja', alt: 'Przekrój urządzenia Field Reactor z liniami pola' },
+      nightspot: { short: 'Night Spot', title: 'Night Spot - spot samochodowy', role: 'koncepcja, scena, światło i kamera', alt: 'Auto nocą na mokrej ulicy w świetle neonów' },
+      smok: { short: 'Smok', title: 'FOOH: smok wokół Pałacu Kultury', role: 'koncepcja, model i animacja smoka, wpasowanie w nagranie z drona', note: 'nagranie: Pexels (MART PRODUCTION)', alt: 'Czerwony smok z bloków owija się wokół Pałacu Kultury i Nauki' },
+      reactor: { short: 'Field Reactor', title: 'Field Reactor - wizualizacja patentu', role: 'model 3D, fizyka pola magnetycznego, animacja', alt: 'Przekrój urządzenia Field Reactor z liniami pola' },
     },
   },
   about: {
@@ -1021,9 +1021,9 @@ export const en = {
     tools: 'tools', role: 'role',
     prev: 'previous', next: 'next',
     items: {
-      nightspot: { title: 'Night Spot - car spot', role: 'concept, scene, lighting and camera', alt: 'A car at night on a wet street lit by neon' },
-      smok: { title: 'FOOH: dragon around the Palace of Culture', role: 'concept, dragon model and animation, match to drone footage', note: 'footage: Pexels (MART PRODUCTION)', alt: 'A red block dragon wrapping around the Palace of Culture and Science' },
-      reactor: { title: 'Field Reactor - patent visualisation', role: '3D model, magnetic field physics, animation', alt: 'Cutaway of the Field Reactor device with field lines' },
+      nightspot: { short: 'Night Spot', title: 'Night Spot - car spot', role: 'concept, scene, lighting and camera', alt: 'A car at night on a wet street lit by neon' },
+      smok: { short: 'Dragon', title: 'FOOH: dragon around the Palace of Culture', role: 'concept, dragon model and animation, match to drone footage', note: 'footage: Pexels (MART PRODUCTION)', alt: 'A red block dragon wrapping around the Palace of Culture and Science' },
+      reactor: { short: 'Field Reactor', title: 'Field Reactor - patent visualisation', role: '3D model, magnetic field physics, animation', alt: 'Cutaway of the Field Reactor device with field lines' },
     },
   },
   about: {
