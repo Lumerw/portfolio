@@ -324,6 +324,7 @@ function helpers() {
   // Zegar reela tuż po otwarciu panelu (po obsłudze hashchange w main.js i po 2 klatkach).
   function hookOpen() {
     window.__reelOpen = new Promise(res => addEventListener('hashchange', async () => {
+      [...document.querySelectorAll('#teraz .pj__steps button')].at(-1)?.click();   // plansza = ostatni pasek karuzeli
       const sync = clock(target('sheet'))?.currentTime ?? null;
       await frames(2);
       const c = clock(target('sheet'));
@@ -437,6 +438,11 @@ async function go(page, path, kind) {
   const res = await page.goto(BASE + path, { waitUntil: 'load' });
   if (!res?.ok()) throw new Error(`HTTP ${res?.status()} dla /${path}`);
   await page.evaluate(k => window.__reel.ready(k), kind);
+  // Panel teraz zaczyna się od wideo; plansza to ostatni pasek karuzeli (main.js: withClips)
+  if (kind === 'sheet') {
+    await page.evaluate(() => { const m = [...document.querySelectorAll('#teraz .pj__steps button')].at(-1); if (m?.offsetParent) m.click(); });
+    await page.waitForTimeout(650);   // przenikanie wideo → plansza
+  }
 }
 
 const clipOf = (F, inset = 0) => {

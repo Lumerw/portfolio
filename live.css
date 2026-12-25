@@ -189,3 +189,7 @@
   66.67%, 88.89% { translate: 0 calc(var(--line) * -2); animation-timing-function: var(--rh-ease); }
   100% { translate: 0 calc(var(--line) * -3); }
 }
+/* Trzeci slajd (data-step, main.js: staged): fala ze strony reh.ab na czerwieni tej samej sekcji, cały kafelek */
+.rh-wave { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #EE243B; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
+.live--rehab[data-step="2"] .rh-wave { opacity: 1; visibility: visible; transition-delay: 0s; }
+.rh-wave canvas { display: block; width: 72%; aspect-ratio: 1 / .48; }

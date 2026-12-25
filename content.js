@@ -166,10 +166,11 @@ export const shared = {
         '4x5':  { src: '', poster: 'assets/teraz/video-4x5.svg',  w: 1080, h: 1350 }, // tablet pionowo (>= 768 + pionowo)
       },
       reel: true,                    // animowana plansza „Dwie role, jedna rozmowa” w panelu projektu (dopóki nie ma src)
-      // Kolejne slajdy karuzeli w panelu (pierwszy to cała plansza): wideo 4:5 bez dźwięku, każde gra raz, potem następne
-      // i znów plansza (main.js: withClips). Nowe wideo = nowy wpis tu i opis w pl/en.projects.teraz.clips.
+      // Karuzela w panelu: najpierw te wideo po kolei (4:5, bez dźwięku, każde gra raz), na końcu plansza HTML i od nowa
+      // (main.js: withClips). Nowe wideo = nowy wpis tu i opis w pl/en.projects.teraz.clips.
       clips: [
         { src: 'assets/teraz/klip-4x5.mp4', av1: 'assets/teraz/klip-4x5-av1.mp4', w: 1080, h: 1350 },
+        { src: 'assets/teraz/odliczanie-4x5.mp4', av1: 'assets/teraz/odliczanie-4x5-av1.mp4', w: 1080, h: 1350 },
       ],
       // Okładka (live.js): czerń, organicznie płynąca niebieska łuna, logo na środku - karta na sferze i PDF.
       live: true,
@@ -231,6 +232,8 @@ export const shared = {
         title: ['Make an', 'impact', 'toget', 'her', '.'],   // „impact” i „toget” przygasają, za „her” poświata
         ticker: ['data.', 'vision.', 'tools - put to use.'],
       },
+      slides: 3,   // karuzela w panelu: nagłówek „together”, wideo z clips, fala ze strony reh.ab (live.js: startWave)
+      clips: [{ src: 'assets/rehab/her-4x5.mp4', w: 1080, h: 1350 }],   // H.264, 0,35 MB - bez wersji AV1
       tools: ['HTML', 'CSS', 'JavaScript', 'Claude', 'Figma'],
       // Pierwsza klatka tej grafiki (bez JS / ograniczony ruch): podgląd na stronie głównej i panel. npm run covers
       cover: { card: 'assets/rehab/cover-card.webp', '4x5': 'assets/rehab/cover-4x5.webp' },
@@ -301,7 +304,7 @@ export const shared = {
   motion: {
     id: 'motion',
     icon: 'assets/icons/3d.svg?v=4',
-    sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=4', w: 64, h: 64, size: .5 },
+    sphereLogo: { src: 'assets/motion/3d-word.svg', w: 136, h: 92, size: .5 },   // napis „3D” (Helvetica Bold w krzywych, z przezroczystym marginesem)
     // logo przy narzędziach w panelu (Simple Icons, CC0): klucz = początek nazwy z items[].tools; bez logo - sama nazwa.
     // Cycles to silnik renderujący Blendera i nie ma własnego znaku, stąd „Blender (Cycles)”
     toolLogos: { 'Unreal Engine': 'assets/logos/unreal-engine.svg', Blender: 'assets/logos/blender.svg' },
@@ -395,7 +398,7 @@ export const pl = {
   projects: {
     teraz: {
       meta: ['produkt', 'UX/UI', 'identyfikacja', 'kod z AI'], // [potwierdź] - zakres w jednej linii panelu
-      clips: ['Słowo teraz powtórzone na całym kadrze, przez które przechodzą fale różu i błękitu'],
+      clips: ['Słowo teraz powtórzone na całym kadrze, przez które przechodzą fale różu i błękitu', 'Wielkie cyfry i słowo teraz przewijają się w górę jak na zegarze, z falującymi przecięciami'],
       tagline: 'Marketplace dla ekspertów z branży kreatywnej', // krótki opis pod podglądem
       lead: 'Tu i teraz znajdziesz eksperta z Twojej branży. Feedback do portfolio, alternatywa dla drogich kursów i realny zarobek dla ekspertów.',
       // Plansza animowana (reel, 15 s): plakat → słuchacz → ekspert → społeczność → rozmowa 1:1 → plakat.
@@ -447,6 +450,7 @@ export const pl = {
       },
     },
     rehab: {
+      clips: ['Obracający się walec w czarno-białą szachownicę, na jednym polu czerwone „her”'],
       meta: ['koncepcja', 'narracja', 'projekt', 'development'], // [potwierdź]
       tagline: 'Platforma łącząca gaming z psychologami i psychiatrami', // krótki opis pod podglądem
       lead: 'Pitch deck w formie strony z interaktywnym prototypem. Gracze dostają wsparcie psychologów i psychiatrów bezpośrednio na serwerach, na których rozmawiają ze swoją społecznością.',
@@ -902,7 +906,7 @@ export const en = {
   projects: {
     teraz: {
       meta: ['product', 'UX/UI', 'identity', 'AI-assisted build'],   // zakres w jednej linii panelu
-      clips: ['The word teraz repeated across the frame, with waves of pink and blue passing through it'],
+      clips: ['The word teraz repeated across the frame, with waves of pink and blue passing through it', 'Huge digits and the word teraz scroll past like a clock, sliced by rippling cuts'],
       tagline: 'A marketplace for experts from the creative industry', // krótki opis pod podglądem
       lead: 'Find an expert from your industry, here and now. Portfolio feedback, an alternative to expensive courses and real earnings for experts.',
       // Plansza animowana (reel, 15 s). Słuchacz po angielsku: „listener” (decyzja właściciela; teraz.eu używa „learner”).
@@ -953,6 +957,7 @@ export const en = {
       },
     },
     rehab: {
+      clips: ['A rotating black and white checkerboard cylinder with a red “her” on one square'],
       meta: ['concept', 'narrative', 'design', 'development'],
       tagline: 'A platform connecting gaming with psychologists and psychiatrists', // krótki opis pod podglądem
       lead: 'A pitch deck as a website with an interactive prototype. Players get support from psychologists and psychiatrists right on the servers where they talk with their community.',

@@ -333,7 +333,7 @@ function startLoom(root) {
 // liczone na metryce Helvetica = Arial), pod spodem wielkie „her” - razem „together”.
 // Litery pełne białe (--i = kolejność pisania, 26 ms na znak); „impact toget” gaśnie ku prawej jedną maską na całej
 // grupie - litery nachodzą na siebie, więc krycie na literę dawałoby ciemniejsze zakładki.
-function rehabMarkup(p) {
+function rehabMarkup(p, { lite = false } = {}) {
   const L = p.live;
   const [lead, dim1, dim2, her] = L.title;
   let n = 0;
@@ -345,7 +345,43 @@ function rehabMarkup(p) {
   return `
           <p class="rh-h">${line}</p>
           <p class="rh-her"><span class="her-light"><span class="her-glow"></span></span><span class="her-word">${herChars}</span></p>
-          <div class="rh-ticker"><div class="rh-track">${ticker}</div></div>`;
+          <div class="rh-ticker"><div class="rh-track">${ticker}</div></div>${lite ? '' : `
+          <div class="rh-wave"><canvas></canvas></div>`}`;
+}
+
+// Trzeci slajd reh.ab: fala z sekcji „Why” na stronie projektu (js/main.js → waveMark), ten sam wzór i czas. Rysowana
+// w jednostkach oryginału (138 px szerokości, linia 2 px) i skalowana do kafelka, więc proporcje są identyczne.
+// Każdy składnik to całkowita harmoniczna fazy, więc pętla domyka się bez szwu; za falą pięć wcześniejszych faz.
+function startWave(root) {
+  const cv = root.querySelector('.rh-wave canvas'), ctx = cv?.getContext('2d');
+  if (!ctx) return null;
+  const W = 138, H = W * .48, PAD = 2, MID = H * .52, AMP = H * .42, TRAIL = 5, LAG = 2 * Math.PI * 5.5 / W, DUR = 5500, PI = Math.PI;
+  const y = (x, p) => MID - Math.sin(x * PI) * AMP * (.6 * Math.sin(x * PI * 2 + p) + .28 * Math.sin(x * PI * 4 + 2 * p + 1.1) + .18 * Math.sin(x * PI * 6 + 3 * p + 2.3));
+  const curve = (p, a) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) ctx.lineTo((i / 120) * (W - 2 * PAD) + PAD, y(i / 120, p));
+    ctx.strokeStyle = `rgba(255,255,255,${a})`;
+    ctx.stroke();
+  };
+  let t0 = null;
+  return {
+    frame(now) {
+      if (root.dataset.step !== '2') { t0 = null; return; }
+      const w = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 2)), h = Math.round(w * .48);
+      if (!w) return;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      t0 ??= now;
+      const p = ((now - t0) % DUR) / DUR * PI * 2;
+      ctx.setTransform(w / W, 0, 0, w / W, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 2; ctx.lineJoin = ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(PAD, MID); ctx.lineTo(W - PAD, MID); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke();
+      for (let k = TRAIL; k >= 1; k--) curve(p - k * LAG, .1 + (TRAIL - k) * .055);
+      curve(p, .85);
+    },
+    pause() {},
+    stop() {},
+  };
 }
 
 /* ==========================================================================
@@ -383,11 +419,11 @@ const isOn = el => {
   return !!card && cardOn(card);
 };
 
-// Zachowanie w JS (loom: gradient WebGL + fizyka; reh.ab: sam CSS). Jedna pętla rAF na grafikę,
+// Zachowanie w JS (loom: gradient WebGL + fizyka; reh.ab: nagłówek w CSS, fala na canvas). Jedna pętla rAF na grafikę,
 // zatrzymana, gdy grafiki nie widać; co 250 ms sprawdza, czy ruszyć.
 export function startLive(el) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
-  const runner = el.classList.contains('live--loom') ? startLoom(el) : null;
+  const runner = el.classList.contains('live--loom') ? startLoom(el) : el.classList.contains('live--rehab') ? startWave(el) : null;
   if (!runner) return () => {};
   let raf = 0;
   const loop = now => {

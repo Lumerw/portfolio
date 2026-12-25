@@ -459,11 +459,12 @@ function promo(p, tp, t) {
     ? `
           <a class="sheet__open" href="${esc(p.href)}" target="_blank" rel="noopener" aria-label="${esc(`${p.title} - ${t.ui.view}`)}"></a>`
     : '';
+  const clips = (p.clips ?? []).map((c, i) => `
+          <video class="pj__clip" data-src="${esc(c.src)}"${c.av1 ? ` data-av1="${esc(c.av1)}"` : ''} width="${c.w}" height="${c.h}" muted playsinline preload="none" aria-label="${esc(tp.clips[i])}"></video>`).join('');
   if (!real && p.reel) {
     return `
         <figure class="sheet__video sheet__video--${fmt} media" style="${ratio}">
-          ${reel(p, tp, fmt)}${(p.clips ?? []).map((v, i) => `
-          <video class="pj__clip" data-src="${esc(v.src)}" data-av1="${esc(v.av1)}" width="${v.w}" height="${v.h}" muted playsinline preload="none" aria-label="${esc(tp.clips[i])}"></video>`).join('')}${open}
+          ${reel(p, tp, fmt)}${clips}${open}
         </figure>`;
   }
   const cover = coverSrc(p, fmt);
@@ -477,7 +478,7 @@ function promo(p, tp, t) {
       : brandPoster || `<img class="${mono(v.poster).trim()}" src="${esc(v.poster)}" width="${v.w}" height="${v.h}" alt="${esc(tp.alt.video)}" loading="lazy" decoding="async">`;
   return `
         <figure class="sheet__video sheet__video--${fmt} media" style="${ratio}">
-          ${media}${open}
+          ${media}${clips}${open}
         </figure>`;
 }
 
@@ -518,7 +519,7 @@ function project(p, i, c, t) {
 
   const body = `
       <div class="pj">
-        <div class="pj__media">${promo(p, tp, t)}${steps(t, p.clips ? 1 + p.clips.length : 3)}
+        <div class="pj__media">${promo(p, tp, t)}${steps(t, p.slides ?? (p.clips ? 1 + p.clips.length : 3))}
           <p class="pj__link pj__link--top">${links}</p>
         </div>
         <div class="pj__info">

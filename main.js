@@ -230,67 +230,77 @@ async function showLive(host, id) {
 const visibleFigure = sheet => [...sheet.querySelectorAll('.sheet__video')].find(f => f.offsetParent !== null);
 
 /* Paski pod animacją projektu (teraz, loom.studio, reh.ab): szerszy = bieżący slajd; klik albo przesunięcie palcem
-   po kadrze przewija animację. Slajdy: teraz - cała plansza (15 s) i wideo,
-   reh.ab - kolejne słowo z listy (pętla 6,3 s), loom.studio - ujęcia z live.css (data-step, zmiana co LOOM_MS).
+   po kadrze przewija animację. Slajdy: teraz - dwa wideo i cała plansza (15 s),
+   reh.ab - nagłówek „together”, wideo i fala, loom.studio - ujęcia z live.css (data-step, zmiana co LOOM_MS).
    Każdy wpis: at(kadr) → numer slajdu, go(kadr, numer). Czasy = początek wejścia sceny w styles.css / live.css. */
 const LOOM_MS = 6000;
 const clockOf = (fig, name) => fig.getAnimations({ subtree: true }).find(a => a.animationName === name);
-const timed = (name, len, cuts, seeks) => ({
-  at: fig => { const a = clockOf(fig, name); if (!a) return 0; const t = a.currentTime % len; return Math.max(0, cuts.findLastIndex(c => t >= c)) % 3; },
-  go: (fig, i) => {   // tylko animacje na tym samym zegarze - wolne tło płynie dalej bez skoku
-    for (const a of fig.getAnimations({ subtree: true })) if (a.effect.getComputedTiming().duration === len) a.currentTime = seeks[i];
-  },
-});
-// Plansza jako jeden slajd, po niej wideo (.pj__clip) po kolei, każde gra raz, potem plansza od początku. Pierwsze wideo
-// pobiera się, gdy plansza dojdzie do `load` ms, i wchodzi na końcu jej pętli (`end`); następne - gdy gra poprzednie.
-// Nie zdążyło się pobrać: plansza robi jeszcze jedną pętlę.
-const withClips = (name, load, end) => {
+// Slajdy planszy live.js: numer w data-step (wygląd w live.css), każdy trwa times[i] ms, w pętli
+const staged = (sel, times, onStep) => {
+  let since = 0;
+  const live = fig => fig.querySelector(sel);
+  const go = (fig, i) => { const el = live(fig); if (el) { el.dataset.step = i; since = performance.now(); onStep?.(el, i, go); } };
+  return {
+    go,
+    reset: fig => go(fig, 0),
+    at: fig => {
+      const el = live(fig);
+      if (!el) return 0;
+      if (el.dataset.step === undefined) go(fig, 0);
+      const i = Number(el.dataset.step);
+      if (performance.now() - since <= times[i]) return i;
+      go(fig, (i + 1) % times.length);
+      return Number(el.dataset.step);
+    },
+  };
+};
+// Wideo (.pj__clip) po kolei, każde gra raz, na końcu plansza HTML i znów pierwsze wideo. Następne pobiera się, gdy gra
+// poprzednie. `end`: koniec pętli planszy (ms). Przeglądarka blokuje odtwarzanie albo wideo nie działa → plansza.
+const withClips = (name, end) => {
   const clips = fig => [...fig.querySelectorAll('.pj__clip')], now = fig => clips(fig).findIndex(v => v.classList.contains('is-on'));
-  const show = (fig, k) => {   // k: numer wideo, -1 = plansza
+  const show = (fig, k, cut = false) => {   // k: numer wideo, za ostatnim = plansza; cut: bez przenikania
     const all = clips(fig), old = all[now(fig)], v = all[k];
     fig.querySelector('.reel')?.classList.toggle('is-paused', !!v);
     if (old && old !== v) { old.classList.remove('is-on'); old.pause(); }
     if (!v) { restartReel(fig); return; }
     loadVideo(v, 'auto');
-    if (all[k + 1]) loadVideo(all[k + 1], 'auto');
     v.currentTime = 0;
-    v.onended = () => { if (v.classList.contains('is-on')) show(fig, all[k + 1] ? k + 1 : -1); };
+    v.onplaying = () => { if (all[k + 1]) loadVideo(all[k + 1], 'auto'); };
+    v.onended = () => { if (v.classList.contains('is-on')) show(fig, k + 1); };
+    if (cut) v.style.transition = 'none';
     v.classList.add('is-on');
-    v.play().catch(() => {});
+    if (cut) { v.getBoundingClientRect(); v.style.transition = ''; }
+    v.play().catch(e => { if (e.name !== 'AbortError' && v.classList.contains('is-on') && (e.name === 'NotAllowedError' || v.src.endsWith(v.dataset.src))) show(fig, all.length); });
   };
   return {
-    reset: fig => { if (now(fig) >= 0) show(fig, -1); },
-    go: (fig, i) => show(fig, i - 1),
+    reset: fig => show(fig, 0, true),
+    go: (fig, i) => show(fig, i),
     at: fig => {
-      const k = now(fig), first = clips(fig)[0];
-      if (k >= 0) return k + 1;
+      const k = now(fig);
+      if (k >= 0) return k;
       const a = clockOf(fig, name), t = a?.playState === 'running' ? a.currentTime % a.effect.getComputedTiming().duration : 0;
-      if (t >= load) loadVideo(first, 'auto');
-      if (t >= end && first.readyState >= 3) { show(fig, 0); return 1; }
-      return 0;
+      if (t >= end) { show(fig, 0); return 0; }
+      return clips(fig).length;
     },
   };
 };
 const STEPS = {
-  teraz: withClips('reel-clock', 9300, 14450),
-  rehab: timed('rh-tick', 6300, [0, 1750, 3850, 5950], [5600, 1400, 3500]),
-  loom: (() => {
-    let since = 0;
-    const live = fig => fig.querySelector('.live--loom');
-    const go = (fig, i) => { const el = live(fig); if (el) { el.dataset.step = i; since = performance.now(); } };
-    return {
-      go,
-      reset: fig => go(fig, 0),
-      at: fig => {
-        const el = live(fig);
-        if (!el) return 0;
-        const i = Number(el.dataset.step ?? 0);
-        if (el.dataset.step === undefined) go(fig, 0);
-        else if (performance.now() - since > LOOM_MS) { go(fig, (i + 1) % 3); return (i + 1) % 3; }
-        return i;
-      },
-    };
-  })(),
+  teraz: withClips('reel-clock', 14450),
+  // nagłówek „together” → wideo (gra raz; nie działa - od razu dalej) → fala
+  rehab: staged('.live--rehab', [10500, Infinity, 11000], (el, i, go) => {
+    const fig = el.closest('.sheet__video'), v = fig?.querySelector('.pj__clip');
+    if (!v) return;
+    v.classList.toggle('is-on', i === 1);
+    if (i !== 1) v.pause();
+    if (i === 0) { for (const a of el.getAnimations({ subtree: true })) a.currentTime = 0; loadVideo(v, 'auto'); }
+    if (i !== 1) return;
+    const next = () => { if (v.classList.contains('is-on')) go(fig, 2); };
+    loadVideo(v, 'auto');
+    v.currentTime = 0;
+    v.onended = next;
+    v.play().catch(e => { if (e.name !== 'AbortError') next(); });
+  }),
+  loom: staged('.live--loom', [LOOM_MS, LOOM_MS, LOOM_MS]),
 };
 let stepsTimer = 0;
 function syncSteps(sheet) {
