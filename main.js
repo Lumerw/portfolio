@@ -517,11 +517,12 @@ app.addEventListener('click', e => {
   e.preventDefault();
   scrollToSection(sec);
 });
-/* „kontakt” w hero przewija do sekcji bez animacji i bez zmiany adresu */
+/* „kontakt” w hero przewija płynnie na sam dół strony (kontakt to ostatnia sekcja), bez zmiany adresu;
+   ograniczony ruch - skok. Kółko, dotyk i klawisze przerywają przewijanie (natywny smooth scroll). */
 function scrollToSection(sec) {
   const html = document.documentElement;
   const top = Math.min(sec.getBoundingClientRect().top + scrollY, html.scrollHeight - innerHeight);
-  scrollTo({ top, behavior: 'auto' });   // bez animacji - zwykły skok, jak każde przewinięcie
+  scrollTo({ top, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
 }
 
 
