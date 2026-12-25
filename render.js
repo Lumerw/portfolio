@@ -374,7 +374,9 @@ function sphere(c, t) {
   // wiersz main.js zmienia kadry (data-frames, szybki pokaz). Na miejscu karty - znak: logo Drive / „3D”.
   const flip = (id, frames, logo) => frames?.length ? [{ id, logo, inner: `<img class="sphere__flip" src="${esc(frames[0])}" width="432" height="540" alt="" loading="lazy" decoding="async" data-frames="${esc(JSON.stringify(frames))}">` }] : [];
   // 3D & Motion: jedno <video>, main.js odtwarza po kolei krótkie klipy z każdej kreacji (bez dźwięku, w ich proporcjach)
-  const clips = items => `<video class="sphere__flip sphere__flip--video" poster="assets/motion/sphere/${esc(items[0].id)}.webp" muted playsinline preload="none" width="432" height="540" data-clips="${esc(JSON.stringify(items.map(it => `assets/motion/sphere/${it.id}.mp4`)))}"></video>`;
+  // (sphereV: numer wersji klipu w adresie - po podmianie wideo powracający gość nie dostaje starego z pamięci)
+  const sph = (it, ext) => `assets/motion/sphere/${it.id}.${ext}${it.sphereV ? `?v=${it.sphereV}` : ''}`;
+  const clips = items => `<video class="sphere__flip sphere__flip--video" poster="${esc(sph(items[0], 'webp'))}" muted playsinline preload="none" width="432" height="540" data-clips="${esc(JSON.stringify(items.map(it => sph(it, 'mp4'))))}"></video>`;
   const entries = [
     ...(c.cases?.items.length && t.cases ? [{ id: c.cases.id, logo: c.cases.sphereLogo, href: '#cases', inner: caseCover(c.cases.items[0], t, { lite: true }) }] : []),
     ...(c.motion && t.motion ? [{ id: c.motion.id, logo: c.motion.sphereLogo, inner: clips(c.motion.items) }] : []),
@@ -617,7 +619,8 @@ function caseSheets(c, t) {
 // wpasowane bez przycinania na ciemnym tle (kadr nad opisem - telefon, tablet pionowo: 16:9 w ramce 16:9, bez pustych
 // pól). Wideo bez dźwięku (pliki nie mają ścieżki audio), w pętli, z plakatem;
 // ma tylko data-src - main.js daje src przy pierwszym pokazaniu slajdu i gra tylko widoczny slajd; przy
-// ograniczonym ruchu stoi z kontrolkami. Opis: tytuł, zdanie (alt), rola, narzędzia i źródło nagrania (note).
+// ograniczonym ruchu stoi z kontrolkami. Kreacja z formats (Night Spot): trzy kadry - 16:9 na ekran poziomy, 3:5 na
+// tablet pionowo, 9:19 na telefon pionowo; CSS pokazuje jeden i tylko ten się pobiera (main.js: playVisible). Opis: tytuł, zdanie (alt), rola, narzędzia i źródło nagrania (note).
 // Adresy #nightspot, #smok, #reactor otwierają panel na tej kreacji.
 function motionPanel(c, t) {
   const m = c.motion, tm = t.motion;
@@ -625,12 +628,13 @@ function motionPanel(c, t) {
   const slides = m.items.map(it => {
     const tx = tm.items[it.id];
     const note = /^([^:]+):\s*(.+)$/.exec(tx.note ?? '');   // „nagranie: Pexels (…)” → wiersz „nagranie” | „Pexels (…)”
+    const frame = (v, cls) => `
+            <figure class="sheet__video sheet__video--4x5 media mo__frame${v.w > v.h ? ' mo__frame--wide' : ''}${cls}" style="--ratio:4 / 5; --ar:.8">
+              <video data-src="${esc(v.src)}"${v.av1 ? ` data-av1="${esc(v.av1)}"` : ''} poster="${esc(v.poster)}" width="${v.w}" height="${v.h}" muted loop playsinline preload="none" aria-label="${esc(tx.alt)}"></video>
+            </figure>`;
     return {
       id: it.id,
-      media: `
-            <figure class="sheet__video sheet__video--4x5 media mo__frame${it.w > it.h ? ' mo__frame--wide' : ''}" style="--ratio:4 / 5; --ar:.8">
-              <video data-src="${esc(it.src)}" poster="${esc(it.poster)}" width="${it.w}" height="${it.h}" muted loop playsinline preload="none" aria-label="${esc(tx.alt)}"></video>
-            </figure>`,
+      media: frame(it, it.formats ? ' mo__frame--f16x9' : '') + Object.entries(it.formats ?? {}).map(([k, v]) => frame(v, ` mo__frame--f${k}`)).join(''),
       info: `
             <h2 class="t-name pj__title">${esc(tx.title)}</h2>
             <p class="t-text pj__tagline">${esc(tx.alt)}</p>

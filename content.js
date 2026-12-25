@@ -298,7 +298,12 @@ export const shared = {
     icon: 'assets/icons/3d.svg?v=4',
     sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=4', w: 64, h: 64, size: .5 },
     items: [
-      { id: 'nightspot', src: 'assets/motion/nightspot-16x9.mp4', poster: 'assets/motion/nightspot-poster.webp', w: 1280, h: 720, stills: [2, 6, 10, 13.5], sphere: [9, 4], pdf: 'private/motion/nightspot-16x9-13.5.jpg', tools: ['Unreal Engine 5'] },
+      // av1: lżejsza wersja (H.264 z src - zapas); formats: kadry na tablet pionowo (3x5) i telefon pionowo (9x19), 16:9 na resztę ekranów
+      { id: 'nightspot', src: 'assets/motion/nightspot2-16x9.mp4', av1: 'assets/motion/nightspot2-16x9-av1.mp4', poster: 'assets/motion/nightspot2-16x9.webp', w: 1920, h: 1080, stills: [2, 6, 10, 13.5], sphere: [3.5, 4], sphereV: 2, pdf: 'private/motion/nightspot2-16x9-13.5.jpg', tools: ['Unreal Engine 5'],
+        formats: {
+          '3x5': { src: 'assets/motion/nightspot2-3x5.mp4', av1: 'assets/motion/nightspot2-3x5-av1.mp4', poster: 'assets/motion/nightspot2-3x5.webp', w: 1080, h: 1800 },
+          '9x19': { src: 'assets/motion/nightspot2-9x19.mp4', av1: 'assets/motion/nightspot2-9x19-av1.mp4', poster: 'assets/motion/nightspot2-9x19.webp', w: 1080, h: 2280 },
+        } },
       { id: 'smok', src: 'assets/motion/smok-9x16.mp4?v=3', poster: 'assets/motion/smok-poster.webp?v=3', w: 432, h: 768, stills: [2.4, 4, 8, 11], sphere: [1.5, 4], pdf: 'private/motion/smok-9x16-2.4.jpg', tools: ['Blender'] },
       { id: 'reactor', src: 'assets/motion/reactor-16x9.mp4', poster: 'assets/motion/reactor-poster.webp', w: 1280, h: 720, stills: [4, 11, 19, 27], sphere: [8, 4], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender', 'Cycles'] },
     ],

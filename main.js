@@ -274,8 +274,14 @@ function playVisible(sheet) {
   if (!sheet) return;
   for (const v of sheet.querySelectorAll('video')) {
     const slide = v.closest('.cs__slide');
-    const visible = slide ? !slide.inert : v.offsetParent !== null;
-    if (visible && v.dataset.src && !v.getAttribute('src')) { v.src = abs(v.dataset.src); v.preload = 'metadata'; }   // abs: data-src bez „../” na /en/
+    const visible = !slide?.inert && v.offsetParent !== null;   // ukryty format (display: none) nie gra i się nie pobiera
+    if (visible && v.dataset.src && !v.getAttribute('src')) {
+      // data-av1: lżejszy plik, gdy przeglądarka gra AV1; przy błędzie odtwarzania - H.264 z data-src
+      const av1 = v.dataset.av1 && v.canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably';
+      if (av1) v.addEventListener('error', () => { v.src = abs(v.dataset.src); if (!reduceMotion.matches) v.play().catch(() => {}); }, { once: true });
+      v.src = abs(av1 ? v.dataset.av1 : v.dataset.src);   // abs: adres bez „../” na /en/
+      v.preload = 'metadata';
+    }
     if (visible && !reduceMotion.matches) v.play().catch(() => {});
     else v.pause();
     v.controls = reduceMotion.matches; // bez ruchu: użytkownik sam włącza
