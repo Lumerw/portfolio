@@ -162,7 +162,7 @@ function doc(lang, fmt, dark) {
       <div class="shots">${m.items.map(it => {
         const tx = tm.items[it.id];
         return `
-        <a class="shot${it.h > it.w ? ' shot--tall' : ''}" href="${esc(qr.href)}">
+        <a class="shot${it.h > it.w && !it.wide ? ' shot--tall' : ''}" href="${esc(qr.href)}">
           <img src="${esc(it.pdf)}" alt="">
           <span class="shot__cap"><span class="reels__title">${esc(tx.title)}</span><span class="meta">${esc(it.tools.join(' · '))} · ${esc(tx.role)}</span></span>
         </a>`;
@@ -170,7 +170,7 @@ function doc(lang, fmt, dark) {
       </div>
       <div class="sec__text">
         <h2 class="pj__title">${esc(tm.title)}</h2>
-        <p class="pj__lead">${esc(tm.lead.split('. ')[0])}.</p>
+        <p class="pj__lead">${esc(tm.lead.split('. ')[0].replace(/\.$/, ''))}.</p>
         <a class="qr" href="${esc(qr.href)}"><span class="qr__code">${qr.svg}</span><span class="qr__label">${esc(tm.pdfQr)} ↗<br><span class="meta">${esc(qr.href.replace(/^https?:\/\//, ''))}</span></span></a>
       </div>
     </div>
