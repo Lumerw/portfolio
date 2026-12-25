@@ -1425,6 +1425,9 @@ html:has(.sheet:target) { overflow: hidden; }
 .pj__row { display: grid; grid-template-columns: minmax(6em, 9em) minmax(0, 1fr); gap: var(--s-2); padding-block: var(--s-2); border-bottom: var(--hairline) solid var(--hair); }
 .pj__row dt { padding-top: .2em; }
 @media (max-width: 599px) { .pj__row { grid-template-columns: 6.5em minmax(0, 1fr); } }
+.pj__tools { display: grid; gap: 4px; }   /* narzędzia z logo (3D & Motion): logo poza kolumną tekstu */
+.pj__tools li { position: relative; }
+.pj__tools img { position: absolute; right: calc(100% + 10px); top: calc((1lh - 18px) / 2); width: 18px; height: 18px; }
 .pj__points { display: grid; gap: 2px; }
 .pj__points li { padding-left: 1.1em; text-indent: -1.1em; }
 .pj__points li::before { content: "-"; display: inline-block; width: 1.1em; text-indent: 0; color: var(--ink-3); }
@@ -2096,6 +2099,7 @@ li.reveal { display: list-item; }
 .cs__track { --gap: 96px; display: flex; gap: var(--gap); align-items: flex-start; transition: transform var(--t-sheet) var(--ease); }
 .cs__track.is-instant { transition: none; }
 .cs__slide { flex: 0 0 100%; min-width: 0; }
+.cs__step:focus-visible { outline-offset: -1px; }   /* .pj__info przycina ramkę wystającą poza opis */
 .cs__step { font: inherit; background: none; border-width: 0 0 var(--hairline); padding: 0; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .cs__track { transition: none; } }
 

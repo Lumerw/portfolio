@@ -590,6 +590,13 @@ function carousel({ id, cls, icon, label, prev, next, slides, t }) {
 const pjRow = (label, value) => value ? `
               <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd>${esc(value)}</dd></div>` : '';
 
+// Narzędzia w 3D & Motion: każde w swoim wierszu, logo wisi w polu z lewej (tekst równo z pozostałymi wierszami)
+const toolRows = (label, tools, logos = {}) => tools?.length ? `
+              <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd><ul class="pj__tools">${tools.map(x => {
+    const logo = Object.entries(logos).find(([k]) => x.startsWith(k))?.[1];
+    return `<li>${logo ? `<img class="mono" src="${esc(logo)}" width="18" height="18" alt="">` : ''}${esc(x)}</li>`;
+  }).join('')}</ul></dd></div>` : '';
+
 // Case studies (#cases; shared.cases.items - kolejność tablicy = kolejność): okładka 4:5, marka, zdanie
 // o kampanii i fakty. Stare adresy #case-1… (linki w PDF) main.js zamienia na #cases z właściwym case'em.
 function caseSheets(c, t) {
@@ -638,7 +645,7 @@ function motionPanel(c, t) {
       info: `
             <h2 class="t-name pj__title">${esc(tx.title)}</h2>
             <p class="t-text pj__tagline">${esc(tx.alt)}</p>
-            <dl class="pj__rows">${pjRow(tm.role, tx.role)}${pjRow(tm.tools, it.tools.join(' · '))}${note ? pjRow(note[1], note[2]) : ''}
+            <dl class="pj__rows">${pjRow(tm.role, tx.role)}${toolRows(tm.tools, it.tools, m.toolLogos)}${note ? pjRow(note[1], note[2]) : ''}
             </dl>`,
     };
   });

@@ -604,7 +604,9 @@ function showSlide(car, i, animate = true) {
   // fokus na przycisku poprzedni / następny przechodzi na ten sam przycisk nowego slajdu (stary staje się inert)
   const step = document.activeElement?.closest?.('[data-case-step]');
   slides.forEach((s, k) => { s.inert = k !== car.idx; });
-  if (step && panel.contains(step)) slides[car.idx].querySelector(`[data-case-step="${step.dataset.caseStep}"]`)?.focus({ preventScroll: true });
+  // po kliknięciu myszą / dotyku bez fokusu - przeglądarka rysowała ramkę wokół „następny”
+  if (step && panel.contains(step) && !keyboardNav) step.blur();
+  else if (step && panel.contains(step)) slides[car.idx].querySelector(`[data-case-step="${step.dataset.caseStep}"]`)?.focus({ preventScroll: true });
   panel.querySelector('[data-case-no]').textContent = `${car.idx + 1} / ${n}`;
   panel.querySelector('.sheet__body')?.scrollTo({ top: 0, behavior: animate ? 'smooth' : 'auto' });
   if (openSheet() === panel) playVisible(panel);   // wideo: gra tylko bieżący slajd

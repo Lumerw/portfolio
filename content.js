@@ -297,17 +297,20 @@ export const shared = {
     id: 'motion',
     icon: 'assets/icons/3d.svg?v=4',
     sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=4', w: 64, h: 64, size: .5 },
+    // logo przy narzędziach w panelu (Simple Icons, CC0): klucz = początek nazwy z items[].tools; bez logo - sama nazwa.
+    // Cycles to silnik renderujący Blendera i nie ma własnego znaku, stąd „Blender (Cycles)”
+    toolLogos: { 'Unreal Engine': 'assets/logos/unreal-engine.svg', Blender: 'assets/logos/blender.svg' },
     items: [
       // av1: lżejsza wersja (H.264 z src - zapas); formats: kadry na tablet pionowo (3x5) i telefon pionowo (9x19), 4:5 na resztę ekranów;
       // wide: 16:9 tylko dla build-previews.mjs (klatki do PDF i klip na sferę) - strona go nie pobiera
-      { id: 'nightspot', src: 'assets/motion/nightspot2-4x5.mp4', av1: 'assets/motion/nightspot2-4x5-av1.mp4', poster: 'assets/motion/nightspot2-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/nightspot2-16x9.mp4', stills: [2, 6, 10, 13.5], sphere: [3.5, 4], sphereV: 2, pdf: 'private/motion/nightspot2-16x9-13.5.jpg', tools: ['Unreal Engine 5'],
+      { id: 'nightspot', src: 'assets/motion/nightspot2-4x5.mp4', av1: 'assets/motion/nightspot2-4x5-av1.mp4', poster: 'assets/motion/nightspot2-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/nightspot2-16x9.mp4', stills: [2, 6, 10, 13.5], sphere: [3.5, 4], sphereV: 2, pdf: 'private/motion/nightspot2-16x9-13.5.jpg', tools: ['Unreal Engine 5', 'Blender'],
         formats: {
           '3x5': { src: 'assets/motion/nightspot2-3x5.mp4', av1: 'assets/motion/nightspot2-3x5-av1.mp4', poster: 'assets/motion/nightspot2-3x5.webp', w: 1080, h: 1800 },
           '9x19': { src: 'assets/motion/nightspot2-9x19.mp4', av1: 'assets/motion/nightspot2-9x19-av1.mp4', poster: 'assets/motion/nightspot2-9x19.webp', w: 1080, h: 2280 },
         } },
       // smok: z oryginału 9:16 (1080 × 1920) przycięty do kadru panelu 4:5 - bez czarnych pasów; kadr jedzie w górę za smokiem
       { id: 'smok', src: 'assets/motion/smok-4x5.mp4', av1: 'assets/motion/smok-4x5-av1.mp4', poster: 'assets/motion/smok-4x5.webp', w: 1080, h: 1350, stills: [1.7, 4, 8, 11], sphere: [1.5, 4], sphereV: 2, pdf: 'private/motion/smok-9x16-2.4.jpg', tools: ['Blender'] },
-      { id: 'reactor', src: 'assets/motion/reactor-16x9.mp4', poster: 'assets/motion/reactor-poster.webp', w: 1280, h: 720, stills: [4, 11, 19, 27], sphere: [8, 4], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender', 'Cycles'] },
+      { id: 'reactor', src: 'assets/motion/reactor-16x9.mp4', poster: 'assets/motion/reactor-poster.webp', w: 1280, h: 720, stills: [4, 11, 19, 27], sphere: [8, 4], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender (Cycles)'] },
     ],
     // pdf: kadr na stronę „3D & Motion” w PDF (private/, tylko lokalnie); renders - zapas, PDF ich nie używa
     renders: ['reactor-exterior', 'reactor-cutaway', 'reactor-fieldlines', 'smok-full', 'smok-head', 'reactor-electrons'],
