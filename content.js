@@ -355,6 +355,7 @@ export const pl = {
     skip: 'Przejdź do treści',
     links: 'Profile',
     close: 'zamknij',
+    steps: 'slajdy animacji',
     generator: 'Generator znaków',
     tools: 'Narzędzia',
     contactButton: 'umów rozmowę',   // przycisk w sekcji kontakt → kalendarz (#rozmowa)
@@ -857,6 +858,7 @@ export const en = {
     skip: 'Skip to content',
     links: 'Profiles',
     close: 'close',
+    steps: 'animation slides',
     generator: 'Mark generator',
     tools: 'Tools',
     contactButton: 'book a call',

@@ -36,9 +36,9 @@ const TIMES = [0, 1000, 2200, 2800, 3500, 4500, 5900, 6600, 7600, 8800, 9600, 10
 const FRAMES = [   // panel projektu: zawsze kadr 4:5 (poziomo obok opisu, pionowo nad opisem)
   { id: 'sheet-768x1024', vw: 768, vh: 1024, kind: 'sheet', fmt: '4x5', size: [676, 845] },
   { id: 'sheet-1024x1366', vw: 1024, vh: 1366, kind: 'sheet', fmt: '4x5', size: [901, 1126] },
-  { id: 'sheet-1440x900', vw: 1440, vh: 900, kind: 'sheet', fmt: '4x5', size: [559, 699] },
-  { id: 'sheet-1920x1080', vw: 1920, vh: 1080, kind: 'sheet', fmt: '4x5', size: [666, 832] },
-  { id: 'sheet-1024x768', vw: 1024, vh: 768, kind: 'sheet', fmt: '4x5', size: [454, 567] },
+  { id: 'sheet-1440x900', vw: 1440, vh: 900, kind: 'sheet', fmt: '4x5', size: [419, 524] },
+  { id: 'sheet-1920x1080', vw: 1920, vh: 1080, kind: 'sheet', fmt: '4x5', size: [499, 624] },
+  { id: 'sheet-1024x768', vw: 1024, vh: 768, kind: 'sheet', fmt: '4x5', size: [340, 426] },
   { id: 'sheet-844x390', vw: 844, vh: 390, kind: 'sheet', fmt: '4x5', size: [254, 317], minH: 300 },
   { id: 'sheet-667x375', vw: 667, vh: 375, kind: 'sheet', fmt: '4x5', size: [242, 302] },
   { id: 'sheet-568x320', vw: 568, vh: 320, kind: 'sheet', fmt: '4x5', size: [198, 247] },

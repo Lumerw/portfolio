@@ -1450,6 +1450,20 @@ html:has(.sheet:target) { overflow: hidden; }
      i na dole; dłuższy niż kadr (4:5: min(52cqw / .8, 100cqh)) przewija się */
   .pj__info { max-height: min(65cqw, 100cqh); overflow-y: auto; overscroll-behavior: contain; padding-right: var(--s-2); }
 }
+/* teraz, loom.studio, reh.ab: animacja o 25% mniejsza niż kadry 3D & Motion, pod nią trzy paski slajdów. Telefon
+   i tablet pionowo - pełna szerokość, telefon poziomo - bez zmian (mniejszy kadr miałby nieczytelne napisy). */
+@media screen and (min-width: 560px) and (min-height: 600px) and (orientation: landscape) {
+  .sheet--steps .pj__media .sheet__video { width: calc(min(52cqw, 100cqh * var(--ar)) * .75); }
+}
+.pj__steps { display: none; }
+.js .pj__steps { display: flex; justify-content: center; gap: 6px; margin-top: var(--s-1); }
+.pj__steps button { width: 28px; padding: 12px 0; cursor: pointer; transition: width var(--t-sheet) var(--ease); }   /* pole kliknięcia wyższe niż pasek */
+.pj__steps button::before { content: ""; display: block; height: 4px; background: var(--ink-4); transition: background-color .2s; }
+.pj__steps button:hover::before { background: var(--ink-3); }
+.pj__steps button[aria-current] { width: 64px; }
+.pj__steps button[aria-current]::before { background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .js .pj__steps { display: none; } }   /* animacja stoi - nie ma czego przesuwać */
+@media print { .js .pj__steps { display: none; } }
 /* Telefon poziomo (niski ekran): cieńszy pasek i mniejszy odstęp od góry - więcej miejsca na kadr */
 @media (orientation: landscape) and (max-height: 500px) {
   .sheet { --sheet-top: var(--s-1); }

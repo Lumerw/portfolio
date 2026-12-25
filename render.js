@@ -306,7 +306,7 @@ function work(c, t) {
           <a class="index__row${hasCases || (m && t.motion) ? '' : ' is-active'}" href="${esc(c.drive)}" target="_blank" rel="noopener" data-project="${a.id}">
             <span class="index__no t-meta">${num(no++)}</span>
             <span class="index__title">${esc(t.ui.drive)}</span>
-            <span class="index__year t-meta index__ext">${driveIcon}${esc(t.ui.driveType)} ↗\uFE0E</span>
+            <span class="index__year t-meta index__ext">${driveIcon}${esc(t.ui.driveType)}</span>
           </a>
         </li>` : '',
   ].filter(Boolean);
@@ -479,6 +479,10 @@ function promo(p, tp, t) {
         </figure>`;
 }
 
+// Trzy paski pod animacją projektu: szerszy = bieżący slajd, klik przesuwa animację (main.js: STEPS)
+const steps = t => `
+          <div class="pj__steps" role="group" aria-label="${esc(t.ui.steps)}">${[1, 2, 3].map(n => `<button type="button" aria-label="${n} / 3"></button>`).join('')}</div>`;
+
 // Panel projektu: po lewej kadr 4:5 (wideo / animacja), po prawej opis - numer i typ, nazwa, hasło, opis,
 // zakres, narzędzia, najważniejsze punkty i link. Telefon: kadr na całą szerokość, opis pod spodem.
 // Tekst i obrazy case study (problem / rozwiązanie / efekt) zostają w PDF (.case.print-only).
@@ -512,7 +516,7 @@ function project(p, i, c, t) {
 
   const body = `
       <div class="pj">
-        <div class="pj__media">${promo(p, tp, t)}
+        <div class="pj__media">${promo(p, tp, t)}${steps(t)}
           <p class="pj__link pj__link--top">${links}</p>
         </div>
         <div class="pj__info">
@@ -541,7 +545,7 @@ function project(p, i, c, t) {
         </div>
       </div>`;
 
-  return sheet({ id: p.id, cls: 'sheet--project', bar, body, t });
+  return sheet({ id: p.id, cls: 'sheet--project sheet--steps', bar, body, t });
 }
 
 // Okładka case study 4:5 - animacja w HTML/CSS (jak okładki projektów, nie wideo): nazwa marki i trzy hooki,

@@ -45,7 +45,12 @@
 .live .tz-logo { position: absolute; left: 50%; top: 48%; width: 46cqw; height: auto; translate: -50% -50%; }   /* (0,2,0) wygrywa z .media img */
 
 /* ---- loom.studio: papier, figury Bauhausu na środku, pas gradientu na dole, pionowe logo, PL / EN ---- */
-.live--loom { --band: 15.5%; background: #E8E6DF; color: #111; }
+@property --band { syntax: "<percentage>"; inherits: true; initial-value: 15.5%; }
+.live--loom { --band: 15.5%; background: #E8E6DF; color: #111; transition: --band 900ms cubic-bezier(.7, 0, .2, 1), color 500ms 200ms; }
+/* Slajdy (data-step, main.js): 0 - figury na papierze, 1 - gradient na cały kadr, 2 - zbliżenie na figury */
+.live--loom[data-step="1"] { --band: 100%; color: #E8E6DF; }
+.live--loom .bauhaus { transition: scale 1100ms cubic-bezier(.7, 0, .2, 1); }
+.live--loom[data-step="2"] .bauhaus { scale: 2.3; }
 .lv-flow { position: absolute; inset: auto 0 0; height: var(--band); overflow: hidden; }
 .og {
   --a: 9%;
@@ -85,7 +90,7 @@
 .lv-canvas[data-live] { opacity: 1; }
 .lv-flow:has(> .lv-canvas[data-live]) > .og { visibility: hidden; transition: visibility 0s linear 450ms; }
 
-.lv-paper { position: absolute; inset: 0 0 var(--band) 0; container-type: size; }
+.lv-paper { position: absolute; inset: 0 0 15.5% 0; container-type: size; z-index: 1; }   /* stałe - figury nie skaczą, gdy gradient rośnie */
 .lm-lang { position: absolute; left: 5.3cqw; top: 5.3cqw; height: 3.75cqw; width: auto; fill: currentColor; z-index: 2; }   /* Haus Bold w krzywych, wysokość wersalika */
 .lm-mode { position: absolute; right: 6.2cqw; top: 4.3cqw; width: 5.4cqw; height: 5.4cqw; z-index: 2; }
 /* Logo pionowo (czytane od dołu): obrót wokół lewego dolnego rogu; tuszem nad pasem, papierem na pasie */

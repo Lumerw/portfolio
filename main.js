@@ -104,8 +104,8 @@ function activate(id) {
 /* Szybki pokaz kadrów na kartach archiwum prac i 3D & Motion (img.sphere__flip[data-frames]): gra karta aktywna
    w sekcji Portfolio (wiersz pod kursorem / focusem) albo karta pod kursorem w trybie logo. Kadry wczytują się
    przy pierwszym pokazie. Przy ograniczonym ruchu stoi pierwszy kadr. */
-// tempo pokazu kadrów (archiwum prac co 0,44 s); 3D & Motion zamiast kadrów odtwarza klipy (playClips)
-const FLIP_MS = {}, FLIP_DEFAULT = 440;
+// tempo pokazu kadrów (archiwum prac co 0,22 s); 3D & Motion zamiast kadrów odtwarza klipy (playClips)
+const FLIP_MS = {}, FLIP_DEFAULT = 220;
 const flips = new Map();   // img → { frames, i, timer }
 function playClips(v, on) {
   let f = flips.get(v);
@@ -201,6 +201,61 @@ async function showLive(host, id) {
 }
 const visibleFigure = sheet => [...sheet.querySelectorAll('.sheet__video')].find(f => f.offsetParent !== null);
 
+/* Trzy paski pod animacją projektu (teraz, loom.studio, reh.ab): szerszy = bieżący slajd; klik albo przesunięcie palcem
+   po kadrze przewija animację. Slajdy: teraz - słuchacz / ekspert / społeczność i rozmowa (zegar planszy 15 s),
+   reh.ab - kolejne słowo z listy (pętla 6,3 s), loom.studio - ujęcia z live.css (data-step, zmiana co LOOM_MS).
+   Każdy wpis: at(kadr) → numer slajdu, go(kadr, numer). Czasy = początek wejścia sceny w styles.css / live.css. */
+const LOOM_MS = 6000;
+const clockOf = (fig, name) => fig.getAnimations({ subtree: true }).find(a => a.animationName === name);
+const timed = (name, len, cuts, seeks) => ({
+  at: fig => { const a = clockOf(fig, name); if (!a) return 0; const t = a.currentTime % len; return Math.max(0, cuts.findLastIndex(c => t >= c)) % 3; },
+  go: (fig, i) => {   // tylko animacje na tym samym zegarze - wolne tło płynie dalej bez skoku
+    for (const a of fig.getAnimations({ subtree: true })) if (a.effect.getComputedTiming().duration === len) a.currentTime = seeks[i];
+  },
+});
+const STEPS = {
+  teraz: timed('reel-clock', 15000, [0, 6100, 9300, 14450], [2750, 6100, 9300]),
+  rehab: timed('rh-tick', 6300, [0, 1750, 3850, 5950], [5600, 1400, 3500]),
+  loom: (() => {
+    let since = 0;
+    const live = fig => fig.querySelector('.live--loom');
+    const go = (fig, i) => { const el = live(fig); if (el) { el.dataset.step = i; since = performance.now(); } };
+    return {
+      go,
+      reset: fig => go(fig, 0),
+      at: fig => {
+        const el = live(fig);
+        if (!el) return 0;
+        const i = Number(el.dataset.step ?? 0);
+        if (el.dataset.step === undefined) go(fig, 0);
+        else if (performance.now() - since > LOOM_MS) { go(fig, (i + 1) % 3); return (i + 1) % 3; }
+        return i;
+      },
+    };
+  })(),
+};
+let stepsTimer = 0;
+function syncSteps(sheet) {
+  clearInterval(stepsTimer); stepsTimer = 0;
+  const S = STEPS[sheet?.id];
+  if (!S || reduceMotion.matches) return;
+  const fig = visibleFigure(sheet), marks = [...sheet.querySelectorAll('.pj__steps button')];
+  if (!fig || !marks.length) return;
+  S.reset?.(fig);
+  const paint = () => { const i = S.at(fig); marks.forEach((m, k) => { if ((k === i) !== m.hasAttribute('aria-current')) m.toggleAttribute('aria-current', k === i); }); };
+  const go = i => { S.go(fig, (i + 3) % 3); paint(); };
+  marks.forEach((m, k) => { m.onclick = () => go(k); });
+  let x = null, y = 0;
+  fig.ontouchstart = e => { x = e.touches.length === 1 ? e.touches[0].clientX : null; y = e.touches[0].clientY; };
+  fig.ontouchend = e => {
+    if (x === null) return;
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); go(S.at(fig) + (dx < 0 ? 1 : -1)); }   // preventDefault: bez kliknięcia w link kadru
+  };
+  paint();
+  stepsTimer = setInterval(paint, 150);
+}
+
 // Symbol rysuje się na nowo.
 function redraw(el) {
   if (!el) return;
@@ -246,6 +301,7 @@ function syncSheet() {
   playVisible(sheet);
   if (sheet) restartReel(sheet);                                              // panel: plansza od zera
   if (sheet) showLive(visibleFigure(sheet), sheet.id);
+  syncSteps(sheet);
   if (sheet) {
     redraw(sheet.querySelector('.sheet__bar'));
     // Po starcie animacji, żeby przeglądarka nie przewijała do panelu.
