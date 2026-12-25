@@ -619,7 +619,7 @@ function caseSheets(c, t) {
 // wpasowane bez przycinania na ciemnym tle (kadr nad opisem - telefon, tablet pionowo: 16:9 w ramce 16:9, bez pustych
 // pól). Wideo bez dźwięku (pliki nie mają ścieżki audio), w pętli, z plakatem;
 // ma tylko data-src - main.js daje src przy pierwszym pokazaniu slajdu i gra tylko widoczny slajd; przy
-// ograniczonym ruchu stoi z kontrolkami. Kreacja z formats (Night Spot): trzy kadry - 16:9 na ekran poziomy, 3:5 na
+// ograniczonym ruchu stoi z kontrolkami. Kreacja z formats (Night Spot): trzy kadry - 4:5 na ekran poziomy, 3:5 na
 // tablet pionowo, 9:19 na telefon pionowo; CSS pokazuje jeden i tylko ten się pobiera (main.js: playVisible). Opis: tytuł, zdanie (alt), rola, narzędzia i źródło nagrania (note).
 // Adresy #nightspot, #smok, #reactor otwierają panel na tej kreacji.
 function motionPanel(c, t) {
@@ -634,7 +634,7 @@ function motionPanel(c, t) {
             </figure>`;
     return {
       id: it.id,
-      media: frame(it, it.formats ? ' mo__frame--f16x9' : '') + Object.entries(it.formats ?? {}).map(([k, v]) => frame(v, ` mo__frame--f${k}`)).join(''),
+      media: frame(it, it.formats ? ' mo__frame--f4x5' : '') + Object.entries(it.formats ?? {}).map(([k, v]) => frame(v, ` mo__frame--f${k}`)).join(''),
       info: `
             <h2 class="t-name pj__title">${esc(tx.title)}</h2>
             <p class="t-text pj__tagline">${esc(tx.alt)}</p>

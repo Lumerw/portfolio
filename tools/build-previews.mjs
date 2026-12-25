@@ -49,21 +49,21 @@ async function motion() {
   const items = shared.motion.items;
   // Plakaty (pierwsze pół sekundy) i klatki do PDF
   for (const it of items) {
-    const v = join(root, file(it.src)), name = file(it.src).split('/').pop().replace('.mp4', '');
+    const v = join(root, file(it.src)), wide = join(root, file(it.wide ?? it.src)), name = file(it.wide ?? it.src).split('/').pop().replace('.mp4', '');
     frame(v, 0.5, join(tmp, 'p.jpg'));
     await sharp(join(tmp, 'p.jpg')).resize({ width: 1280, withoutEnlargement: true }).webp({ quality: 78 }).toFile(join(root, file(it.poster)));
     for (const fm of Object.values(it.formats ?? {})) {   // pionowe formaty (3x5, 9x19): własne plakaty
       frame(join(root, file(fm.src)), 0.5, join(tmp, 'p.jpg'));
       await sharp(join(tmp, 'p.jpg')).resize({ width: 720 }).webp({ quality: 72 }).toFile(join(root, file(fm.poster)));
     }
-    for (const t of it.stills) frame(v, t, join(pdf, `${name}-${t}.jpg`));
+    for (const t of it.stills) frame(wide, t, join(pdf, `${name}-${t}.jpg`));
   }
   // Na sferze: krótki klip z każdego wideo (item.sphere = [od sekundy, długość]) w jego proporcjach, mieszczący się
   // w 432 × 540, i jego pierwsza klatka jako plakat → assets/motion/sphere/<id>.mp4 / .webp
   const sph = join(dir, 'sphere');
   mkdirSync(sph, { recursive: true });
   for (const it of items) {
-    const [from, len] = it.sphere, v = join(root, file(it.src)), scale = it.h > it.w ? '-2:540' : '432:-2';
+    const [from, len] = it.sphere, v = join(root, file(it.wide ?? it.src)), scale = !it.wide && it.h > it.w ? '-2:540' : '432:-2';
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-t', String(len), '-i', v, '-vf', `scale=${scale},fps=24`, '-an', '-c:v', 'libx264', '-crf', '28', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(sph, `${it.id}.mp4`)]);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-i', v, '-frames:v', '1', '-vf', `scale=${scale}`, '-q:v', '3', join(tmp, 's.jpg')]);
     await sharp(join(tmp, 's.jpg')).webp({ quality: 72 }).toFile(join(sph, `${it.id}.webp`));

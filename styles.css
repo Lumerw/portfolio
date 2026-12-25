@@ -2111,14 +2111,14 @@ li.reveal { display: list-item; }
 @media (orientation: portrait), (max-width: 559px) {
   .mo__frame--wide { aspect-ratio: 16 / 9; }   /* --ratio stoi w atrybucie style (4:5) */
 }
-/* Kreacja w trzech formatach (Night Spot): widać jeden kadr - ekran poziomy 16:9, tablet pionowo 3:5, telefon pionowo 9:19.
+/* Kreacja w trzech formatach (Night Spot): widać jeden kadr - ekran poziomy 4:5, tablet pionowo 3:5, telefon pionowo 9:19.
    Pionowe kadry w całości na ekranie: szerokość liczona z wysokości, pod kadrem zostaje miejsce na tytuł. */
 .mo__frame--f3x5, .mo__frame--f9x19 { display: none; }
 @media (min-width: 768px) and (orientation: portrait) {
-  .mo__frame--f16x9 { display: none; }
+  .mo__frame--f4x5 { display: none; }
   .mo__frame--f3x5 { display: block; aspect-ratio: 3 / 5; width: min(100%, (100dvh - 400px) * .6); }
 }
 @media (max-width: 767px) and (orientation: portrait) {
-  .mo__frame--f16x9 { display: none; }
+  .mo__frame--f4x5 { display: none; }
   .mo__frame--f9x19 { display: block; aspect-ratio: 9 / 19; width: min(100%, (100dvh - 230px) * .4737); margin-inline: auto; }
 }

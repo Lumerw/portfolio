@@ -298,8 +298,9 @@ export const shared = {
     icon: 'assets/icons/3d.svg?v=4',
     sphereLogo: { src: 'assets/motion/3d-sphere.svg?v=4', w: 64, h: 64, size: .5 },
     items: [
-      // av1: lżejsza wersja (H.264 z src - zapas); formats: kadry na tablet pionowo (3x5) i telefon pionowo (9x19), 16:9 na resztę ekranów
-      { id: 'nightspot', src: 'assets/motion/nightspot2-16x9.mp4', av1: 'assets/motion/nightspot2-16x9-av1.mp4', poster: 'assets/motion/nightspot2-16x9.webp', w: 1920, h: 1080, stills: [2, 6, 10, 13.5], sphere: [3.5, 4], sphereV: 2, pdf: 'private/motion/nightspot2-16x9-13.5.jpg', tools: ['Unreal Engine 5'],
+      // av1: lżejsza wersja (H.264 z src - zapas); formats: kadry na tablet pionowo (3x5) i telefon pionowo (9x19), 4:5 na resztę ekranów;
+      // wide: 16:9 tylko dla build-previews.mjs (klatki do PDF i klip na sferę) - strona go nie pobiera
+      { id: 'nightspot', src: 'assets/motion/nightspot2-4x5.mp4', av1: 'assets/motion/nightspot2-4x5-av1.mp4', poster: 'assets/motion/nightspot2-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/nightspot2-16x9.mp4', stills: [2, 6, 10, 13.5], sphere: [3.5, 4], sphereV: 2, pdf: 'private/motion/nightspot2-16x9-13.5.jpg', tools: ['Unreal Engine 5'],
         formats: {
           '3x5': { src: 'assets/motion/nightspot2-3x5.mp4', av1: 'assets/motion/nightspot2-3x5-av1.mp4', poster: 'assets/motion/nightspot2-3x5.webp', w: 1080, h: 1800 },
           '9x19': { src: 'assets/motion/nightspot2-9x19.mp4', av1: 'assets/motion/nightspot2-9x19-av1.mp4', poster: 'assets/motion/nightspot2-9x19.webp', w: 1080, h: 2280 },
