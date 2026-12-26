@@ -161,7 +161,7 @@ Font Haus (loom) jest na licencji, więc w PDF jest tylko logo w krzywych i zrzu
 ## Publikacja (GitHub Actions)
 
 Workflow „Testy i publikacja” (`.github/workflows/checks.yml`) przy każdym pushu na `main`:
-1. testy na macOS (Helvetica jak na Twoim Macu): `index.html` i `en/index.html` zbudowane z `content.js`, asystent, plansze i strona;
+1. testy na Linuksie (maszyn macOS w GitHubie często brakuje): `index.html` i `en/index.html` zbudowane z `content.js`, asystent, plansze i strona;
 2. publikacja strony na GitHub Pages: `npm run dist` (zminifikowany JS i CSS) + PDF-y pobrane z wydania `pdf` w GitHub Releases;
 3. wdrożenie asystenta AI (Cloudflare Worker) z aktualną wiedzą z `content.js` - gdy w repozytorium są sekrety `CLOUDFLARE_API_TOKEN` i `CLOUDFLARE_ACCOUNT_ID`.
 
@@ -252,7 +252,7 @@ Każda sekcja (start, Portfolio, Jak pracuję, Rekomendacje, Kontakt) zajmuje je
 
 ## Testy na GitHubie
 
-`.github/workflows/checks.yml` uruchamia się przy każdym pushu na `main` i przy pull requeście (runner macOS - ma Helveticę, więc układ jest jak na Macu):
+`.github/workflows/checks.yml` uruchamia się przy każdym pushu na `main` i przy pull requeście (runner Linux; krój zastępczy zamiast Helvetiki):
 
 1. `npm run build` i sprawdzenie, czy `index.html`, `sitemap.xml` i `robots.txt` w repozytorium są aktualne - jeśli nie, uruchom lokalnie `npm run build` i wypchnij zmiany;
 2. `tools/reel-check.mjs` - te same testy co `npm run check-reel`. Przy błędzie zrzuty ekranu są do pobrania w zakładce Actions (artefakt `reel-qa`).

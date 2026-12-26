@@ -2,7 +2,8 @@
 # 1) index.html, en/index.html, sitemap.xml i robots.txt muszą być zbudowane z aktualnego content.js (npm run build).
 # 2) Testy asystenta AI: tryb lokalny i Worker z podstawionym Claude API (tools/agent-check.mjs).
 # 3) Testy planszy i strony w Chromium (tools/reel-check.mjs): kadry, języki, tryb ciemny, bez JS, ruch.
-# Runner macOS - ma Helveticę, więc układ wygląda jak na Twoim Macu.
+# Runner Linux: maszyn macOS w GitHubie często brakuje i publikacja utykała w kolejce (12.2026). Linux nie ma Helvetiki,
+# więc testy sprawdzają układ na zastępczym kroju - przechodzą na obu.
 # Po testach (tylko main): strona na GitHub Pages - zminifikowana kopia (npm run dist) + PDF-y z GitHub Releases,
 # potem czyszczenie pamięci Cloudflare (gdy jest sekret CLOUDFLARE_PURGE_TOKEN);
 # asystent AI - Cloudflare Worker z aktualną wiedzą z content.js (gdy jest sekret CLOUDFLARE_API_TOKEN).
@@ -23,7 +24,7 @@ concurrency:
 
 jobs:
   checks:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -47,7 +48,7 @@ jobs:
         run: node tools/agent-check.mjs
 
       - name: Chromium dla Playwright
-        run: npx playwright install chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Testy planszy i strony
         env:
