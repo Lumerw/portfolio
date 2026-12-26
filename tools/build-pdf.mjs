@@ -76,7 +76,7 @@ function doc(lang, fmt, dark) {
   const counter = n => `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   const wide = fmt === '16x9';
   // Sfera: to samo miejsce na okładce i na stronie kontaktu - duża, w prawym górnym rogu, przycięta górą i prawą krawędzią
-  const globe = wide ? sphere(620, `left:${W - 120 - 620}px;top:${170 - 620 - 80}px`) : sphere(560, `left:${W - 80 - 560}px;top:${-170 - 560}px`);
+  const globe = wide ? sphere(620, `left:${W - 120 - 620}px;top:${170 - 620 - 80}px`, LIGHT ? { small: true, n: 1300 } : {}) : sphere(560, `left:${W - 80 - 560}px;top:${-170 - 560}px`);
 
   // Dół okładki: wykształcenie (+ certyfikaty), doświadczenie (+ loga firm), kompetencje - loga z content.shared.pdfAbout
   const A = c.pdfAbout;
