@@ -8,7 +8,7 @@
   --ink-3: #73736E;
   --hair: rgba(17, 17, 17, .14);
   --line: rgba(17, 17, 17, .22);
-  --rainbow: conic-gradient(#FF5F6D, #FFB36B, #F4F06A, #5EE6A0, #4FC3F7, #7C6CFF, #F06CFF, #FF5F6D);
+  --rainbow: conic-gradient(#F06CFF, #FF4D6D, #FF9F43, #F2D64B, #6FDD8B, #35D0D6, #4FA3FF, #7C6CFF, #F06CFF);
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 :root[data-theme="dark"] {
@@ -44,12 +44,9 @@ img { display: block; }
 }
 .page:last-child { break-after: auto; }
 
-/* Sfera: kreska 1 px, przycięta krawędzią strony */
+/* Kula z kropek (sphere-svg.mjs), przycięta krawędzią strony */
 .sphere { position: absolute; pointer-events: none; color: var(--ink); }
-.sphere path, .sphere circle { fill: none; stroke: currentColor; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-.sphere .ring { opacity: .12; }
-.sphere .ring--eq { opacity: .22; }
-.sphere .rim { opacity: .2; }
+.kern { letter-spacing: .025em; }   /* para „ry” (który), jak na stronie */
 
 /* Przyciski jak na stronie (48 px, tekst 15 px) w skali --k: główny pełny tuszem, drugi z ramką */
 /* równa szerokość obu przycisków (jak na stronie) */
@@ -78,7 +75,7 @@ img { display: block; }
   mask-image: linear-gradient(to bottom right, #000 0, #000 28%, transparent 48%), linear-gradient(to top left, #000 0, #000 28%, transparent 48%); }
 .agent-glow::before, .agent-glow::after { content: ""; position: absolute; inset: calc(var(--g) - 1px); background: var(--rainbow); }
 .agent-glow::before { padding: 2px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.agent-glow::after { inset: calc(var(--g) - 4px); filter: blur(calc(9px * var(--k))); opacity: .65; }
+.agent-glow::after { inset: calc(var(--g) - 4px); filter: blur(calc(8px * var(--k))); opacity: .6; }
 .dot { width: calc(12px * var(--k)); height: calc(12px * var(--k)); border-radius: 50%; background: var(--rainbow); flex: none; }
 
 /* ---------- Okładka: układ i proporcje hero strony na desktopie (awatar 58, imię 15, hasło 28, akapit 15,
@@ -89,20 +86,21 @@ img { display: block; }
 .cover__avatar::before,
 .cover__avatar::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; background: var(--rainbow); }
 .cover__avatar::before { inset: calc(-2px * var(--k)); }
-.cover__avatar::after { inset: calc(-3px * var(--k)); filter: blur(calc(10px * var(--k))); opacity: .75; }
+.cover__avatar::after { inset: calc(-3px * var(--k)); filter: blur(calc(8px * var(--k))); opacity: .6; }
 .cover__avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff; }
-.cover__text { position: relative; z-index: 1; margin-block: auto; max-width: calc(560px * var(--k)); }
+.cover__text { position: relative; z-index: 1; margin-block: auto; max-width: calc(640px * var(--k)); }
 .cover__name { margin-top: calc(32px * var(--k)); display: flex; align-items: center; gap: calc(12px * var(--k)); font-size: calc(15px * var(--k)); }
 .cover__name .li { display: block; height: calc(17px * var(--k)); aspect-ratio: 635 / 540; background: var(--ink); -webkit-mask: url("../assets/icons/linkedin.png") center / contain no-repeat; mask: url("../assets/icons/linkedin.png") center / contain no-repeat; }   /* logo LinkedIn kolorem tekstu */
 .cover__name svg { width: calc(16px * var(--k)); height: calc(16px * var(--k)); fill: none; stroke: var(--ink-2); stroke-width: 1; }
-.cover__title { margin-top: calc(8px * var(--k)); font-size: calc(28px * var(--k)); line-height: 1.2; font-weight: 500; letter-spacing: -.01em; }
+.cover__title { margin-top: calc(8px * var(--k)); font-size: calc(58px * var(--k)); line-height: 1.04; font-weight: 500; letter-spacing: -.012em; }
+:root[data-fmt="9x16"] .cover__title { font-size: calc(50px * var(--k)); text-wrap: balance; }
 .cover__line { margin-top: calc(16px * var(--k)); font-size: calc(15px * var(--k)); line-height: 1.6; color: var(--ink-2); max-width: 30em; }
 .cover .buttons { margin-top: calc(32px * var(--k)); }
 
 /* ---------- Projekt: kadr 4:5 + opis (jak panel projektu na stronie) ---------- */
 .bar { display: flex; align-items: center; gap: 18px; font-size: 22px; color: var(--ink-3); height: 40px; flex: none; }
 .bar img { width: 32px; height: 32px; object-fit: contain; }
-.bar__right { margin-left: auto; }
+.bar__right { position: relative; z-index: 1; margin-left: auto; padding: 4px 0 4px 14px; background: var(--paper); }
 .pj { flex: 1; min-height: 0; display: grid; margin-top: 40px; }
 .pj__media { position: relative; }
 .pj__media img { width: 100%; height: 100%; object-fit: cover; }
@@ -162,7 +160,8 @@ img { display: block; }
 .about__col h3 { font-size: 18px; font-weight: 400; color: var(--ink-3); margin-bottom: 14px; }
 .about .meta { font-size: 17px; }
 .axis { position: relative; display: grid; gap: 12px; }
-.axis::before { content: ""; position: absolute; left: 3px; top: 16px; bottom: -44px; width: 1px; background: linear-gradient(var(--ink-3) 0 calc(100% - 64px), transparent); opacity: .55; }   /* cienka jak linie w całym PDF */
+.axis::before { content: ""; position: absolute; left: 3px; top: 16px; bottom: -44px; width: 1px; background: none; }
+.axis::before { left: 2px; width: 3px; background: radial-gradient(circle at center, var(--ink-3) 1.1px, transparent 1.6px) 0 0 / 3px 6px repeat-y; -webkit-mask-image: linear-gradient(#000 calc(100% - 64px), transparent); mask-image: linear-gradient(#000 calc(100% - 64px), transparent); }   /* te same kropki co linia w „Jak pracuję” na stronie */
 .entry { position: relative; display: flex; flex-wrap: nowrap; align-items: center; column-gap: 14px; row-gap: 10px; min-height: 32px; padding-left: 26px; }
 .entry::before { content: ""; position: absolute; left: 0; top: 12.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
 .entry--group { column-gap: 22px; }   /* certyfikaty: etykieta i loga w jednej linii - kolumna kończy się razem z pozostałymi */
@@ -193,12 +192,12 @@ img { display: block; }
 .beta { display: inline-block; margin-left: 20px; padding: 2px 12px; border: 1px solid var(--ink-3); color: var(--ink-2); font-size: 22px; font-weight: 400; letter-spacing: .02em; vertical-align: .9em; line-height: 1.4; }
 
 /* ---------- Okładka: role pod imieniem (pl/en.hero.roles) ---------- */
-.cover__role { margin-top: calc(6px * var(--k)); font-size: calc(13px * var(--k)); color: var(--ink-3); }
+.cover__role { text-wrap: balance; line-height: 1.35; margin-top: calc(6px * var(--k)); font-size: calc(13px * var(--k)); color: var(--ink-3); }
 .cover__name + .cover__role + .cover__title { margin-top: calc(14px * var(--k)); }
 
 /* ---------- Archiwum prac, Animacje 3D, Rendery 3D ---------- */
 .bar__glyph { width: 28px; height: 28px; fill: var(--ink); }
-:root[data-theme="dark"] .bar img { filter: invert(1); }
+:root[data-theme="dark"] .bar img.mono { filter: invert(1); }   /* kolorowe sygnety zostają w swoich barwach */
 .sec__body { flex: 1; min-height: 0; display: grid; margin-top: 40px; gap: 72px; align-items: center; }
 .sec__text { display: flex; flex-direction: column; }
 .sec__cta { margin-top: 40px; --k: 1.4; }

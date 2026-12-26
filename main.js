@@ -164,26 +164,46 @@ async function mountSphere() {
   const { initSphere } = await import('./sphere.js');
   if (!el.isConnected) return;
   sphereApi = initSphere(el, { reduce: reduceMotion.matches });
+  mountPoints();
 }
 desktop.addEventListener('change', mountSphere);
-/* Prawa kolumna na desktopie to scena: start i Portfolio - sfera, Jak pracuję - animacja linii (line.js, ładowana przy
-   pierwszym wejściu), dalej pusta (karty rekomendacji, kalendarz). Krycie zależy tylko od położenia strony, więc gaśnie
-   i rozjaśnia się tak samo w górę i w dół: pełne, gdy sekcja stoi na środku, zero w połowie drogi do sąsiedniej. */
-let line = null, lineOn = false;
+/* Prawa kolumna na desktopie to scena: jeden zbiór kropek (points.js) - na starcie i w Portfolio sfera, w Jak pracuję
+   trzy kształty (kula → kwadrat → trójkąt, po jednym na krok), przy rekomendacjach znika, w Kontakcie układa się w kalendarz. Kształt zależy tylko od położenia strony,
+   więc zmienia się tak samo w górę i w dół. Karty projektów (HTML) gasną, gdy sfera się rozwija. */
+let points = null;
 const dim = d => { const x = Math.min(1, Math.max(0, (d - .06) / .38)); return 1 - x * x * (3 - 2 * x); };   // d: odległość od środka ekranu w jego wysokościach
-function syncStage() {
-  const el = app.querySelector('.home__sphere'), off = id => { const r = document.getElementById(id)?.getBoundingClientRect(); return r ? (r.top + r.height / 2) / innerHeight - .5 : 0; };
+async function mountPoints() {
+  const canvas = app.querySelector('[data-points]');
+  if (!canvas || !desktop.matches || points) return;
+  const { initPoints } = await import('./points.js');
+  if (points) return;
+  const deg = (c, k) => parseFloat(c.style.getPropertyValue(k)) || 0;
+  points = initPoints(canvas, {
+    reduce: reduceMotion.matches, cal: app.querySelector('.cal'), paused: () => !!openSheet(),
+    cards: [...app.querySelectorAll('.sphere__card')].map(c => [deg(c, '--lat'), deg(c, '--lon')]),
+    angles: () => sphereApi?.angles() ?? { rx: -.21, ry: 0 },
+    // kropka kroku, którego kształt właśnie widać, dostaje pierścień
+    onPhase: p => app.querySelectorAll('.process__step').forEach((el, i) => el.classList.toggle('is-now', i === p)),
+  });
+  root.classList.add('has-points');
+  syncStage(true);
+}
+desktop.addEventListener('change', mountPoints);
+function syncStage(instant = false) {
+  const el = app.querySelector('.home__sphere');
   if (!el) return;
+  const mid = id => { const r = document.getElementById(id)?.getBoundingClientRect(); return r ? r.top + r.height / 2 - innerHeight / 2 : 0; };
+  const at = ['portfolio', 'proces', 'rekomendacje', 'kontakt'].map(mid);   // odległość środka sekcji od środka ekranu (px)
   const show = (node, o) => { if (!node) return; node.style.opacity = o.toFixed(3); node.style.visibility = o > 0 ? 'visible' : 'hidden'; };
-  const sph = dim(Math.max(0, -off('portfolio'))), ln = dim(Math.abs(off('proces'))), canvas = el.querySelector('[data-line]');
-  show(el.querySelector('.sphere'), sph); show(el.querySelector('.sphere__hint'), sph); show(canvas, ln);
+  const sph = dim(Math.max(0, -at[0] / innerHeight));
+  show(el.querySelector('.sphere'), sph); show(el.querySelector('.sphere__hint'), sph);
   el.style.pointerEvents = sph > .5 ? '' : 'none';
   const stage = sph > 0 ? 'sphere' : 'none';
   if (el.dataset.stage !== stage) { el.dataset.stage = stage; sphereApi?.wake?.(); }
-  if (lineOn === ln > 0) return;
-  lineOn = ln > 0;
-  if (lineOn) line ??= import('./line.js').then(m => m.initLine(canvas, { reduce: reduceMotion.matches }));
-  line?.then(api => (lineOn ? api.play() : api.pause()));
+  // 0 = Portfolio na środku, 1 = Jak pracuję, 2 = Rekomendacje, 3 = Kontakt; między nimi proporcjonalnie
+  let v = at[0] >= 0 ? 0 : 3;
+  for (let i = 0; i < 3; i++) if (at[i] < 0 && at[i + 1] >= 0) v = i + at[i] / (at[i] - at[i + 1]);
+  points?.to(v, instant === true);
 }
 app.addEventListener('pointerout', e => {
   if (e.target.closest?.('.index') && !e.relatedTarget?.closest?.('.index')) sphereApi?.release();
@@ -364,7 +384,7 @@ const openSheet = () => {
 
 function syncSheet() {
   const sheet = openSheet();
-  for (const el of app.querySelectorAll('.site-header, main, .site-footer, .home__sphere, .skip')) el.inert = !!sheet;
+  for (const el of app.querySelectorAll('.site-header, main, .site-footer, .colophon, .home__sphere, .skip')) el.inert = !!sheet;
   for (const v of app.querySelectorAll('.sheet video')) if (v.closest('.sheet') !== sheet) v.pause();
   playVisible(sheet);
   if (sheet) restartReel(sheet);                                              // panel: plansza od zera
@@ -438,6 +458,7 @@ function addPlayer(v) {
   time.setAttribute('aria-hidden', 'true');
   bar.append(btn, seek, time);
   v.after(bar);
+  chainVideo(v);
   let raf = 0, drag = false, resume = false, want = null;
   const paint = () => {
     const d = v.duration || 0, now = want ?? v.currentTime;
@@ -654,7 +675,7 @@ const steps = [...app.querySelectorAll('.process__step')];
 const pLine = app.querySelector('.process__line');
 if (steps.length && pLine) {
   const box = pLine.parentElement;
-  const dot = el => { const r = el.getBoundingClientRect(); return r.top + parseFloat(getComputedStyle(el, '::before').top) + 4.5; };
+  const dot = el => { const r = el.getBoundingClientRect(); return r.top + parseFloat(getComputedStyle(el, '::before').top); };
   let queued = false;
   const sync = () => {
     queued = false;
@@ -775,19 +796,14 @@ fitSections();
 // idx: prawdziwy slajd 0…n-1; pos: miejsce w pasie (z kopiami)
 const carousels = [['cases', content.shared.cases?.items], [content.shared.motion?.id, content.shared.motion?.items]]
   .filter(([id, items]) => id && items?.length)
-  .map(([id, items]) => ({ id, slides: items.map(it => it.id), idx: 0, pos: 0 }));
+  .map(([id, items]) => ({ id, slides: items.map(it => it.id), idx: 0 }));
 const carouselOf = id => carousels.find(car => car.id === id);
 function ensureCarousel(car) {
   const tpl = document.getElementById(`${car.id}-tpl`);
   if (tpl) {
     tpl.replaceWith(tpl.content.cloneNode(true));
-    const track = document.querySelector(`#${car.id} .cs__track`), real = [...track.children];
-    if (real.length > 1) {
-      const clone = el => { const c = el.cloneNode(true); c.classList.add('is-clone'); c.inert = true; c.setAttribute('aria-hidden', 'true'); return c; };
-      track.prepend(clone(real.at(-1)));
-      track.append(clone(real[0]), clone(real[1]));   // druga kopia: wystający „następny” także w trakcie przejścia przez koniec pętli
-      track.addEventListener('transitionend', e => { if (e.target === track) settleSlide(car); });
-      car.idx = 0; car.pos = 1; placeTrack(track, 1, false);   // start na pierwszym prawdziwym
+    const track = document.querySelector(`#${car.id} .cs__track`);
+    if (track.children.length > 1) {
       // Przesunięcie palcem po kadrze (poza paskiem wideo) = poprzedni / następny
       let x = null, y = 0;
       track.addEventListener('touchstart', e => { x = e.touches.length === 1 && e.target.closest('.pj__media') && !e.target.closest('.vc') ? e.touches[0].clientX : null; y = e.touches[0].clientY; }, { passive: true });
@@ -801,40 +817,42 @@ function ensureCarousel(car) {
   }
   return !!document.getElementById(car.id);
 }
-function placeTrack(track, pos, animate) {
-  track.classList.toggle('is-instant', !animate);
-  if (!animate) void track.offsetWidth;   // bez animacji: przeglądarka ma najpierw przyjąć „bez przejścia”
-  [...track.children].forEach((s, k) => s.classList.toggle('is-current', k === pos));
-  track.style.transform = `translateX(calc(${-pos} * var(--step, calc(100% + var(--gap)))))`;   // --step: ekran poziomy, slajd węższy od widoku
-}
-// po dojeździe na kopię - przeskok na prawdziwy slajd w tym samym miejscu obrazu
-function settleSlide(car) {
-  const track = document.querySelector(`#${car.id} .cs__track`);
-  if (!track) return;
-  const pos = car.idx + (track.querySelector('.is-clone') ? 1 : 0);
-  if (pos !== car.pos) { car.pos = pos; placeTrack(track, pos, false); }
-}
 function showSlide(car, i, animate = true) {
   const panel = document.getElementById(car.id);
   if (!panel) return;
-  const track = panel.querySelector('.cs__track');
-  const slides = [...track.querySelectorAll('.cs__slide:not(.is-clone)')], n = slides.length;
-  const loop = !!track.querySelector('.is-clone');
-  if (animate && car.pos !== car.idx + (loop ? 1 : 0)) settleSlide(car);   // szybkie klikanie: najpierw dokończ przeskok
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  car.pos = (loop ? 1 : 0) + (animate && !reduce ? i : (i + n) % n);  // i = -1 lub n → jedziemy na kopię
+  const track = panel.querySelector('.cs__track'), slides = [...track.children], n = slides.length;
   car.idx = (i + n) % n;
-  placeTrack(track, car.pos, animate && !reduce);
-  if (!animate || reduce) car.pos = car.idx + (loop ? 1 : 0);
-  // fokus na przycisku poprzedni / następny przechodzi na ten sam przycisk nowego slajdu (stary staje się inert)
-  const step = document.activeElement?.closest?.('[data-case-step]');
-  slides.forEach((s, k) => { s.inert = k !== car.idx; });
-  // po kliknięciu myszą / dotyku bez fokusu - przeglądarka rysowała ramkę wokół „następny”
-  if (step && panel.contains(step) && !keyboardNav) step.blur();
-  else if (step && panel.contains(step)) slides[car.idx].querySelector(`[data-case-step="${step.dataset.caseStep}"]`)?.focus({ preventScroll: true });
+  track.classList.toggle('is-instant', !animate);
+  // fokus na pasku albo kontrolkach wideo przechodzi na to samo miejsce w nowym slajdzie (stary staje się inert)
+  const at = track.contains(document.activeElement) ? document.activeElement : null;
+  slides.forEach((s, k) => {
+    const on = k === car.idx;
+    if (on && !s.classList.contains('is-current')) for (const v of s.querySelectorAll('video')) if (v.readyState) v.currentTime = 0;
+    s.classList.toggle('is-current', on);
+    s.inert = !on;
+  });
+  if (at) {
+    const same = at.dataset.caseTo !== undefined ? `[data-case-to="${car.idx}"]` : at.classList.length ? `.${at.classList[0]}` : '';
+    if (keyboardNav && same) [...slides[car.idx].querySelectorAll(same)].find(x => x.offsetParent)?.focus({ preventScroll: true });
+    else at.blur();
+  }
   panel.querySelector('[data-case-no]').textContent = `${car.idx + 1} / ${n}`;
-  panel.querySelector('.sheet__body')?.scrollTo({ top: 0, behavior: animate ? 'smooth' : 'auto' });
   if (openSheet() === panel) playVisible(panel);   // wideo: gra tylko bieżący slajd
+}
+// Wideo w 3D & Motion: koniec → następna kreacja (w pętli); następna pobiera się 4 s przed końcem
+function chainVideo(v) {
+  const slide = v.closest('.cs__slide'), car = slide && carouselOf(slide.closest('.sheet')?.id);
+  if (!car) return;
+  v.addEventListener('timeupdate', () => {
+    if (v.paused || !v.duration || v.duration - v.currentTime > 4) return;
+    const next = [...(slide.nextElementSibling ?? slide.parentElement.firstElementChild).querySelectorAll('video')];
+    const cls = [...v.parentElement.classList].find(c => /^mo__frame--f/.test(c));
+    loadVideo(next.find(x => cls && x.parentElement.classList.contains(cls)) ?? next[0], 'auto');
+  });
+  v.addEventListener('ended', () => {
+    if (!slide.classList.contains('is-current') || openSheet()?.id !== car.id) return;
+    if (reduceMotion.matches) v.currentTime = 0; else showSlide(car, car.idx + 1);
+  });
 }
 // #case-2 / #smok → panel z tym slajdem; #cases / #motion przed wstawieniem panelu → wstawienie i ponowne przejście
 // (bez nowego wpisu w historii, :target łapie dopiero wstawiony panel)
@@ -851,9 +869,8 @@ app.addEventListener('click', e => {
   const link = e.target.closest?.('a[href^="#"]');
   const car = link && carouselOf(link.getAttribute('href').slice(1));
   if (car && !link.closest(`#${car.id}`)) { ensureCarousel(car); showSlide(car, 0, false); }
-  const step = e.target.closest?.('[data-case-step]');
-  const own = step && !step.closest('.is-clone') && carouselOf(step.closest('.sheet')?.id);
-  if (own) showSlide(own, own.idx + Number(step.dataset.caseStep));
+  const to = e.target.closest?.('[data-case-to]'), own = to && carouselOf(to.closest('.sheet')?.id);
+  if (own) showSlide(own, Number(to.dataset.caseTo));
 }, true);
 addEventListener('hashchange', carouselFromHash);
 carouselFromHash();

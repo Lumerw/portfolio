@@ -21,6 +21,7 @@ import { typo } from './typo.mjs';
 import { content } from '../content.js';
 import { clean, DRIVE_D, coverSrc } from '../render.js';
 import { sphere } from './sphere-svg.mjs';
+import { fontCss, thicken } from './fonts.mjs';
 import QRCode from 'qrcode';
 import sharp from 'sharp';
 
@@ -75,7 +76,7 @@ function doc(lang, fmt, dark) {
   const counter = n => `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   const wide = fmt === '16x9';
   // Sfera: to samo miejsce na okładce i na stronie kontaktu - duża, w prawym górnym rogu, przycięta górą i prawą krawędzią
-  const globe = wide ? sphere(620, `left:${W - 120 - 620}px;top:${170 - 620 - 80}px`) : sphere(560, `left:${W - 80 - 560}px;top:${110 - 560}px`);
+  const globe = wide ? sphere(620, `left:${W - 120 - 620}px;top:${170 - 620 - 80}px`) : sphere(560, `left:${W - 80 - 560}px;top:${-170 - 560}px`);
 
   // Dół okładki: wykształcenie (+ certyfikaty), doświadczenie (+ loga firm), kompetencje - loga z content.shared.pdfAbout
   const A = c.pdfAbout;
@@ -93,7 +94,7 @@ function doc(lang, fmt, dark) {
       <div class="cover__avatar"><img src="${esc(c.avatar.photo)}" alt=""></div>
       <p class="cover__name">${linkedin ? `<a href="${esc(linkedin)}">${esc(c.name)}</a> <a href="${esc(linkedin)}" aria-label="LinkedIn"><span class="li"></span></a>` : esc(c.name)}</p>
       ${t.hero.roles?.length ? `<p class="cover__role">${esc(t.hero.roles.join(' · '))}</p>` : ''}
-      <h1 class="cover__title">${esc(t.hero.title)}</h1>
+      <h1 class="cover__title">${esc(t.hero.title).replace(/r(?=y)/g, '<span class="kern">r</span>')}</h1>
       <p class="cover__line">${esc(t.hero.line)}</p>
       <p class="buttons">
         <a class="button button--primary" href="mailto:${esc(t.email)}">${icon.mail}${esc(U.contactCta)}</a>
@@ -123,7 +124,7 @@ function doc(lang, fmt, dark) {
     const row = (label, value) => (value ? `<div class="pj__row"><dt>${esc(label)}</dt><dd>${value}</dd></div>` : '');
     return `
   <section class="page">
-    <header class="bar"><img src="${esc(p.sygnet.src)}" alt=""><span>${num(i + extraPages)}</span><span>${esc(p.type)}</span><span class="bar__right">${counter(i + 2 + extraPages)}</span></header>
+    <header class="bar"><img${p.sygnet.mono === false ? '' : ' class="mono"'} src="${esc(p.sygnet.src)}" alt=""><span>${num(i + extraPages)}</span><span>${esc(p.type)}</span><span class="bar__right">${counter(i + 2 + extraPages)}</span></header>
     <div class="pj">
       <figure class="pj__media"><img src="${esc(coverSrc(p, '4x5', lang))}" alt=""></figure>
       <div class="pj__info">
@@ -157,7 +158,7 @@ function doc(lang, fmt, dark) {
   const qr = qrSvg[lang];
   const motionPages = m && tm ? `
   <section class="page sec">
-    <header class="bar"><img src="${esc(m.icon)}" alt=""><span>${no('motion')}</span><span>${esc(U.motionType)}</span><span class="bar__right">${counter(pg('motion'))}</span></header>
+    <header class="bar"><span>${no('motion')}</span><span>${esc(U.motionType)}</span><span class="bar__right">${counter(pg('motion'))}</span></header>
     <div class="sec__body sec__body--motion">
       <div class="shots">${m.items.map(it => {
         const tx = tm.items[it.id];
@@ -181,7 +182,7 @@ function doc(lang, fmt, dark) {
   const tc = t.cases;
   const casesPage = cs ? `
   <section class="page sec">
-    <header class="bar"><img src="${esc(cs.icon)}" alt=""><span>${no('cases')}</span><span>${esc(tc.type)}</span><span class="bar__right">${counter(pg('cases'))}</span></header>
+    <header class="bar"><img class="mono" src="${esc(cs.icon)}" alt=""><span>${no('cases')}</span><span>${esc(tc.type)}</span><span class="bar__right">${counter(pg('cases'))}</span></header>
     <div class="sec__head">
       <h2 class="pj__title">${esc(tc.title)}</h2>
       <p class="pj__lead">${esc(tc.lead)}</p>
@@ -243,7 +244,7 @@ function doc(lang, fmt, dark) {
 <meta charset="utf-8">
 <base href="http://localhost:${PORT}/">
 <title>${esc(c.name)} - portfolio</title>
-<link rel="stylesheet" href="tools/pdf.css">
+<link rel="stylesheet" href="tools/pdf.css">${fontCss}
 <style>@page { size: ${W}px ${H}px; margin: 0; }</style>
 </head>
 <body>${cover}${casesPage}${motionPages}${archivePage}${projects}${recsPage}${contact}
@@ -282,6 +283,7 @@ for (const lang of ['pl', 'en']) {
         await Promise.all([...document.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
         await document.fonts.ready;
       });
+      await thicken(page);
       // Każda strona dokładnie W × H, treść w kadrze
       const over = await page.evaluate(([W, H]) => [...document.querySelectorAll('.page')].map((s, i) => {
         // ile pikseli treść wychodzi poza stronę (dół, prawa krawędź, przewijanie w bloku); rząd rekomendacji celowo wychodzi

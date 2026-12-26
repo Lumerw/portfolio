@@ -1,5 +1,5 @@
-// Sfera z projektami (desktop, strona główna): siatka z linii 1 px i karty 4:5 na powierzchni (CSS 3D,
-// styl w styles.css → „Sfera”). Tu tylko ruch: obrót myszką z bezwładnością, powolne samoczynne kręcenie
+// Sfera z projektami (desktop, strona główna): karty 4:5 na powierzchni (CSS 3D, styl w styles.css → „Sfera”);
+// samą kulę z kropek rysuje points.js według tych samych kątów. Tu tylko ruch: obrót myszką z bezwładnością, powolne samoczynne kręcenie
 // i płynny obrót do karty projektu (najechanie na wiersz indeksu). Kąty w zmiennych --rx / --ry.
 // Bez JS sfera stoi w pozycji startowej (karty są zwykłymi linkami do paneli projektów).
 
@@ -123,6 +123,7 @@ export function initSphere(el, { reduce = false } = {}) {
       run();
     },
     wake: run,   // sfera wraca na scenę
+    angles: () => ({ rx: rx * Math.PI / 180, ry: ry * Math.PI / 180 }),   // dla points.js
     // Koniec obrotu do karty - sfera znów się kręci (po chwili ciszy)
     release() { target = null; quietUntil = performance.now() + IDLE_MS; },
     stop() {

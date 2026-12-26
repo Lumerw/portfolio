@@ -268,7 +268,7 @@ function hero(c, t) {
     <p class="hero__name"><span ${reveal(0)}>${liHref !== '#'
       ? `<a class="hero__li" href="${esc(liHref)}" target="_blank" rel="me noopener">${esc(c.name)} ${liIcon}<span class="visually-hidden"> - ${esc(t.ui.linkedin)}</span></a>`
       : esc(c.name)}${roles(t)}</span></p>
-    <h1 id="hero-title" class="t-name hero__title"><span ${reveal(1)}>${mobileBreak(t.hero.title, t.hero.breaks?.title)}</span></h1>
+    <h1 id="hero-title" class="t-name hero__title"><span ${reveal(1)}>${mobileBreak(t.hero.title, t.hero.breaks?.title).replace(/r(?=y)/g, '<span class="kern">r</span>')}</span></h1>
     <p class="hero__line t-text t-muted"><span ${reveal(2)}>${mobileBreak(t.hero.line, t.hero.breaks?.line)}</span></p>
     <div class="hero__row">
       <p class="hero__cta"><span ${reveal(3)}><a class="button button--primary" href="#kontakt">${esc(t.ui.contactCta)}</a></span></p>${clients(c, t)}
@@ -298,7 +298,7 @@ function work(c, t) {
           <a class="index__row${hasCases ? '' : ' is-active'}" href="#${m.id}" data-project="${m.id}" aria-haspopup="dialog">
             <span class="index__no t-meta">${num(no++)}</span>
             <span class="index__title">${esc(t.ui.motion)}</span>
-            <span class="index__year t-meta index__ext"><img class="index__glyph mono" src="${esc(m.icon)}" width="14" height="14" alt="">${esc(t.ui.motionType)}</span>
+            <span class="index__year t-meta index__ext">${esc(t.ui.motionType)}</span>
           </a>
         </li>` : '',
     drive && a ? `
@@ -355,17 +355,6 @@ function orbit(c, t, layer) {
 const CARD_LAT = [10, -14, 6, -8, 14, -4];
 // Na sferze tylko klikalne karty (case studies, 3D, archiwum, 3 projekty) - bez przygaszonych znaków między nimi (13.12.2026)
 function sphere(c, t) {
-  const meridians = [0, 30, 60, 90, 120, 150].map(d => `
-          <span class="sphere__ring" style="--t:rotateY(${d}deg)"></span>`).join('');
-  const parallels = [-60, -30, 0, 30, 60].map(lat => {
-    const r = Math.cos((lat * Math.PI) / 180), y = -Math.sin((lat * Math.PI) / 180);
-    return `
-          <span class="sphere__ring sphere__ring--lat${lat === 0 ? ' sphere__ring--eq' : ''}" style="--r:${r.toFixed(4)};--y:${y.toFixed(4)}"></span>`;
-  }).join('');
-  // Trzy osie (X, Y, Z) przez środek - cienkie linie zaznaczające trójwymiarowość. Każda oś = dwa paski
-  // obrócone o 90° wokół własnej długości, więc nie znika, gdy patrzy się na nią z boku.
-  const axes = ['', 'rotateZ(90deg) ', 'rotateY(90deg) '].flatMap(dir => [dir, `${dir}rotateX(90deg)`]).map(t => `
-          <span class="sphere__axis" style="--t:${t.trim() || 'none'}"></span>`).join('');
   // Karty: okładka projektu (cover, pierwsza klatka okładki z live.js), nad którą main.js wstawia żywą
   // mikroanimację; bez okładki - plansza reel (lite). Gra tylko karta z przodu.
   // Na karcie leży też logo projektu (sphereLogo): poza sekcją Portfolio sfera pokazuje same logo,
@@ -399,13 +388,12 @@ function sphere(c, t) {
           </a>`).join('');
   return `
   <div class="home__sphere" data-stage="sphere" aria-hidden="true">
+    <canvas class="points" data-points></canvas>
     <div class="sphere" data-sphere>${orbit(c, t, 'back')}
-      <div class="sphere__world" style="--rx:-12deg;--ry:0deg">${meridians}${parallels}
-${axes}${cards}
+      <div class="sphere__world" style="--rx:-12deg;--ry:0deg">${cards}
       </div>${orbit(c, t, 'front')}
     </div>
     <p class="sphere__hint t-meta">${esc(t.ui.sphereHint)}</p>
-    <canvas class="stage__line" data-line></canvas>
   </div>`;
 }
 
@@ -564,35 +552,26 @@ function caseCover(it, t, { lite = false } = {}) {
           </div>`;
 }
 
-// Panel z pasem slajdów (Case studies #cases, 3D & Motion #motion): JEDEN panel, w nim slajdy obok siebie.
-// Poprzedni / następny przesuwa pas w obrębie tego samego panelu (main.js: showSlide), w pętli bez końca, bez
-// zamykania i otwierania nowej podstrony (decyzja z 14.12.2026); numer „1 / 3” w pasku się zmienia. Każdy slajd
-// w układzie panelu projektu: po lewej kadr 4:5 (media), po prawej opis (info) i nawigacja. Całość w
-// <template id="<id>-tpl"> (nie liczy się do budżetu DOM) - main.js wstawia ją przy pierwszym kliknięciu w link
-// do panelu albo przy wejściu z adresem panelu / slajdu (#case-1…, #nightspot…).
-function carousel({ id, cls, icon, label, prev, next, slides, t }) {
+// Panel z kilkoma kreacjami (Case studies #cases, 3D & Motion #motion): JEDEN panel, slajdy jeden na drugim, zmieniają
+// się przenikaniem w tym samym miejscu. Pod kadrem te same paski co w teraz, loom.studio i reh.ab: szerszy = bieżąca
+// kreacja, klik przechodzi do wybranej (main.js: showSlide); wideo po zakończeniu samo przechodzi do następnej.
+// Numer „1 / 3” w pasku i opis zmieniają się razem z kadrem. Całość w <template id="<id>-tpl"> (nie liczy się do budżetu
+// DOM) - main.js wstawia ją przy pierwszym kliknięciu w link do panelu albo przy wejściu z adresem panelu / slajdu
+// (#case-1…, #nightspot…).
+function carousel({ id, cls, icon, label, slides, t }) {
   const n = slides.length;
-  // Nawigacja przy kadrze: ekran poziomy - następny projekt wystaje z prawej i cały jest przyciskiem, powrót to strzałka
-  // na lewym marginesie; telefon i tablet pionowo - strzałki z nazwą następnego pod kadrem (styles.css: .cs__go)
-  const arrow = d => `<span class="cs__arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="${d < 0 ? 'M14 8H2M7 3L2 8l5 5' : 'M2 8h12M9 3l5 5-5 5'}"/></svg></span>`;
-  const go = i => {
-    if (n < 2) return '';
-    const p = (i - 1 + n) % n, x = (i + 1) % n, name = k => slides[k].short ?? '';
-    return `
-            <div class="cs__go">
-              <button type="button" class="cs__step cs__step--prev" data-case-step="-1" aria-label="${esc(`${prev}: ${name(p)} (${p + 1} / ${n})`)}">${arrow(-1)}</button>
-              <button type="button" class="cs__step cs__step--next" data-case-step="1" aria-label="${esc(`${next}: ${name(x)} (${x + 1} / ${n})`)}"><span class="cs__label"><span class="t-meta">${esc(next)} ${x + 1} / ${n}</span><span>${esc(name(x))}</span></span>${arrow(1)}</button>
-            </div>`;
-  };
+  const bars = i => (n < 2 ? '' : `
+            <div class="pj__steps" role="group" aria-label="${esc(t.ui.steps)}">${slides.map((x, k) => `<button type="button" data-case-to="${k}" aria-label="${esc(`${k + 1} / ${n} ${x.short ?? ''}`.trim())}"${k === i ? ' aria-current="true"' : ''}></button>`).join('')}</div>`);
   const items = slides.map((s, i) => `
-        <article class="pj cs__slide" data-case="${esc(s.id)}" aria-roledescription="slide" aria-label="${i + 1} / ${n}"${i ? ' inert' : ''}>
-          <div class="pj__media">${s.media}${go(i)}
+        <article class="pj cs__slide${i ? '' : ' is-current'}" data-case="${esc(s.id)}" aria-roledescription="slide" aria-label="${i + 1} / ${n}"${i ? ' inert' : ''}>
+          <div class="pj__media">${s.media}${bars(i)}
           </div>
           <div class="pj__info">${s.info}
           </div>
         </article>`).join('');
   const bar = `
-      <img class="sygnet sheet__sygnet mono" src="${esc(icon)}" width="20" height="20" alt="">
+${icon ? `
+      <img class="sygnet sheet__sygnet mono" src="${esc(icon)}" width="20" height="20" alt="">` : ''}
       <span class="t-meta sheet__no" data-case-no aria-live="polite">1 / ${n}</span>
       <span class="t-meta sheet__year" id="${id}-title">${esc(label)}</span>`;
   const body = `
@@ -636,7 +615,7 @@ function caseSheets(c, t) {
             </dl>`,
     };
   });
-  return carousel({ id: 'cases', cls: 'sheet--case', icon: cs.icon, label: `${tc.title} · ${tc.type}`, prev: u.prev, next: u.next, slides, t });
+  return carousel({ id: 'cases', cls: 'sheet--case', icon: cs.icon, label: `${tc.title} · ${tc.type}`, slides, t });
 }
 
 // 3D & Motion (#motion, shared.motion.items - kolejność tablicy = kolejność): ten sam pas co Case studies, każda
@@ -655,7 +634,7 @@ function motionPanel(c, t) {
     const note = /^([^:]+):\s*(.+)$/.exec(tx.note ?? '');   // „nagranie: Pexels (…)” → wiersz „nagranie” | „Pexels (…)”
     const frame = (v, cls) => `
             <figure class="sheet__video sheet__video--4x5 media mo__frame${v.w > v.h ? ' mo__frame--wide' : ''}${cls}" style="--ratio:4 / 5; --ar:.8">
-              <video data-src="${esc(v.src)}"${v.av1 ? ` data-av1="${esc(v.av1)}"` : ''} poster="${esc(v.poster)}" width="${v.w}" height="${v.h}" muted loop playsinline preload="none" aria-label="${esc(tx.alt)}"></video>
+              <video data-src="${esc(v.src)}"${v.av1 ? ` data-av1="${esc(v.av1)}"` : ''} poster="${esc(v.poster)}" width="${v.w}" height="${v.h}" muted playsinline preload="none" aria-label="${esc(tx.alt)}"></video>
             </figure>`;
     return {
       id: it.id,
@@ -668,7 +647,7 @@ function motionPanel(c, t) {
             </dl>`,
     };
   });
-  return carousel({ id: m.id, cls: 'sheet--motion', icon: m.icon, label: `${tm.title} · ${t.ui.motionType}`, prev: tm.prev, next: tm.next, slides, t });
+  return carousel({ id: m.id, cls: 'sheet--motion', label: `${tm.title} · ${t.ui.motionType}`, slides, t });
 }
 
 // Panel projektu z orbity (#orbita): ten sam układ co panele projektów - po lewej kadr 4:5 na wideo
@@ -737,7 +716,8 @@ function tools(c, t) {
           <span class="plugin__features">${P.features.map(f => `<span class="plugin__feature t-meta">${esc(f)}</span>`).join('')}</span>
           <span class="plugin__state t-meta">${esc(P.href ? `${P.open} →` : P.soon)}</span>
         </span>
-      </${tag}>`;
+      </${tag}>
+      <p class="tools__also t-text"><span class="t-muted">${esc(T.also)}</span> ${T.links.map(([l, h]) => `<a class="link-u" href="${esc(h)}">${esc(l)} →</a>`).join('')}</p>`;
   return sheet({ id: 'narzedzia', cls: 'sheet--tools', bar, body, t });
 }
 
@@ -879,7 +859,7 @@ function process(t) {
       <ol>${P.steps.map((st, i) => `
       <li class="process__step">
         <p class="process__head"><span class="process__no t-meta">${num(i)}</span><span class="process__name">${esc(st.title)}</span></p>
-        <p class="process__text t-text t-muted">${esc(st.text)}</p>
+        <p class="process__text t-text t-muted">${tie(esc(st.text))}</p>
         <p class="process__result t-meta">${esc(P.get)} <span>${esc(st.result)}</span></p>
       </li>`).join('')}
       </ol>
@@ -1002,7 +982,8 @@ function agent(c, t) {
         <div class="agent-faq__list">${g.faq.map(f => `
           <details class="agent-faq__item">
             <summary>${esc(f.q)}</summary>
-            <p class="t-text t-muted">${esc(f.a)}</p>
+            <p class="t-text t-muted">${esc(f.a)}</p>${f.links ? `
+            <p class="agent-faq__links">${f.links.map(([label, href]) => `<a class="link-u" href="${esc(href)}">${esc(label)} →</a>`).join('')}</p>` : ''}
             <button class="link-u agent-faq__ask" type="button" data-ask="${esc(f.q)}">${esc(g.faqAsk)} →</button>
           </details>`).join('')}
         </div>
@@ -1041,7 +1022,7 @@ export function renderMeta(content, lang) {
     site && `<meta property="og:url" content="${esc(page(lang))}">`,
     `<meta property="og:title" content="${esc(m.title)}">`,
     `<meta property="og:description" content="${esc(m.description)}">`,
-    `<meta property="og:image" content="${esc(abs('assets/og.jpg'))}">`,
+    `<meta property="og:image" content="${esc(abs(`assets/og-${lang}.jpg`))}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${esc(c.name)} - ${esc(m.description)}">`,
@@ -1066,7 +1047,7 @@ function personLd(content, lang, site) {
     jobTitle: clean(t.hero.role),
     description: clean(t.hero.line),
     email: `mailto:${t.email}`,
-    ...(site && { url: `${site}/`, image: `${site}/assets/og.jpg` }),
+    ...(site && { url: `${site}/`, image: `${site}/assets/og-${lang}.jpg` }),
     ...(sameAs.length && { sameAs }),
   };
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;

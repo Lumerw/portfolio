@@ -1,23 +1,14 @@
-// Zarys sfery do PDF-ów (portfolio, CV) - ta sama siatka co na stronie. Style kreski: klasy .sphere / .ring / .rim w CSS PDF-a.
-/* Sfera jak na stronie: 6 południków + 5 równoleżników (równik mocniej), rzut prostokątny z pochyleniem. */
-export function sphere(r, style) {
-  const tilt = -14 * Math.PI / 180, turn = 18 * Math.PI / 180;
-  const proj = ([x, y, z]) => {
-    const x1 = x * Math.cos(turn) + z * Math.sin(turn), z1 = -x * Math.sin(turn) + z * Math.cos(turn);
-    const y2 = y * Math.cos(tilt) - z1 * Math.sin(tilt);
-    return [x1 * r, -y2 * r];
-  };
-  const path = f => {
-    const pts = Array.from({ length: 121 }, (_, k) => proj(f((k / 120) * Math.PI * 2)));
-    return `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
-  };
-  const meridians = [0, 30, 60, 90, 120, 150].map(d => {
-    const L = d * Math.PI / 180;
-    return `<path class="ring" d="${path(t => [Math.sin(t) * Math.cos(L), Math.cos(t), Math.sin(t) * Math.sin(L)])}"/>`;
-  });
-  const parallels = [-60, -30, 0, 30, 60].map(d => {
-    const P = d * Math.PI / 180;
-    return `<path class="ring${d === 0 ? ' ring--eq' : ''}" d="${path(t => [Math.cos(P) * Math.cos(t), Math.sin(P), Math.cos(P) * Math.sin(t)])}"/>`;
-  });
-  return `<svg class="sphere" viewBox="${-r} ${-r} ${2 * r} ${2 * r}" style="${style};width:${2 * r}px;height:${2 * r}px" aria-hidden="true"><circle class="rim" r="${r}"/>${meridians.join('')}${parallels.join('')}</svg>`;
+// Kula z kropek do PDF-ów (portfolio, CV) - ta sama co na stronie (points.js): spirala w równych odstępach, z przodu
+// kropki większe i ciemniejsze, przez środek pasek światła (light.js). Kolor kropek = kolor tekstu (tryb ciemny też).
+import { hue } from '../light.js';
+
+export function sphere(r, style, { n = Math.round(r * r / 170), light = [.74, .13] } = {}) {
+  const rx = -14 * Math.PI / 180, ry = 18 * Math.PI / 180, u = r / 420;
+  const dots = Array.from({ length: n }, (_, i) => {
+    const y = -1 + 2 * (i + .5) / n, q = Math.sqrt(1 - y * y), g = i * Math.PI * (3 - Math.sqrt(5)), x = Math.cos(g) * q, z = Math.sin(g) * q;
+    const x1 = x * Math.cos(ry) + z * Math.sin(ry), z1 = -x * Math.sin(ry) + z * Math.cos(ry), y2 = y * Math.cos(rx) - z1 * Math.sin(rx), z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
+    const f = (z2 + 1) / 2, d = (i / n - light[0]) / light[1], lit = d > 0 && d < 1;
+    return `<circle cx="${(x1 * r).toFixed(1)}" cy="${(y2 * r).toFixed(1)}" r="${((1.1 + 1.3 * f) * Math.sqrt(u)).toFixed(2)}" fill="${lit ? `rgb(${hue(d).map(Math.round)})` : 'currentColor'}" fill-opacity="${Math.min(1, .14 + .56 * f * f + (lit ? .2 : 0)).toFixed(2)}"/>`;
+  }).join('');
+  return `<svg class="sphere" viewBox="${-r} ${-r} ${2 * r} ${2 * r}" style="${style};width:${2 * r}px;height:${2 * r}px" aria-hidden="true">${dots}</svg>`;
 }

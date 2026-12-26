@@ -6,7 +6,7 @@
   --ink-2: #6E6E6A;
   --ink-3: #73736E;
   --hair: rgba(17, 17, 17, .14);
-  --rainbow: conic-gradient(#FF5F6D, #FFB36B, #F4F06A, #5EE6A0, #4FC3F7, #7C6CFF, #F06CFF, #FF5F6D);
+  --rainbow: conic-gradient(#F06CFF, #FF4D6D, #FF9F43, #F2D64B, #6FDD8B, #35D0D6, #4FA3FF, #7C6CFF, #F06CFF);
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --m: 72px;
   --k: 1.4;
@@ -33,19 +33,16 @@ b { font-weight: 500; }
   flex-direction: column;
 }
 
-/* Sfera: kreska 1 px, prawy górny róg */
+/* Kula z kropek (sphere-svg.mjs), przycięta krawędzią strony */
 .sphere { position: absolute; pointer-events: none; color: var(--ink); }
-.sphere path, .sphere circle { fill: none; stroke: currentColor; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-.sphere .ring { opacity: .12; }
-.sphere .ring--eq { opacity: .22; }
-.sphere .rim { opacity: .2; }
+.kern { letter-spacing: .025em; }   /* para „ry” (który), jak na stronie */
 
 
-/* Wielkości tekstu (4 + znacznik): --fs-xl 40 hasło · --fs-l 22 imię, zdanie · --fs-m 18 treść, przyciski · --fs-s 15 opisy, daty, adres */
-:root { --fs-xl: 40px; --fs-l: 22px; --fs-m: 18px; --fs-s: 15px; }
+/* Wielkości tekstu (4 + znacznik): --fs-xl 76 hasło · --fs-l 22 imię, zdanie · --fs-m 18 treść, przyciski · --fs-s 15 opisy, daty, adres */
+:root { --fs-xl: 76px; --fs-l: 22px; --fs-m: 18px; --fs-s: 15px; }
 
 /* Awatar z adresem strony i imieniem obok, hasło i zdanie - jak hero na stronie */
-.intro { position: relative; z-index: 1; max-width: 760px; margin-top: auto; }   /* intro + wiersze wyśrodkowane w pionie nad stopką */
+.intro { position: relative; z-index: 1; margin-top: auto; }   /* intro + wiersze wyśrodkowane w pionie nad stopką */
 .who { display: flex; align-items: center; gap: 22px; }
 .site { font-size: var(--fs-s); color: var(--ink-3); }
 .site a { border-bottom: 1px solid var(--hair); }
@@ -53,14 +50,14 @@ b { font-weight: 500; }
 .avatar::before,
 .avatar::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; background: var(--rainbow); }
 .avatar::before { inset: calc(-2px * var(--k)); }
-.avatar::after { inset: calc(-3px * var(--k)); filter: blur(calc(10px * var(--k))); opacity: .75; }
+.avatar::after { inset: calc(-3px * var(--k)); filter: blur(calc(8px * var(--k))); opacity: .6; }
 .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff; }
 .name { margin-top: 4px; font-size: var(--fs-l); line-height: 1.3; }
-.title { margin-top: 40px; font-size: var(--fs-xl); line-height: 1.2; font-weight: 500; letter-spacing: -.01em; }
-.line { margin-top: 12px; font-size: var(--fs-l); line-height: 1.35; color: var(--ink-2); }
+.title { margin-top: 36px; font-size: var(--fs-xl); line-height: 1.05; font-weight: 500; letter-spacing: -.012em; }
+.line { margin-top: 18px; font-size: var(--fs-l); line-height: 1.35; color: var(--ink-2); }
 
 /* Wiersze z cienką linią - jak opis projektu w panelu */
-.rows { position: relative; z-index: 1; margin-top: 64px; margin-bottom: auto; border-top: 1px solid var(--hair); font-size: var(--fs-m); line-height: 1.5; }
+.rows { position: relative; z-index: 1; margin-top: 52px; margin-bottom: auto; border-top: 1px solid var(--hair); font-size: var(--fs-m); line-height: 1.5; }
 .row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; padding-block: 21px; border-bottom: 1px solid var(--hair); }
 .row dt { color: var(--ink-3); font-size: var(--fs-s); padding-top: 2px; }
 .list li { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; }

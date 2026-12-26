@@ -1,9 +1,9 @@
 // Uniwersalne CV na jedną stronę 1080 × 1080, w designie strony i PDF portfolio, z klikalnymi linkami.
 //   npm run cv  →  private/Wojciech-Lumer-CV-PL.pdf, private/Wojciech-Lumer-CV-EN.pdf
 // Folder private/ jest w .gitignore - CV nie trafia do publicznego repozytorium ani na stronę.
-// Układ (4 wielkości tekstu: 40 hasło, 22 imię i zdanie, 18 treść, 15 opisy + znacznik beta): awatar z tęczową obwódką, obok adres strony i imię · hasło z hero, pod nim skrócone zdanie (pl/en.cv.line) · wiersze z cienką linią:
+// Układ (4 wielkości tekstu: 76 hasło, 22 imię i zdanie, 18 treść, 15 opisy + znacznik beta): awatar z tęczową obwódką, obok adres strony i imię · hasło z hero, pod nim skrócone zdanie (pl/en.cv.line) · wiersze z cienką linią:
 // doświadczenie (3 wiersze z klikalnymi logo firm, pl/en.cv.jobs), kompetencje, wykształcenie i języki (gdy uzupełnione), „współpracowałem z”
-// (logo firm spoza doświadczenia, bez freshly, plus CV_EXTRA_CLIENTS; jeden kolor, ostatnie wygasa gradientem w prawo) · kontakt (mail, kalendarz na stronie, profile). Zarys sfery w prawym górnym rogu, przycięty krawędzią.
+// (logo firm spoza doświadczenia, bez freshly, plus CV_EXTRA_CLIENTS; jeden kolor, ostatnie wygasa gradientem w prawo) · kontakt (mail, kalendarz na stronie, profile). Kula z kropek w prawym górnym rogu, przycięty krawędzią.
 // Treść z content.js (pl/en.about, pl/en.cv, shared.clients); placeholdery w [nawiasach] są pomijane.
 import { chromium } from 'playwright';
 import { mkdir, readFile, stat } from 'node:fs/promises';
@@ -13,6 +13,7 @@ import { serve } from './serve.mjs';
 import { setMeta } from './pdf-meta.mjs';
 import { typo } from './typo.mjs';
 import { sphere } from './sphere-svg.mjs';
+import { fontCss, thicken } from './fonts.mjs';
 import { content } from '../content.js';
 import { clean } from '../render.js';
 
@@ -37,8 +38,8 @@ const icon = {
   calendar: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M5 9h1.5M7.25 9h1.5M9.5 9H11M5 11h1.5M7.25 11h1.5"/></svg>',
 };
 
-function cv(lang) {
-  const c = content.shared, t = content[lang], V = t.cv, U = t.ui;
+function cv(lang, over = {}) {
+  const c = content.shared, t = content[lang], V = { ...t.cv, ...over }, U = t.ui;
   const site = c.siteUrl.replace(/\/$/, '');
   const cal = c.booking?.calUsername ? `${site}/${lang === 'en' ? 'en/' : ''}#rozmowa` : c.calendly;
   const linkedin = c.links.find(l => l.label === 'LinkedIn')?.href;
@@ -64,11 +65,11 @@ function cv(lang) {
 <meta charset="utf-8">
 <base href="http://localhost:${PORT}/">
 <title>${esc(c.name)} - CV</title>
-<link rel="stylesheet" href="tools/cv.css">
+<link rel="stylesheet" href="tools/cv.css">${fontCss}
 </head>
 <body>
   <main class="page">
-    ${sphere(420, `left:${SIZE - 460}px;top:-560px`)}
+    ${sphere(420, `left:${SIZE - 400}px;top:-590px`)}
     <section class="intro">
       <div class="who">
         <div class="avatar"><img src="${esc(c.avatar.photo)}" alt=""></div>
@@ -77,7 +78,7 @@ function cv(lang) {
           <p class="name">${linkedin ? `<a href="${esc(linkedin)}">${esc(c.name)}</a>` : esc(c.name)}</p>
         </div>
       </div>
-      <h1 class="title">${esc(t.hero.title)}</h1>
+      <h1 class="title">${esc(t.hero.title).replace(/r(?=y)/g, '<span class="kern">r</span>')}</h1>
       <p class="line">${(V.line ?? [t.hero.line]).map(esc).join('<br>')}</p>
     </section>
     <dl class="rows">
@@ -103,21 +104,24 @@ await mkdir(out, { recursive: true });
 const server = await serve(PORT);
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 let failed = false;
-for (const lang of ['pl', 'en']) {
+// Warianty pod konkretne oferty: private/cv-warianty.json - [{ file, lang, line, skillsList }], reszta z content.js
+const extra = await readFile(join(out, 'cv-warianty.json'), 'utf8').then(JSON.parse).catch(() => []);
+for (const { lang, file: fileName = content[lang].cv.file, ...over } of [{ lang: 'pl' }, { lang: 'en' }, ...extra]) {
   const page = await browser.newPage({ viewport: { width: SIZE, height: SIZE } });
-  await page.route(`http://localhost:${PORT}/__cv.html`, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: typo(cv(lang)) }));
+  await page.route(`http://localhost:${PORT}/__cv.html`, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: typo(cv(lang, over)) }));
   await page.goto(`http://localhost:${PORT}/__cv.html`, { waitUntil: 'networkidle' });
   await page.evaluate(async () => {
     await Promise.all([...document.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
     await document.fonts.ready;
   });
+  await thicken(page);
   // ile pikseli treść wychodzi poza stronę (dół stopki, prawa krawędź)
-  const over = await page.evaluate(S => {
+  const px = await page.evaluate(S => {
     const els = [...document.querySelectorAll('.intro, .rows, .foot')];
     return Math.max(0, ...els.map(el => { const r = el.getBoundingClientRect(); return Math.max(r.bottom - (S - 64), r.right - S); }));
   }, SIZE);
-  if (process.env.CV_PNG) await page.screenshot({ path: join(process.env.CV_PNG, `cv-${lang}.png`) });
-  const file = join(out, content[lang].cv.file);
+  if (process.env.CV_PNG) await page.screenshot({ path: join(process.env.CV_PNG, `${fileName}.png`) });
+  const file = join(out, fileName);
   await page.pdf({ path: file, preferCSSPageSize: true, printBackground: true, tagged: true });
   await page.close();
   await setMeta(file, { lang, title: `${content.shared.name} - CV` });   // autor, temat, słowa kluczowe (ATS)
@@ -125,9 +129,9 @@ for (const lang of ['pl', 'en']) {
   const pages = (raw.match(/\/Type\s*\/Page(?!s)/g) || []).length;
   const uris = (raw.match(/\/URI\s*\(/g) || []).length;
   const { size } = await stat(file);
-  const ok = pages === 1 && over < .5;
+  const ok = pages === 1 && px < .5;
   if (!ok) failed = true;
-  console.log(`${ok ? '✓' : '✗'} private/${content[lang].cv.file}: ${pages} str. · ${uris} linków · ${(size / 1024).toFixed(0)} kB${over >= .5 ? ` · poza kadrem +${Math.ceil(over)} px` : ''}`);
+  console.log(`${ok ? '✓' : '✗'} private/${fileName}: ${pages} str. · ${uris} linków · ${(size / 1024).toFixed(0)} kB${px >= .5 ? ` · poza kadrem +${Math.ceil(px)} px` : ''}`);
 }
 await browser.close();
 server.close();

@@ -303,18 +303,14 @@ export const shared = {
   // assets/motion/sphere/<id>.mp4 + .webp, build-previews.mjs). stills: sekundy klatek do PDF (private/motion/).
   motion: {
     id: 'motion',
-    icon: 'assets/icons/3d.svg?v=4',
     sphereLogo: { src: 'assets/motion/3d-word.svg', w: 136, h: 92, size: .5 },   // napis „3D” (Helvetica Bold w krzywych, z przezroczystym marginesem)
     // logo przy narzędziach w panelu (Simple Icons, CC0): klucz = początek nazwy z items[].tools; bez logo - sama nazwa.
     // Cycles to silnik renderujący Blendera i nie ma własnego znaku, stąd „Blender (Cycles)”
     toolLogos: { 'Unreal Engine': 'assets/logos/unreal-engine.svg', Blender: 'assets/logos/blender.svg' },
     items: [
-      // av1: lżejsza wersja (H.264 z src - zapas); formats: osobny kadr na tablet pionowo (3x5), 4:5 na resztę ekranów, także telefon;
+      // av1: lżejsza wersja (H.264 z src - zapas);
       // wide: 16:9 tylko dla build-previews.mjs (klatki do PDF i klip na sferę) - strona go nie pobiera
-      { id: 'nightspot', src: 'assets/motion/nightspot2-4x5.mp4', av1: 'assets/motion/nightspot2-4x5-av1.mp4', poster: 'assets/motion/nightspot2-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/nightspot2-16x9.mp4', stills: [2, 3.8, 6, 10], sphere: [3.5, 4], sphereV: 2, pdf: 'private/motion/nightspot2-16x9-3.8.jpg', tools: ['Unreal Engine 5', 'Blender'],
-        formats: {
-          '3x5': { src: 'assets/motion/nightspot2-3x5.mp4', av1: 'assets/motion/nightspot2-3x5-av1.mp4', poster: 'assets/motion/nightspot2-3x5.webp', w: 1080, h: 1800 },
-        } },
+      { id: 'nightspot', src: 'assets/motion/nightspot2-4x5.mp4', av1: 'assets/motion/nightspot2-4x5-av1.mp4', poster: 'assets/motion/nightspot2-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/nightspot2-16x9.mp4', stills: [2, 3.8, 6, 10], sphere: [3.5, 4], sphereV: 2, pdf: 'private/motion/nightspot2-16x9-3.8.jpg', tools: ['Unreal Engine 5', 'Blender'], },
       // smok: z oryginału 9:16 (1080 × 1920) przycięty do kadru panelu 4:5 - bez czarnych pasów; kadr jedzie w górę za smokiem
       { id: 'smok', src: 'assets/motion/smok-4x5.mp4', av1: 'assets/motion/smok-4x5-av1.mp4', poster: 'assets/motion/smok-4x5.webp', w: 1080, h: 1350, stills: [1.7, 4, 8, 11], sphere: [1.5, 4], sphereV: 2, pdf: 'private/motion/smok-9x16-2.4.jpg', tools: ['Blender'] },
       // reactor: całe nagranie 16:9 w kadrze 4:5, góra i dół to rozmyte przedłużenie tła (bez czarnych pasów i bez przycinania)
@@ -390,7 +386,7 @@ export const pl = {
     role: 'AI designer',                                     // podpis przy imieniu nad hasłem
     // szary tekst obok imienia, zmienia się co 3 s (main.js, ROLE_MS); czytnik ekranu czyta całą listę raz
     roles: ['AI Designer', 'Brand Designer', 'Motion & 3D Designer', 'Web Designer', 'Product Designer'],
-    title: 'Design, który działa.',                       // hasło (h1)
+    title: 'Design, który działa',                        // hasło (h1)
     line: 'Od pomysłu, przez ciągłe testowanie, aż do finalnego wdrożenia.',
     // telefon: hasło i zdanie zawsze w dwóch liniach - złamane po tym fragmencie (render.js, mobileBreak)
     breaks: { title: 'Design,', line: 'przez ciągłe testowanie,' },
@@ -687,6 +683,7 @@ export const pl = {
   tools: {
     title: 'Narzędzia',
     line: 'Wszystkie moje narzędzia w jednym miejscu - jako plugin do Figmy.',
+    also: 'Już teraz działają na stronie:', links: [['AI Act checker', '#ai-act'], ['checker kontrastu', '#kontrast']],
     plugin: {
       href: '',
       name: 'lumerw',
@@ -748,9 +745,9 @@ export const pl = {
   // Sekcja „Jak pracuję” (między Portfolio a Rekomendacjami): 3 kroki - nazwa, jedno zdanie, co dostaje klient.
   process: {
     title: 'Jak pracuję',
-    get: 'Dostajesz:',
+    get: 'Efekt:',
     steps: [
-      { title: 'Discovery', text: '30 minut rozmowy, w czasie której ustalimy, jak rozwiązać Twój problem.', result: 'feedback, wycenę i plan' },
+      { title: 'Discovery', text: 'Zaczynam od pytań: jaki jest cel, dla kogo projektujemy i co nas ogranicza.', result: 'jasny brief i plan działania' },
       { title: 'Projektowanie', text: 'Moodboard i projekty zgodne z briefem.', result: 'gotowy design i spójny system' },
       { title: 'Wdrożenie', text: 'Publikuję, mierzę wyniki i poprawiam na podstawie danych.', result: 'w pełni działający design' },
     ],
@@ -791,12 +788,12 @@ export const pl = {
     faqTitle: 'Częste pytania',
     faqAsk: 'zapytaj asystenta',
     faq: [
-      { q: 'Jak wygląda współpraca?', a: 'W trzech krokach: discovery (30 minut rozmowy, w czasie której ustalimy, jak rozwiązać Twój problem), projektowanie (moodboard i projekty zgodne z briefem) i wdrożenie (testowanie kreacji w wybranej technologii). Na końcu dostajesz w pełni działający design.' },
+      { q: 'Jak wygląda współpraca?', a: 'W trzech krokach: discovery (cel, odbiorcy i ograniczenia - efektem jest jasny brief i plan działania), projektowanie (moodboard i projekty zgodne z briefem) i wdrożenie (publikacja, mierzenie wyników i poprawki na podstawie danych). Na końcu jest w pełni działający design.' },
       { q: 'Ile kosztuje projekt?', a: 'To zależy od zakresu. Wycenę i plan dostajesz po pierwszej rozmowie.' },
       { q: 'Czy zajmujesz się też wdrożeniem?', a: 'Tak - projektuję od pomysłu do wdrożenia, żeby powstała działająca rzecz, nie tylko makiety.' },
       { q: 'Jak używasz AI w pracy?', a: 'AI pomaga mi szybko sprawdzić więcej wariantów projektu. Na co dzień pracuję jako AI designer w Promotraffic.' },
       { q: 'Co projektujesz?', a: 'Identyfikacje, strony i produkty cyfrowe. Prowadzę też loom.studio - zautomatyzowane studio projektowe z AI.' },
-      { q: 'Jakie narzędzia AI zbudował Wojciech?', a: 'Sam zbudował z Claude: plugin do Figmy, AI Act checker (sprawdza, czy kreacja wymaga oznaczenia „AI”), checker kontrastu WCAG i asystenta AI tej strony (Claude + Cloudflare Worker). Checkery działają na tej stronie.' },
+      { q: 'Jakie narzędzia AI zbudował Wojciech?', a: 'Sam zbudował z Claude: plugin do Figmy, AI Act checker (sprawdza, czy kreacja wymaga oznaczenia „AI”), checker kontrastu WCAG i asystenta AI tej strony (Claude + Cloudflare Worker). Oba checkery działają na tej stronie.', links: [['AI Act checker', '#ai-act'], ['checker kontrastu', '#kontrast']] },
       { q: 'Jakie ma doświadczenie w reklamie?', a: 'Od 05.2025 jako AI designer w agencji performance marketingowej projektuje kreacje reklamowe z AI pod kampanie Meta i wiele wariantów do testów A/B (Higgsfield, Magnific, Adobe CC, Claude). Reklamy rich media robi w Adtronie. Wcześniej, w latach 2024-2025: Ancy (designer), Youniversity (AI designer) i Depilacja.pl (creative designer).' },
       { q: 'Jak się skontaktować?', a: 'Najszybciej mailem albo przez kalendarz na stronie: rozmowa online, 30 minut.' },
     ],
@@ -899,7 +896,7 @@ export const en = {
   hero: {
     role: 'AI designer',
     roles: ['AI Designer', 'Brand Designer', 'Motion & 3D Designer', 'Web Designer', 'Product Designer'],
-    title: 'Design is how it works.',
+    title: 'Design is how it works',
     line: 'From idea, through continuous testing, all the way to final launch.',
     breaks: { title: 'Design is how', line: 'through continuous testing,' },
   },
@@ -1182,6 +1179,7 @@ export const en = {
   tools: {
     title: 'Tools',
     line: 'All my tools in one place - as a Figma plugin.',
+    also: 'Already working on this site:', links: [['AI Act checker', '#ai-act'], ['contrast checker', '#kontrast']],
     plugin: {
       href: '',
       name: 'lumerw',
@@ -1239,9 +1237,9 @@ export const en = {
 
   process: {
     title: 'How I work',
-    get: 'You get:',
+    get: 'Outcome:',
     steps: [
-      { title: 'Discovery', text: 'A 30-minute call where we figure out how to solve your problem.', result: 'feedback, a quote and a plan' },
+      { title: 'Discovery', text: 'I start with questions: what the goal is, who we are designing for and what limits us.', result: 'a clear brief and an action plan' },
       { title: 'Design', text: 'A moodboard and designs that follow the brief.', result: 'finished design and a consistent system' },
       { title: 'Launch', text: 'I ship, measure the results and iterate on the data.', result: 'a fully working design' },
     ],
@@ -1279,12 +1277,12 @@ export const en = {
     faqTitle: 'FAQ',
     faqAsk: 'ask the assistant',
     faq: [
-      { q: 'What does working together look like?', a: 'Three steps: discovery (a 30-minute call where we figure out how to solve your problem), design (a moodboard and designs that follow the brief) and launch (testing the creative in your chosen technology). You end up with a fully working design.' },
+      { q: 'What does working together look like?', a: 'Three steps: discovery (the goal, the audience and the limits - the outcome is a clear brief and an action plan), design (a moodboard and designs that follow the brief) and launch (shipping, measuring the results and iterating on the data). The outcome is a fully working design.' },
       { q: 'How much does a project cost?', a: 'It depends on the scope. You get a quote and a plan after the first call.' },
       { q: 'Do you also build what you design?', a: 'Yes - I design from idea to launch, so you get a working thing, not just mockups.' },
       { q: 'How do you use AI?', a: 'AI helps me test more design options, faster. Day to day I work as an AI designer at Promotraffic.' },
       { q: 'What do you design?', a: 'Identities, websites and digital products. I also run loom.studio - an automated, AI-driven design studio.' },
-      { q: 'Which AI tools has Wojciech built?', a: 'He built them himself with Claude: a Figma plugin, an AI Act checker (does a creative need an "AI" label?), a WCAG contrast checker and the AI assistant on this site (Claude + Cloudflare Worker). The checkers work right on this site.' },
+      { q: 'Which AI tools has Wojciech built?', a: 'He built them himself with Claude: a Figma plugin, an AI Act checker (does a creative need an "AI" label?), a WCAG contrast checker and the AI assistant on this site (Claude + Cloudflare Worker). The checkers work right on this site.', links: [['AI Act checker', '#ai-act'], ['contrast checker', '#kontrast']] },
       { q: 'What is his advertising experience?', a: 'Since 05.2025 he has worked as an AI designer at a performance marketing agency, designing AI-powered ad creatives for Meta campaigns and many variants for A/B tests (Higgsfield, Magnific, Adobe CC, Claude). He builds rich media ads in Adtron. Before that, in 2024-2025: Ancy (designer), Youniversity (AI designer) and Depilacja.pl (creative designer).' },
       { q: 'How can I get in touch?', a: 'Email is the fastest, or book a call in the calendar on the site: an online call, 30 minutes.' },
     ],

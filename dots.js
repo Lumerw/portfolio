@@ -1,13 +1,13 @@
 // Kropki jak alfabet Braille'a (shared.effects.dots w content.js - false = poprzednia wersja strony).
-//   pulse - pole komórek 2 × 3 spod awatara w prawo: kropki zapalają się i gasną falą, która wychodzi od awatara
-//           (jak puls), z lekkim szumem na każdą kropkę, więc wzór nigdy się nie powtarza. W środku pola te same
-//           kropki (ten sam rozmiar i odstępy) tworzą logo Figmy jak hologram: puls przez nie przepływa, ale w obrysie
-//           logo kropki zapalają się w jego kolorach z przesuwającym się połyskiem - logo stoi, kropki żyją.
+//   pulse - pole komórek spod awatara w prawo: kropki zapalają się i gasną falą, która wychodzi od awatara, a jej
+//           czoło niesie światło strony (light.js).
 //   figma - duże logo Figmy z kropek na planszy pluginu w panelu Narzędzia: stoi, kropki żyją jak puls.
 //   band  - pasek nad czarnym kontaktem (telefon, tablet): ten sam puls na całą szerokość, wygasa w górę.
 // Siatka: w poziomie pary kolumn (jak komórki Braille'a), w pionie rzędy co 6 px bez przerw.
 // Rysuje na <canvas> (ostro na ekranach retina), stoi, gdy element jest poza ekranem albo otwarty jest panel.
 // Bez ruchu w systemie (prefers-reduced-motion) - jedna nieruchoma klatka.
+
+import { hue, BEAT } from './light.js';
 
 const TAU = Math.PI * 2;
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -41,65 +41,37 @@ function figmaDots(ox, oy, u, k) {
   }
   return out;
 }
-// pokrycie kształtem Figmy kwadratu (x0..x1, y0..y1) w jednostkach logo - próbkowanie 6 × 6, do rozmiaru kropki
-function figmaCover(x0, y0, x1, y1) {
-  const hits = new Map();
-  for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) {
-    const c = figmaShape(x0 + (x1 - x0) * (a + 0.5) / 6, y0 + (y1 - y0) * (b + 0.5) / 6);
-    if (c >= 0) hits.set(c, (hits.get(c) ?? 0) + 1);
-  }
-  const [c, n] = [...hits].sort((p, q) => q[1] - p[1])[0] ?? [-1, 0];
-  return { c, cov: n / 36 };
-}
-
-// Pole przy awatarze: komórki Braille'a (2 kolumny × 3 rzędy), dwa rzędy komórek.
+// Pole przy awatarze: te same kropki co na sferze (points.js), pary kolumn jak komórki Braille'a. Z awatara co dwa
+// uderzenia (light.js: BEAT) wychodzi fala, a jej czoło niesie to samo światło, które biegnie po sferze i linii.
 function pulse(canvas) {
-  const STEP = 6, R = 1.6, CELL = 2 * STEP + 6, LOGO_COL = 3;   // logo w 4. i 5. kolumnie komórek - tuż za awatarem
+  const STEP = 6, R = 1.5, CELL = 2 * STEP + 6;
   let g, dots = [];
   const layout = () => {
     g = setup(canvas);
     dots = [];
-    // rzędy co STEP bez przerw (szpara między rzędami komórek wypełniona kolejnym rzędem), w poziomie pary kolumn
-    const cells = Math.floor((g.h + 8) / (3 * STEP + 8)), rows = cells * 4 - 1;
-    const top = (g.h - (rows - 1) * STEP) / 2;
+    const cells = Math.floor((g.h + 8) / (3 * STEP + 8)), rows = cells * 4 - 1, top = (g.h - (rows - 1) * STEP) / 2;
     for (let cx = 0; cx * CELL < g.w; cx++) for (let j = 0; j < rows; j++) for (let i = 0; i < 2; i++) {
       const x = R + 1 + cx * CELL + i * STEP, y = top + j * STEP;
-      const d = { x, y, n: hash(x, y), v: 0, c: -1 };
-      // logo na tej samej siatce: 2 pary kolumn szerokości × wszystkie rzędy (2 × 3 jednostki logo), każda kropka
-      // dostaje kolor kształtu, który pokrywa jej pole, i rozmiar wg pokrycia (zaokrąglenia kół i pigułek)
-      if (cx >= LOGO_COL && cx < LOGO_COL + 2) {
-        const col = (cx - LOGO_COL) * 2 + i, row = j, cols = 4, rws = rows;
-        const f = figmaCover((col / cols) * 2, (row / rws) * 3, ((col + 1) / cols) * 2, ((row + 1) / rws) * 3);
-        if (f.cov >= 0.2) { d.c = f.c; d.cov = 0.45 + 0.55 * f.cov; }
-      }
-      dots.push(d);
+      dots.push({ x, y, n: hash(x, y), v: 0, d: Math.hypot(x, y - g.h / 2) });
     }
   };
   const draw = (t, still) => {
-    const { ctx, w, h } = g;
+    const { ctx, w, h } = g, ink = getComputedStyle(canvas).color, front = (t / (2 * BEAT) % 1) * (w + 90) - 20, lit = [];
     ctx.clearRect(0, 0, w, h);
-    const lit = [];
-    ctx.fillStyle = getComputedStyle(canvas).color;
+    ctx.fillStyle = ink;
     ctx.beginPath();
     for (const d of dots) {
-      // fala od awatara (lewa krawędź, środek wysokości) co ~2,4 s + własny, wolny rytm kropki
-      const dist = Math.hypot(d.x, d.y - h / 2);             // środek awatara = lewa krawędź pola
-      const wave = Math.sin(t / 380 - dist / 9);
-      const own = Math.sin(t / (900 + d.n * 1400) + d.n * TAU);
-      const near = 1 - Math.min(1, (d.x) / g.w);              // gęściej przy awatarze
-      // w logo kropki palą się częściej (kształt stoi), ale puls dalej przez nie przechodzi
-      const on = wave * 0.8 + own * 0.45 + (d.n - 0.5) * 0.5 + near * 0.35 + (d.c >= 0 ? 0.75 : 0) > 0.2 ? 1 : 0;
-      d.v = still ? on : d.v + (on - d.v) * 0.18;      // miękkie zapalanie i gaszenie
-      if (d.c >= 0) lit.push(d); else dot(ctx, d.x, d.y, R * d.v);
+      const wave = Math.sin(t / (BEAT / TAU) - d.d / 9), own = Math.sin(t / (900 + d.n * 1400) + d.n * TAU), near = 1 - Math.min(1, d.x / w);
+      const on = wave * .8 + own * .45 + (d.n - .5) * .5 + near * .35 > .2 ? 1 : 0;
+      d.v = still ? on : d.v + (on - d.v) * .18;      // miękkie zapalanie i gaszenie
+      const f = still ? 0 : Math.max(0, 1 - Math.abs(d.d - front) / 34);
+      if (f > .02 && d.v > .05) lit.push([d, f]); else dot(ctx, d.x, d.y, R * d.v);
     }
     ctx.fill();
-    // hologram: kolor Figmy z połyskiem, który przesuwa się po logo z góry na dół, i lekkim migotaniem kropek
-    for (const d of lit) {
-      if (d.v < 0.05) continue;
-      const scan = 0.5 + 0.5 * Math.sin(t / 520 - d.y / 7), flick = 0.85 + 0.15 * Math.sin(t / (160 + d.n * 240) + d.n * TAU);
-      ctx.globalAlpha = still ? 1 : (0.7 + 0.3 * scan) * flick;
-      ctx.fillStyle = FIGMA[d.c];
-      ctx.beginPath(); dot(ctx, d.x, d.y, R * d.v * d.cov * (still ? 1 : 0.9 + 0.2 * scan)); ctx.fill();
+    for (const [d, f] of lit) {
+      ctx.fillStyle = ink; ctx.globalAlpha = 1 - f; ctx.beginPath(); dot(ctx, d.x, d.y, R * d.v); ctx.fill();
+      ctx.fillStyle = `rgb(${hue((d.d - front + 34) / 68 * .95).map(Math.round)})`;
+      ctx.globalAlpha = f; ctx.beginPath(); dot(ctx, d.x, d.y, R * d.v * (1 + .2 * f)); ctx.fill();
     }
     ctx.globalAlpha = 1;
   };
