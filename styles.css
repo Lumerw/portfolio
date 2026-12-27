@@ -715,12 +715,12 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
 .process__steps ol { display: grid; gap: var(--s-4); }
 .process__step { position: relative; display: grid; gap: 4px; padding-left: var(--s-5); }
 /* kropka na linii, na wysokości nazwy kroku: lekka, po dojściu do kroku czernieje; krok, którego kształt właśnie widać
-   obok (points.js), dostaje cienki pierścień */
+   obok (points.js), dostaje cienki pierścień w kolorach --rainbow, jak awatar */
 .process__step::before, .process__step::after { content: ""; position: absolute; left: 4.5px; top: calc(var(--lh-text, 1.5) * .5em); translate: -50% -50%; border-radius: 50%; transition: background-color var(--t-line) var(--ease), scale .5s var(--ease), opacity .4s var(--ease); }
 .process__step::before { z-index: 1; width: 5px; height: 5px; background: var(--ink-4); box-shadow: 0 0 0 3px var(--paper); }
-.process__step::after { width: 15px; height: 15px; border: 1px solid var(--ink); background: var(--paper); opacity: 0; scale: .4; }
+.process__step::after { width: 17px; height: 17px; background: radial-gradient(closest-side, var(--paper) calc(100% - 2px), transparent calc(100% - 1.5px)), var(--rainbow); opacity: 0; scale: .4; }
 .process__step.is-on::before, .process__step.is-now::before { background: var(--ink); }
-.process__step.is-now::after { opacity: 1; scale: 1; }
+.process__step.is-now::after { opacity: 1; scale: 1; animation: agent-spin 9.6s linear infinite; }
 /* linia od środka pierwszego do środka ostatniego kółka (main.js ustawia --top / --bottom) */
 /* …z tych samych kropek co animacja obok (points.js): co 6 px, przebyty odcinek czarny */
 .process__line { --dots: radial-gradient(circle at center, currentColor .75px, transparent 1.25px) 0 0 / 3px 6px repeat-y; position: absolute; left: 3px; top: var(--top, 12px); bottom: var(--bottom, 12px); width: 3px; background: var(--dots); color: var(--ink-4); }
