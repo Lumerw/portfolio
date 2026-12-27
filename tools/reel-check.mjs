@@ -691,7 +691,7 @@ async function gateGroup(browser) {
   check('Otwarcie panelu zeruje zegar (< 100 ms po 2 klatkach)', !bad3.length && notes3.length > 0, list(bad3.length ? bad3 : notes3));
 }
 
-/* ---------- PL ↔ EN (osobne strony / i /en/): tekst reela ---------- */
+/* ---------- PL ↔ EN (podmiana w miejscu, adresy / i /en/): tekst reela ---------- */
 async function langGroup(browser, content) {
   const ctx = await newCtx(browser, { lang: 'pl' });
   const page = await newPage(ctx, { vw: 1440, vh: 900 }, 'lang');
@@ -710,10 +710,13 @@ async function langGroup(browser, content) {
         label: sheet[0]?.getAttribute('aria-label') ?? null,
       };
     });
-    // Wersje językowe to osobne strony (/ i /en/) - przełącznik przechodzi na drugi adres
+    // Przełącznik podmienia teksty w miejscu (lang.js): adres zmienia się na / albo /en/, ale strona się nie przeładowuje
     const flip = async () => {
-      await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.click('[data-lang-switch]')]);
-      await page.waitForFunction(() => window.__reel && document.querySelector('#teraz .reel'));
+      const next = (await page.evaluate(() => { window.__same = true; return document.documentElement.lang; })) === 'pl' ? 'en' : 'pl';
+      await page.click('[data-lang-switch]');
+      await page.waitForFunction(l => document.documentElement.lang === l && document.querySelector('#teraz .reel'), next, { timeout: 10000 });
+      if (!(await page.evaluate(() => window.__same === true))) bad.push(`→ ${next}: strona się przeładowała`);
+      if (new URL(page.url()).pathname.endsWith('/en/') !== (next === 'en')) bad.push(`→ ${next}: adres ${new URL(page.url()).pathname}`);
       notes.push(`→ ${new URL(page.url()).pathname}`);
     };
     const norm = s => String(s).replace(/\s+/g, ' ').trim();

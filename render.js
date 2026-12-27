@@ -236,6 +236,9 @@ const mobileBreak = (text, after) => {
   return `${esc(text.slice(0, k))} <br class="br-m">${esc(text.slice(k).trimStart())}`;
 };
 
+// Hasło (hero i bio - to samo, więc przy otwarciu bio stoi w miejscu)
+const heading = t => mobileBreak(t.hero.title, t.hero.breaks?.title).replace(/r(?=y)/g, '<span class="kern">r</span>');
+
 // Rola obok imienia (pl/en.hero.roles): szary tekst, który main.js zmienia co 1,5 s. Bez JS i przy ograniczonym
 // ruchu stoi pierwsza wersja. Czytnik ekranu dostaje całą listę raz (visually-hidden), zmiany są aria-hidden.
 function roles(t) {
@@ -262,19 +265,51 @@ function hero(c, t) {
   return `
   <section id="start" class="hero" aria-labelledby="hero-title">
     <div class="hero__top">${avatar(c, t)}
-      <a class="hero__icons${c.effects?.dots ? ' hero__icons--dots' : ''}" href="#narzedzia" aria-haspopup="dialog" aria-label="${esc(t.ui.tools)}">${field}
+      <a class="hero__icons${c.effects?.dots ? ' hero__icons--dots' : ''}" href="#bio" aria-label="${esc(t.bio.open)}" data-open="${esc(t.bio.open)}">${field}
       </a>
     </div>
     <p class="hero__name"><span ${reveal(0)}>${liHref !== '#'
       ? `<a class="hero__li" href="${esc(liHref)}" target="_blank" rel="me noopener">${esc(c.name)} ${liIcon}<span class="visually-hidden"> - ${esc(t.ui.linkedin)}</span></a>`
       : esc(c.name)}${roles(t)}</span></p>
-    <h1 id="hero-title" class="t-name hero__title"><span ${reveal(1)}>${mobileBreak(t.hero.title, t.hero.breaks?.title).replace(/r(?=y)/g, '<span class="kern">r</span>')}</span></h1>
+    <h1 id="hero-title" class="t-name hero__title"><span ${reveal(1)}>${heading(t)}</span></h1>
     <p class="hero__line t-text t-muted"><span ${reveal(2)}>${mobileBreak(t.hero.line, t.hero.breaks?.line)}</span></p>
     <div class="hero__row">
       <p class="hero__cta"><span ${reveal(3)}><a class="button button--primary" href="#kontakt">${esc(t.ui.contactCta)}</a></span></p>${clients(c, t)}
     </div>
     <p class="hero__year t-meta print-only">${esc(c.year)}</p>
   </section>`;
+}
+
+// Bio (#bio, bio.js): pierwszy ekran w wersji „o mnie” - po lewej staż i liczby, po prawej wiersze jak w opisie projektu.
+// W <template>, więc nie liczy się do budżetu DOM; wstawiane przy pierwszym otwarciu.
+function bio(c, t) {
+  const b = t.bio, A = c.pdfAbout;
+  const row = (label, value) => `
+          <div class="pj__row"><dt class="t-meta">${esc(label)}</dt><dd>${value}</dd></div>`;
+  return `
+<template id="bio-tpl">
+  <section class="bio" aria-labelledby="bio-title" data-back="${esc(b.back)}" hidden>
+    <div class="bio__in wrap">
+      <div class="bio__left">
+        <p class="hero__name">${esc(c.name)} <span class="hero__role">${esc(t.hero.roles[0])}</span></p>
+        <h2 id="bio-title" class="t-name hero__title bio__title" tabindex="-1">${heading(t)}</h2>
+        <p class="hero__line t-text t-muted">${tie(esc(b.lead))}</p>
+        <ul class="bio__stats">${b.stats.map(([n, l]) => `
+          <li><span class="visually-hidden">${esc(n)} </span><canvas class="dots bio__num" style="--n:${[...n].length}" data-dots="number" data-text="${esc(n)}" aria-hidden="true"></canvas><span class="t-meta">${tie(esc(l))}</span></li>`).join('')}
+        </ul>
+        <div class="hero__row bio__nav">
+          <p class="hero__cta"><a class="button button--primary" href="#kontakt">${esc(t.ui.contactCta)}</a></p>${clients(c, t).replaceAll('clients-title', 'bio-clients-title')}
+        </div>
+      </div>
+      <dl class="bio__rows pj__rows">${row(b.experience, `<ul class="bio__list">${t.about.experience.map(x => `
+            <li><span class="t-meta">${esc(x.year)}</span><span>${esc(x.place)}</span><span class="t-muted">${esc(x.role)}</span></li>`).join('')}
+          </ul>`)}${row(b.projects, `<ul class="bio__list bio__list--two">${c.projects.map(p => `
+            <li><a class="link-u" href="#${esc(p.id)}">${esc(p.title)}</a><span class="t-muted">${esc(t.projects[p.id].tagline)}</span></li>`).join('')}
+          </ul>`)}${row(b.brands, esc(b.brandList.join(' · ')))}${row(b.certificates, `<span class="bio__certs">${[...A.certificates].sort((x, y) => c.bioCertificates.indexOf(x.name) - c.bioCertificates.indexOf(y.name)).map(x => `<img src="${esc(x.logo)}" style="height:${x.h}px" alt="${esc(x.name)}">`).join('')}</span>`)}${row(b.languages, esc(t.about.languages))}
+      </dl>
+    </div>
+  </section>
+</template>`;
 }
 
 // Sekcja „Portfolio”: 01 archiwum prac (Google Drive), 02 3D & Motion (panel #motion), pod etykietą
@@ -362,7 +397,7 @@ function sphere(c, t) {
   // Pierwsze trzy karty: case studies, 3D & Motion i archiwum prac (Google Drive) - na karcie pierwszy kadr, po najechaniu na
   // wiersz main.js zmienia kadry (data-frames, szybki pokaz). Na miejscu karty - znak: logo Drive / „3D”.
   const flip = (id, frames, logo) => frames?.length ? [{ id, logo, inner: `<img class="sphere__flip" src="${esc(frames[0])}" width="432" height="540" alt="" loading="lazy" decoding="async" data-frames="${esc(JSON.stringify(frames))}">` }] : [];
-  // 3D & Motion: jedno <video>, main.js odtwarza po kolei krótkie klipy z każdej kreacji (bez dźwięku, w ich proporcjach)
+  // 3D & Motion: jedno <video>, main.js odtwarza po kolei krótkie klipy z każdej kreacji (bez dźwięku, 4:5 jak karty projektów)
   // (sphereV: numer wersji klipu w adresie - po podmianie wideo powracający gość nie dostaje starego z pamięci)
   const sph = (it, ext) => `assets/motion/sphere/${it.id}.${ext}${it.sphereV ? `?v=${it.sphereV}` : ''}`;
   const clips = items => `<video class="sphere__flip sphere__flip--video" poster="${esc(sph(items[0], 'webp'))}" muted playsinline preload="none" width="432" height="540" data-clips="${esc(JSON.stringify(items.map(it => sph(it, 'mp4'))))}"></video>`;
@@ -693,33 +728,6 @@ function orbitProject(c, t) {
 const tie = s => s.replace(/(^|\s)([aiouwzAIOUWZ]) /g, '$1$2\u00A0');
 
 // Znak panelu Narzędzia: logo Figmy z pięciu kropek w jej kolorach (te same kropki co plansza pluginu)
-const FIGMA_MINI = `<svg class="symbol sheet__symbol symbol--figma" viewBox="0 0 48 48" aria-hidden="true" focusable="false">${
-  [[16, 8, '#F24E1E'], [32, 8, '#FF7262'], [16, 24, '#A259FF'], [32, 24, '#1ABCFE'], [16, 40, '#0ACF83']]
-    .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" style="fill:${c};stroke:none"/>`).join('')}</svg>`;
-
-// Narzędzia (panel #narzedzia, otwierany kropkami obok awatara): jedna duża plansza pluginu lumerw do Figmy -
-// logo Figmy z kropek (dots.js, data-dots="figma"), opis, funkcje i link (bez linku: „wkrótce”).
-function tools(c, t) {
-  const T = t.tools, P = T.plugin;
-  const bar = `
-      ${FIGMA_MINI}
-      <h2 id="narzedzia-title" class="t-project">${esc(T.title)}</h2>`;
-  const tag = P.href ? 'a' : 'div';
-  const body = `
-      <p class="tools__line t-text t-muted">${tie(esc(T.line))}</p>
-      <${tag} class="plugin${P.href ? '' : ' plugin--soon'}"${P.href ? ` href="${esc(P.href)}" target="_blank" rel="noopener"` : ''}>
-        <canvas class="plugin__logo" data-dots="figma" aria-hidden="true"></canvas>
-        <span class="plugin__body">
-          <span class="plugin__kind t-meta">${esc(P.kind)}</span>
-          <span class="plugin__name">${esc(P.name)}</span>
-          <span class="plugin__text t-muted">${tie(esc(P.text))}</span>
-          <span class="plugin__features">${P.features.map(f => `<span class="plugin__feature t-meta">${esc(f)}</span>`).join('')}</span>
-          <span class="plugin__state t-meta">${esc(P.href ? `${P.open} →` : P.soon)}</span>
-        </span>
-      </${tag}>
-      <p class="tools__also t-text"><span class="t-muted">${esc(T.also)}</span> ${T.links.map(([l, h]) => `<a class="link-u" href="${esc(h)}">${esc(l)} →</a>`).join('')}</p>`;
-  return sheet({ id: 'narzedzia', cls: 'sheet--tools', bar, body, t });
-}
 
 // AI Act checker (panel #ai-act, checker.js): kanały publikacji, pole na pliki, wynik projektu, karty plików.
 // Treść kart (pytania, werdykt, jak oznaczyć, flagi) dokłada checker.js; bez JS - samo pole i opis.
@@ -792,7 +800,7 @@ function generator(c, t) {
         <form class="gen__ai" data-gen="ai">
           <label class="visually-hidden" for="gen-brief">${esc(g.briefLabel)}</label>
           <input id="gen-brief" data-gen="brief" type="text" maxlength="160" placeholder="${esc(g.brief)}" autocomplete="off">
-          <button class="button site-footer__agent gen__me" type="submit"><span class="agent-glow" aria-hidden="true"></span><img class="agent-btn-face" src="${esc(c.avatar.drawing)}" width="256" height="256" alt="" loading="lazy" decoding="async">${esc(g.ai)}</button>
+          <button class="button site-footer__agent gen__me" type="submit"><span class="agent-glow" aria-hidden="true"></span>${esc(g.ai)}</button>
         </form>
         <div class="gen__stage" data-gen-stage role="img" aria-label="${esc(g.title)}"></div>
         <p class="t-meta gen__info"><span data-gen="info"></span> <span class="gen__note" data-gen="note" aria-live="polite"></span></p>
@@ -855,7 +863,7 @@ function process(t) {
   <section id="proces" class="process" aria-labelledby="process-title">
     <h2 id="process-title" class="t-name section-title process__title">${esc(P.title)}</h2>
     <div class="process__steps">
-      <span class="process__line" aria-hidden="true"><span class="process__fill"></span></span>
+      <span class="process__line" aria-hidden="true"><span class="process__fill"></span></span><canvas class="process__rail" data-rail aria-hidden="true"></canvas>
       <ol>${P.steps.map((st, i) => `
       <li class="process__step">
         <p class="process__head"><span class="process__no t-meta">${num(i)}</span><span class="process__name">${esc(st.title)}</span></p>
@@ -931,7 +939,7 @@ function footer(c, t) {
   <div class="site-footer__actions">
     <a class="button button--primary site-footer__button" href="${book ? '#rozmowa' : cal ? esc(cal) : mailHref}"${book ? ' aria-haspopup="dialog"' : cal ? ' target="_blank" rel="noopener"' : ''}>${book || cal ? calendarIcon : ''}${esc(t.ui.contactButton)}</a>
     <span class="contact__label t-meta">${esc(t.contact.rows.agent)}</span>
-    <a class="button site-footer__agent" href="#agent" aria-haspopup="dialog"><span class="agent-glow" aria-hidden="true"></span><img class="agent-btn-face" src="${esc(c.avatar.drawing)}" width="256" height="256" alt="" loading="lazy" decoding="async">${esc(t.ui.askAgent)}</a>
+    <a class="button site-footer__agent" href="#agent" aria-haspopup="dialog"><span class="agent-glow" aria-hidden="true"></span>${esc(t.ui.askAgent)}</a>
   </div>
   <figure class="contact__qr print-only">
     <img src="assets/qr.svg" width="96" height="96" alt="QR - ${esc(c.siteUrl)}">
@@ -998,8 +1006,8 @@ export function render(content, lang) {
 <div class="home wrap">
 <main id="tresc" class="home__main">${hero(c, t)}${work(c, t)}${process(t)}${recommendations(c, t, lang)}
 </main>${footer(c, t)}${sphere(c, t)}${colophon(c, t)}
-</div>
-<div class="sheets">${c.projects.map((p, i) => project(p, i + rowsBeforeProjects(c, t), c, t)).join('')}${orbitProject(c, t)}${caseSheets(c, t)}${motionPanel(c, t)}${tools(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
+</div>${bio(c, t)}
+<div class="sheets">${c.projects.map((p, i) => project(p, i + rowsBeforeProjects(c, t), c, t)).join('')}${orbitProject(c, t)}${caseSheets(c, t)}${motionPanel(c, t)}${checker(c, t)}${contrast(c, t)}${generator(c, t)}${agent(c, t)}${booking(c, t)}
 </div>
 `;
 }

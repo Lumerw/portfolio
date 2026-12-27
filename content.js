@@ -17,6 +17,7 @@ export const shared = {
   drive: 'https://drive.google.com/drive/folders/1oHAvj983Vswnud6h8LEDwE2bzd2_Og__?usp=sharing',
   // PDF portfolio, okładka na dole: wykształcenie, certyfikaty i firmy (tylko PDF; w CV i na stronie bez wykształcenia).
   // Loga przefarbowane w PDF na kolor tekstu; h = wysokość w px przy 16:9 (optycznie równe loga).
+  bioCertificates: ['Google', 'Design Practice', 'Preply'],   // kolejność logo w bio (#bio)
   pdfAbout: {
     education: [
       { logo: 'assets/logos/swps.svg', h: 30, name: 'Uniwersytet SWPS', text: { pl: 'psychologia i informatyka', en: 'Psychology and Computer Science' }, year: { pl: '2026.10 - teraz', en: '2026.10 - now' } },
@@ -201,6 +202,12 @@ export const shared = {
       // Okładka (live.js): papier, trzy figury Bauhausu na środku (fizyka z loom.studio), na dole pas gradientu
       // z hero, z boku pionowe logo, u góry PL / EN (język strony) i znak trybu. perLang: osobna klatka PL i EN.
       live: { perLang: true },
+      // Karuzela w panelu: wideo „Krosno” → plansza HTML (figury na papierze, po 1,5 s papier odsuwa się znad gradientu) →
+      // wideo „Bryła” i od nowa (main.js: STEPS.loom). „Krosno” kończy się tym samym układem figur co początek planszy.
+      clips: [
+        { src: 'assets/loom/krosno-4x5.mp4', w: 1080, h: 1350 },   // H.264 - wersja AV1 wychodziła większa
+        { src: 'assets/loom/bryla-4x5.mp4', av1: 'assets/loom/bryla-4x5-av1.mp4', w: 1080, h: 1350 },
+      ],
       tools: ['Figma', 'Next.js', 'TypeScript', 'Stripe', 'Claude API'],
       // Pierwsza klatka tej grafiki (bez JS / ograniczony ruch): podgląd na stronie głównej i panel. npm run covers
       cover: { card: 'assets/loom/cover-card.webp', '4x5': 'assets/loom/cover-4x5.webp' },
@@ -309,12 +316,12 @@ export const shared = {
     toolLogos: { 'Unreal Engine': 'assets/logos/unreal-engine.svg', Blender: 'assets/logos/blender.svg' },
     items: [
       // av1: lżejsza wersja (H.264 z src - zapas);
-      // wide: 16:9 tylko dla build-previews.mjs (klatki do PDF i klip na sferę) - strona go nie pobiera
-      { id: 'nightspot', src: 'assets/motion/nightspot2-4x5.mp4', av1: 'assets/motion/nightspot2-4x5-av1.mp4', poster: 'assets/motion/nightspot2-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/nightspot2-16x9.mp4', stills: [2, 3.8, 6, 10], sphere: [3.5, 4], sphereV: 2, pdf: 'private/motion/nightspot2-16x9-3.8.jpg', tools: ['Unreal Engine 5', 'Blender'], },
+      // wide: 16:9 tylko dla build-previews.mjs (klatki do PDF) - strona go nie pobiera
+      { id: 'nightspot', src: 'assets/motion/nightspot2-4x5.mp4', av1: 'assets/motion/nightspot2-4x5-av1.mp4', poster: 'assets/motion/nightspot2-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/nightspot2-16x9.mp4', stills: [2, 3.8, 6, 10], sphere: [3.5, 4], sphereV: 3, pdf: 'private/motion/nightspot2-16x9-3.8.jpg', tools: ['Unreal Engine 5', 'Blender'], },
       // smok: z oryginału 9:16 (1080 × 1920) przycięty do kadru panelu 4:5 - bez czarnych pasów; kadr jedzie w górę za smokiem
       { id: 'smok', src: 'assets/motion/smok-4x5.mp4', av1: 'assets/motion/smok-4x5-av1.mp4', poster: 'assets/motion/smok-4x5.webp', w: 1080, h: 1350, stills: [1.7, 4, 8, 11], sphere: [1.5, 4], sphereV: 2, pdf: 'private/motion/smok-9x16-2.4.jpg', tools: ['Blender'] },
       // reactor: całe nagranie 16:9 w kadrze 4:5, góra i dół to rozmyte przedłużenie tła (bez czarnych pasów i bez przycinania)
-      { id: 'reactor', src: 'assets/motion/reactor-4x5.mp4', av1: 'assets/motion/reactor-4x5-av1.mp4', poster: 'assets/motion/reactor-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/reactor-16x9.mp4', stills: [4, 11, 19, 27], sphere: [8, 4], pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender (Cycles)'] },
+      { id: 'reactor', src: 'assets/motion/reactor-4x5.mp4', av1: 'assets/motion/reactor-4x5-av1.mp4', poster: 'assets/motion/reactor-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/reactor-16x9.mp4', stills: [4, 11, 19, 27], sphere: [8, 4], sphereV: 2, pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender (Cycles)'] },
     ],
     // pdf: kadr na stronę „3D & Motion” w PDF (private/, tylko lokalnie); renders - zapas, PDF ich nie używa
     renders: ['reactor-exterior', 'reactor-cutaway', 'reactor-fieldlines', 'smok-full', 'smok-head', 'reactor-electrons'],
@@ -431,6 +438,7 @@ export const pl = {
       },
     },
     loom: {
+      clips: ['Trzy figury Bauhausu rozpadają się na nitki, tkają kolorowy splot i wracają do kwadratu, koła i trójkąta', 'Jedna bryła, która z każdej strony jest inną figurą: kwadratem, kołem i trójkątem, a potem układa się w siatkę'],
       meta: ['identyfikacja', 'strona', 'wdrożenie'], // [potwierdź] - zakres w jednej linii panelu
       tagline: 'Zautomatyzowane studio projektowe z AI', // krótki opis pod podglądem
       lead: 'Projektowanie wspierane przez AI i automatyzacje. Klient ma własny panel z tablicą zadań, statusami i plikami w jednym miejscu.',
@@ -524,6 +532,15 @@ export const pl = {
       smok: { short: 'Smok', title: 'FOOH: smok wokół Pałacu Kultury', role: 'koncepcja, model i animacja smoka, wpasowanie w nagranie z drona', note: 'nagranie: Pexels (MART PRODUCTION)', alt: 'Czerwony smok z bloków owija się wokół Pałacu Kultury i Nauki' },
       reactor: { short: 'Field Reactor', title: 'Field Reactor - wizualizacja patentu', role: 'model 3D, fizyka pola magnetycznego, animacja', alt: 'Przekrój urządzenia Field Reactor z liniami pola' },
     },
+  },
+  // Bio zamiast pierwszego ekranu (#bio, kropki obok awatara; bio.js). Doświadczenie z about.experience, projekty
+  // z projects, certyfikaty z shared.pdfAbout. stats: liczba z kropek (dots.js, znaki 0-9 + %) i podpis.
+  bio: {
+    open: 'Bio - kim jestem i co robię', back: 'wróć',
+    lead: 'Łączę identyfikację, strony i ruch z AI i kodem. Na co dzień projektuję kreacje reklamowe i buduję własne produkty.',
+    stats: [['+23%', 'wzrost u klientów'], ['50+', 'firm, z którymi współpracowałem'], ['5+', 'lat na rynku']],   // [potwierdź] czego dotyczy +23%
+    experience: 'Doświadczenie', projects: 'Projekty', brands: 'Dla marek', certificates: 'Certyfikaty', languages: 'Języki',
+    brandList: ['Flügger', 'Kia', 'Pet Republic', 'Brainer', 'VanityStyle'],
   },
   about: {
     title: 'O mnie',
@@ -675,23 +692,6 @@ export const pl = {
       bgDarker: 'przyciemnione', bgLighter: 'rozjaśnione',
       plate: 'Tło pod tekstem (przycisk, etykieta) {dir} do {hex}.',
       none: 'Nie trzeba nic zmieniać.',
-    },
-  },
-  // Narzędzia (panel #narzedzia, otwierany kropkami obok awatara): jedna plansza - plugin lumerw do Figmy.
-  // plugin.href - link do pluginu w Figma Community; pusty = plansza „wkrótce” (bez linku). Wcześniejsze narzędzia
-  // strony (#generator, #ai-act, #kontrast) działają dalej pod swoimi adresami, ich funkcje są też w pluginie.
-  tools: {
-    title: 'Narzędzia',
-    line: 'Wszystkie moje narzędzia w jednym miejscu - jako plugin do Figmy.',
-    also: 'Już teraz działają na stronie:', links: [['AI Act checker', '#ai-act'], ['checker kontrastu', '#kontrast']],
-    plugin: {
-      href: '',
-      name: 'lumerw',
-      kind: 'plugin do Figmy',
-      text: 'Ocena kreacji i kontrast, porządek w warstwach i komponentach, copywriter PL / EN, animacje na osi czasu, fonty, ikony i import z Photoshopa i Illustratora - a do tego asystent projektowy, który pracuje w Twoim pliku.',
-      features: ['Ocena kreacji', 'Kontrast', 'Porządek', 'Copy', 'Animacja', 'Fonty', 'Ikony', 'Import z Adobe', 'Asystent AI'],
-      soon: 'wkrótce w Figma Community',
-      open: 'otwórz w Figmie',
     },
   },
   generator: {
@@ -939,6 +939,7 @@ export const en = {
       },
     },
     loom: {
+      clips: ['Three Bauhaus figures split into threads, weave a colourful fabric and return to a square, circle and triangle', 'One solid that looks like a different figure from each side: square, circle and triangle, then multiplies into a grid'],
       meta: ['identity', 'website', 'build'],
       tagline: 'An automated, AI-driven design studio', // krótki opis pod podglądem
       lead: 'Design powered by AI and automation. Each client gets their own portal with a task board, statuses and files in one place.',
@@ -1027,6 +1028,13 @@ export const en = {
       smok: { short: 'Dragon', title: 'FOOH: dragon around the Palace of Culture', role: 'concept, dragon model and animation, match to drone footage', note: 'footage: Pexels (MART PRODUCTION)', alt: 'A red block dragon wrapping around the Palace of Culture and Science' },
       reactor: { short: 'Field Reactor', title: 'Field Reactor - patent visualisation', role: '3D model, magnetic field physics, animation', alt: 'Cutaway of the Field Reactor device with field lines' },
     },
+  },
+  bio: {
+    open: 'Bio - who I am and what I do', back: 'back',
+    lead: 'I combine identity, websites and motion with AI and code. Day to day I design ad creatives and build my own products.',
+    stats: [['+23%', 'growth for clients'], ['50+', 'companies worked with'], ['5+', 'years in design']],
+    experience: 'Experience', projects: 'Projects', brands: 'For brands', certificates: 'Certificates', languages: 'Languages',
+    brandList: ['Flügger', 'Kia', 'Pet Republic', 'Brainer', 'VanityStyle'],
   },
   about: {
     title: 'About',
@@ -1174,20 +1182,6 @@ export const en = {
       bgDarker: 'darkened', bgLighter: 'lightened',
       plate: 'The shape under the text (button, label) {dir} to {hex}.',
       none: 'Nothing needs to change.',
-    },
-  },
-  tools: {
-    title: 'Tools',
-    line: 'All my tools in one place - as a Figma plugin.',
-    also: 'Already working on this site:', links: [['AI Act checker', '#ai-act'], ['contrast checker', '#kontrast']],
-    plugin: {
-      href: '',
-      name: 'lumerw',
-      kind: 'Figma plugin',
-      text: 'Creative score and contrast, tidy layers and components, a PL / EN copywriter, motion on the timeline, fonts, icons and import from Photoshop and Illustrator - plus a design assistant that works in your file.',
-      features: ['Creative score', 'Contrast', 'Tidy up', 'Copy', 'Motion', 'Fonts', 'Icons', 'Import from Adobe', 'AI assistant'],
-      soon: 'coming soon to Figma Community',
-      open: 'open in Figma',
     },
   },
   generator: {

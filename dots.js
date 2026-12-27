@@ -1,7 +1,7 @@
 // Kropki jak alfabet Braille'a (shared.effects.dots w content.js - false = poprzednia wersja strony).
 //   pulse - pole komórek spod awatara w prawo: kropki zapalają się i gasną falą, która wychodzi od awatara, a jej
 //           czoło niesie światło strony (light.js).
-//   figma - duże logo Figmy z kropek na planszy pluginu w panelu Narzędzia: stoi, kropki żyją jak puls.
+//   number - liczby w bio (#bio) z tych samych kropek.
 //   band  - pasek nad czarnym kontaktem (telefon, tablet): ten sam puls na całą szerokość, wygasa w górę.
 // Siatka: w poziomie pary kolumn (jak komórki Braille'a), w pionie rzędy co 6 px bez przerw.
 // Rysuje na <canvas> (ostro na ekranach retina), stoi, gdy element jest poza ekranem albo otwarty jest panel.
@@ -23,24 +23,6 @@ function setup(canvas) {
 }
 const dot = (ctx, x, y, r) => { if (r > 0.15) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); } };
 
-// Logo Figmy z kropek: pięć kształtów w siatce 2 × 3 jednostek (koła i półpigułki), każda kropka w kolorze
-// swojego kształtu. u - jednostka, s - odstęp kropek, (ox, oy) - lewy górny róg logo.
-const FIGMA = ['#F24E1E', '#FF7262', '#A259FF', '#1ABCFE', '#0ACF83'];
-function figmaShape(x, y) {        // x, y w jednostkach logo (0-2, 0-3) → indeks koloru albo -1
-  const inC = (cx, cy) => (x - cx) ** 2 + (y - cy) ** 2 <= 0.25;
-  if (y < 1) return x < 1 ? (x >= 0.5 || inC(0.5, 0.5) ? 0 : -1) : (x < 1.5 || inC(1.5, 0.5) ? 1 : -1);
-  if (y < 2) return x < 1 ? (x >= 0.5 || inC(0.5, 1.5) ? 2 : -1) : (inC(1.5, 1.5) ? 3 : -1);
-  return x < 1 && ((x >= 0.5 && y < 2.5) || inC(0.5, 2.5)) ? 4 : -1;
-}
-// k kropek na jednostkę logo, próbkowane w środkach komórek siatki - koła wychodzą okrągłe, kształty równe
-function figmaDots(ox, oy, u, k) {
-  const out = [], s = u / k;
-  for (let i = 0; i < 2 * k; i++) for (let j = 0; j < 3 * k; j++) {
-    const x = (i + 0.5) * s, y = (j + 0.5) * s, c = figmaShape(x / u, y / u);
-    if (c >= 0) out.push({ x: ox + x, y: oy + y, c, n: hash(ox + x, oy + y), v: 0, d: Math.hypot(x / u - 1, y / u - 1.5) / 1.8 });
-  }
-  return out;
-}
 // Pole przy awatarze: te same kropki co na sferze (points.js), pary kolumn jak komórki Braille'a. Z awatara co dwa
 // uderzenia (light.js: BEAT) wychodzi fala, a jej czoło niesie to samo światło, które biegnie po sferze i linii.
 function pulse(canvas) {
@@ -72,6 +54,47 @@ function pulse(canvas) {
       ctx.fillStyle = ink; ctx.globalAlpha = 1 - f; ctx.beginPath(); dot(ctx, d.x, d.y, R * d.v); ctx.fill();
       ctx.fillStyle = `rgb(${hue((d.d - front + 34) / 68 * .95).map(Math.round)})`;
       ctx.globalAlpha = f; ctx.beginPath(); dot(ctx, d.x, d.y, R * d.v * (1 + .2 * f)); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  };
+  return { layout, draw };
+}
+
+// Liczba z kropek (bio): znaki 5 × 7 na równej siatce (bez podwójnych przerw między kolumnami - cyfry były rozciągnięte),
+// animacja ta sama co przy awatarze: kropki znaku palą się i tylko na chwilę przygasają w rytmie fali, pole wokół migocze,
+// a światło idzie przez wszystkie liczby po kolei. Rozmiar siatki z szerokości w CSS (.bio__num).
+const GLYPHS = {   // 5 × 7, wiersze od góry
+  0: '01110 10001 10001 10001 10001 10001 01110', 1: '00100 01100 00100 00100 00100 00100 01110', 2: '01110 10001 00001 00010 00100 01000 11111',
+  3: '11111 00010 00100 00010 00001 10001 01110', 4: '00010 00110 01010 10010 11111 00010 00010', 5: '11111 10000 11110 00001 00001 10001 01110',
+  6: '00110 01000 10000 11110 10001 10001 01110', 7: '11111 00001 00010 00100 01000 01000 01000', 8: '01110 10001 10001 01110 10001 10001 01110',
+  9: '01110 10001 10001 01111 00001 00010 01100', '+': '00000 00100 00100 11111 00100 00100 00000', '%': '11001 11001 00010 00100 01000 10011 10011',
+};
+function number(canvas) {
+  const text = [...canvas.dataset.text], COLS = text.length * 6 - 1;   // znak 5 kolumn + kolumna przerwy
+  let g, dots = [], R = 1.5, row = 1;
+  const layout = () => {
+    g = setup(canvas);
+    // kropki przyciągnięte do pikseli, żeby wszystkie były równe
+    const px = Math.min(devicePixelRatio || 1, 2), snap = v => (Math.round(v * px - .5) + .5) / px, step = g.w / COLS;
+    const list = canvas.closest('ul')?.getBoundingClientRect(), left = list ? canvas.getBoundingClientRect().left - list.left : 0;
+    R = step / 4; row = list?.width || g.w;
+    dots = [];
+    text.forEach((ch, c) => (GLYPHS[ch] ?? '').split(' ').forEach((line, j) => [...line].forEach((v, i) => {
+      const x = (c * 6 + i + .5) * step, y = g.h / 2 + (j - 3) * step;
+      dots.push({ x: snap(x), y: snap(y), on: v === '1', n: hash(x + left, y), v: 0, d: left + x });
+    })));
+  };
+  const draw = (t, still) => {
+    const { ctx, w, h } = g, ink = getComputedStyle(canvas).color, front = (t / (2 * BEAT) % 1) * (row + 160) - 60;
+    ctx.clearRect(0, 0, w, h);
+    for (const d of dots) {
+      const pulse = Math.sin(t / (BEAT / TAU) - d.d / 9) * .8 + Math.sin(t / (900 + d.n * 1400) + d.n * TAU) * .45 + (d.n - .5) * .5;
+      const goal = d.on ? (pulse < -1.05 ? .45 : 1) : pulse > 1.15 ? .45 : 0;
+      d.v = still ? (d.on ? 1 : 0) : d.v + (goal - d.v) * .18;      // to samo miękkie zapalanie i gaszenie
+      if (d.v < .05) continue;
+      const f = still ? 0 : Math.max(0, 1 - Math.abs(d.d - front) / 34);
+      if (f < .98) { ctx.globalAlpha = 1 - f; ctx.fillStyle = ink; ctx.beginPath(); dot(ctx, d.x, d.y, R * d.v); ctx.fill(); }
+      if (f > .02) { ctx.globalAlpha = f; ctx.fillStyle = `rgb(${hue((d.d - front + 34) / 68 * .95).map(Math.round)})`; ctx.beginPath(); dot(ctx, d.x, d.y, R * d.v * (1 + .2 * f)); ctx.fill(); }
     }
     ctx.globalAlpha = 1;
   };
@@ -129,45 +152,8 @@ function band(canvas) {
   return { layout, draw };
 }
 
-// Plansza pluginu: duże logo Figmy z kropek, żywe jak puls przy awatarze - kropki zapalają się i gasną falą od
-// źródła, które powoli wędruje po logo, każda we własnym rytmie i z szumem; większość świeci, więc logo stoi.
-// Do tego połysk hologramu z góry na dół (jak logo przy awatarze).
-function figma(canvas) {
-  let g, logo = [], u = 0, ox = 0, oy = 0, s = 1;
-  const layout = () => {
-    g = setup(canvas);
-    u = Math.min(g.w / 2.2, g.h / 3.3);
-    const k = Math.max(4, Math.min(7, Math.round(u / 11)));
-    s = u / k; ox = (g.w - 2 * u) / 2; oy = (g.h - 3 * u) / 2;
-    logo = figmaDots(ox, oy, u, k);
-    logo.forEach(d => { d.r = s * 0.36; d.v = 1; });
-  };
-  const draw = (t, still) => {
-    const { ctx, w, h } = g;
-    ctx.clearRect(0, 0, w, h);
-    // źródło fali krąży powoli po logo (pętla ~19 s), fala co ~2,4 s jak przy awatarze
-    const sx = ox + u * (1 + 0.8 * Math.sin(t / 3100)), sy = oy + u * (1.5 + 1.2 * Math.sin(t / 4300 + 1.3));
-    for (let c = 0; c < FIGMA.length; c++) {
-      ctx.fillStyle = FIGMA[c];
-      for (const d of logo) {
-        if (d.c !== c) continue;
-        const dist = Math.hypot(d.x - sx, d.y - sy) / s;
-        const wave = Math.sin(t / 380 - dist / 1.5), own = Math.sin(t / (900 + d.n * 1400) + d.n * TAU);
-        const on = wave * 0.8 + own * 0.45 + (d.n - 0.5) * 0.5 + 0.85 > 0.2 ? 1 : 0;
-        d.v = still ? 1 : d.v + (on - d.v) * 0.18;          // miękkie zapalanie i gaszenie
-        if (d.v < 0.05) continue;
-        const scan = 0.5 + 0.5 * Math.sin(t / 520 - (d.y - oy) / (s * 1.2));
-        ctx.globalAlpha = still ? 1 : 0.7 + 0.3 * scan;
-        ctx.beginPath(); dot(ctx, d.x, d.y, d.r * d.v); ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  };
-  return { layout, draw };
-}
-
 export function initDots(root, { reduce = false, paused = () => false } = {}) {
-  const kinds = { pulse, band, figma };
+  const kinds = { pulse, band, number };
   for (const canvas of root.querySelectorAll('canvas[data-dots]')) {
     const fx = kinds[canvas.dataset.dots]?.(canvas);
     if (!fx) continue;

@@ -8,3 +8,7 @@ export function hue(v) {
   return [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * f);
 }
 export const BEAT = 2400;   // wspólne tempo (ms): pętle animacji to jego wielokrotności
+
+// Przejście między kształtami w „Jak pracuję”: 1,5 s. n - kolejność kropki: 0 rusza i dolatuje pierwsza, 1 ostatnia.
+// Wspólne dla kształtów (points.js) i światła na osi kroków (rail.js), żeby jedno i drugie było tym samym ruchem.
+export const morph = (sec, n) => { const t = Math.min(1, Math.max(0, sec / 1.5 * 1.35 - n * .35)); return t * t * t * (t * (t * 6 - 15) + 10); };

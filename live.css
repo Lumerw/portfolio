@@ -20,6 +20,9 @@
    w panelu leżą nad tym linkiem (.sheet__open), więc reagują na najechanie jak na loom.studio i na sferze */
 .live { pointer-events: none; }
 .sheet__video .live--loom { z-index: 4; }
+/* …ale gdy gra wideo z karuzeli, plansza jest pod nim; wraca nad link dopiero, gdy wideo zgaśnie */
+.sheet__video:has(.pj__clip) .live--loom { transition: --band 900ms cubic-bezier(.7, 0, .2, 1), color 500ms 200ms, z-index 0s .5s; }
+.sheet__video:has(.pj__clip.is-on) .live--loom { z-index: 0; transition-delay: 0s, 200ms, 0s; }
 .live--loom .bh-body { pointer-events: auto; }
 .is-cards .sphere__card.is-active .live,
 .home__sphere:not(.is-cards) .sphere__card:hover .live,
@@ -47,10 +50,8 @@
 /* ---- loom.studio: papier, figury Bauhausu na środku, pas gradientu na dole, pionowe logo, PL / EN ---- */
 @property --band { syntax: "<percentage>"; inherits: true; initial-value: 15.5%; }
 .live--loom { --band: 15.5%; background: #E8E6DF; color: #111; transition: --band 900ms cubic-bezier(.7, 0, .2, 1), color 500ms 200ms; }
-/* Slajdy (data-step, main.js): 0 - figury na papierze, 1 - gradient na cały kadr, 2 - zbliżenie na figury */
+/* data-step (main.js: loomSteps): 0 - figury na papierze, 1 - papier odsunięty w górę, gradient na cały kadr */
 .live--loom[data-step="1"] { --band: 100%; color: #E8E6DF; }
-.live--loom .bauhaus { transition: scale 1100ms cubic-bezier(.7, 0, .2, 1); }
-.live--loom[data-step="2"] .bauhaus { scale: 2.3; }
 .lv-flow { position: absolute; inset: auto 0 0; height: var(--band); overflow: hidden; }
 .og {
   --a: 9%;

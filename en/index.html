@@ -77,7 +77,7 @@
           </g>
         </svg></span>
       </a>
-      <a class="hero__icons hero__icons--dots" href="#narzedzia" aria-haspopup="dialog" aria-label="Tools">
+      <a class="hero__icons hero__icons--dots" href="#bio" aria-label="Bio - who I am and what I do" data-open="Bio - who I am and what I do">
           <canvas class="dots dots--pulse" data-dots="pulse" aria-hidden="true"></canvas>
       </a>
     </div>
@@ -163,7 +163,7 @@
   <section id="proces" class="process" aria-labelledby="process-title">
     <h2 id="process-title" class="t-name section-title process__title">How I work</h2>
     <div class="process__steps">
-      <span class="process__line" aria-hidden="true"><span class="process__fill"></span></span>
+      <span class="process__line" aria-hidden="true"><span class="process__fill"></span></span><canvas class="process__rail" data-rail aria-hidden="true"></canvas>
       <ol>
       <li class="process__step">
         <p class="process__head"><span class="process__no t-meta">01</span><span class="process__name">Discovery</span></p>
@@ -278,7 +278,7 @@
   <div class="site-footer__actions">
     <a class="button button--primary site-footer__button" href="#rozmowa" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.5" y="3.5" width="11" height="10"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/><path d="M5 9h1.5M7.25 9h1.5M9.5 9H11M5 11h1.5M7.25 11h1.5" /></svg>book a call</a>
     <span class="contact__label t-meta">AI assistant</span>
-    <a class="button site-footer__agent" href="#agent" aria-haspopup="dialog"><span class="agent-glow" aria-hidden="true"></span><img class="agent-btn-face" src="../assets/me/avatar-drawing.webp" width="256" height="256" alt="" loading="lazy" decoding="async">ask my assistant</a>
+    <a class="button site-footer__agent" href="#agent" aria-haspopup="dialog"><span class="agent-glow" aria-hidden="true"></span>ask my assistant</a>
   </div>
   <figure class="contact__qr print-only">
     <img src="../assets/qr.svg" width="96" height="96" alt="QR - https://lumerw.com">
@@ -299,7 +299,7 @@
     <div class="sphere" data-sphere>
       <div class="sphere__world" style="--rx:-12deg;--ry:0deg">
           <a class="sphere__card is-active" href="#motion" data-project="motion" tabindex="-1" style="--lon:0deg;--lat:10deg">
-            <span class="sphere__media"><video class="sphere__flip sphere__flip--video" poster="../assets/motion/sphere/nightspot.webp?v=2" muted playsinline preload="none" width="432" height="540" data-clips="[&quot;assets/motion/sphere/nightspot.mp4?v=2&quot;,&quot;assets/motion/sphere/smok.mp4?v=2&quot;,&quot;assets/motion/sphere/reactor.mp4&quot;]"></video></span>
+            <span class="sphere__media"><video class="sphere__flip sphere__flip--video" poster="../assets/motion/sphere/nightspot.webp?v=3" muted playsinline preload="none" width="432" height="540" data-clips="[&quot;assets/motion/sphere/nightspot.mp4?v=3&quot;,&quot;assets/motion/sphere/smok.mp4?v=2&quot;,&quot;assets/motion/sphere/reactor.mp4?v=2&quot;]"></video></span>
             <span class="sphere__logo" style="--ls:0.5"><img class="mono" src="../assets/motion/3d-word.svg" width="136" height="92" alt="" loading="lazy" decoding="async"></span>
           </a>
           <a class="sphere__card" href="https://drive.google.com/drive/folders/1oHAvj983Vswnud6h8LEDwE2bzd2_Og__?usp=sharing" target="_blank" rel="noopener" data-project="archiwum" tabindex="-1" style="--lon:72deg;--lat:-14deg">
@@ -333,6 +333,69 @@
   <p class="colophon__copy t-meta">© 2026 Wojciech Lumer</p>
 </div>
 </div>
+<template id="bio-tpl">
+  <section class="bio" aria-labelledby="bio-title" data-back="back" hidden>
+    <div class="bio__in wrap">
+      <div class="bio__left">
+        <p class="hero__name">Wojciech Lumer <span class="hero__role">AI Designer</span></p>
+        <h2 id="bio-title" class="t-name hero__title bio__title" tabindex="-1">Design is how <br class="br-m">it works</h2>
+        <p class="hero__line t-text t-muted">I combine identity, websites and motion with AI and code. Day to day I design ad creatives and build my own products.</p>
+        <ul class="bio__stats">
+          <li><span class="visually-hidden">+23% </span><canvas class="dots bio__num" style="--n:4" data-dots="number" data-text="+23%" aria-hidden="true"></canvas><span class="t-meta">growth for clients</span></li>
+          <li><span class="visually-hidden">50+ </span><canvas class="dots bio__num" style="--n:3" data-dots="number" data-text="50+" aria-hidden="true"></canvas><span class="t-meta">companies worked with</span></li>
+          <li><span class="visually-hidden">5+ </span><canvas class="dots bio__num" style="--n:2" data-dots="number" data-text="5+" aria-hidden="true"></canvas><span class="t-meta">years in design</span></li>
+        </ul>
+        <div class="hero__row bio__nav">
+          <p class="hero__cta"><a class="button button--primary" href="#kontakt">contact</a></p>
+      <section class="clients" aria-labelledby="bio-clients-title">
+        <h2 id="bio-clients-title" class="visually-hidden">I have worked with</h2>
+        <div class="clients__marquee">
+        <div class="clients__track">
+          <ul class="clients__list">
+          <li><img class="mono" src="../assets/clients/promotrafic.svg" width="96" height="28" style="--h:28px" alt="promotraffic" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/youniversity.svg" width="146" height="22" style="--h:22px" alt="Youniversity" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/ancy.svg" width="68" height="18" style="--h:18px" alt="Ancy" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/forkflow.svg" width="133" height="21" style="--h:21px" alt="forkflow" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/whisk.svg" width="28" height="30" style="--h:30px" alt="Whisk" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/depilacja.svg" width="120" height="28" style="--h:28px" alt="depilacja.pl" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/weedweek.svg" width="126" height="26" style="--h:26px" alt="WeedWeek" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/freshly.svg" width="92" height="28" style="--h:28px" alt="freshly" decoding="async" fetchpriority="low"></li>
+          </ul>
+          <ul class="clients__list" aria-hidden="true">
+          <li><img class="mono" src="../assets/clients/promotrafic.svg" width="96" height="28" style="--h:28px" alt="" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/youniversity.svg" width="146" height="22" style="--h:22px" alt="" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/ancy.svg" width="68" height="18" style="--h:18px" alt="" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/forkflow.svg" width="133" height="21" style="--h:21px" alt="" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/whisk.svg" width="28" height="30" style="--h:30px" alt="" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/depilacja.svg" width="120" height="28" style="--h:28px" alt="" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/weedweek.svg" width="126" height="26" style="--h:26px" alt="" decoding="async" fetchpriority="low"></li>
+          <li><img class="mono" src="../assets/clients/freshly.svg" width="92" height="28" style="--h:28px" alt="" decoding="async" fetchpriority="low"></li>
+          </ul>
+        </div>
+        </div>
+      </section>
+        </div>
+      </div>
+      <dl class="bio__rows pj__rows">
+          <div class="pj__row"><dt class="t-meta">Experience</dt><dd><ul class="bio__list">
+            <li><span class="t-meta">2025.05 - now</span><span>Promotraffic</span><span class="t-muted">AI designer</span></li>
+            <li><span class="t-meta">2022.01 - now</span><span>loom.studio</span><span class="t-muted">founder &amp; designer</span></li>
+            <li><span class="t-meta">2024.01 - 2025.05</span><span>Ancy</span><span class="t-muted">designer</span></li>
+            <li><span class="t-meta">2024.01 - 2025.05</span><span>Youniversity</span><span class="t-muted">AI designer</span></li>
+            <li><span class="t-meta">2024.01 - 2025.05</span><span>Depilacja.pl</span><span class="t-muted">creative designer</span></li>
+          </ul></dd></div>
+          <div class="pj__row"><dt class="t-meta">Projects</dt><dd><ul class="bio__list bio__list--two">
+            <li><a class="link-u" href="#teraz">teraz</a><span class="t-muted">A marketplace for experts from the creative industry</span></li>
+            <li><a class="link-u" href="#loom">loom.studio</a><span class="t-muted">An automated, AI-driven design studio</span></li>
+            <li><a class="link-u" href="#rehab">reh.ab</a><span class="t-muted">A platform connecting gaming with psychologists and psychiatrists</span></li>
+          </ul></dd></div>
+          <div class="pj__row"><dt class="t-meta">For brands</dt><dd>Flügger · Kia · Pet Republic · Brainer · VanityStyle</dd></div>
+          <div class="pj__row"><dt class="t-meta">Certificates</dt><dd><span class="bio__certs"><img src="../assets/logos/google.svg" style="height:24px" alt="Google"><img src="../assets/logos/design-practice.png" style="height:44px" alt="Design Practice"><img src="../assets/logos/preply.svg" style="height:22px" alt="Preply"></span></dd></div>
+          <div class="pj__row"><dt class="t-meta">Languages</dt><dd>Polish (native), English (C1)</dd></div>
+      </dl>
+    </div>
+  </section>
+</template>
 <div class="sheets">
 <section id="teraz" class="sheet sheet--project" role="dialog" aria-modal="true" aria-labelledby="teraz-title">
   <a class="sheet__backdrop" href="#start" tabindex="-1" aria-hidden="true"></a>
@@ -450,6 +513,8 @@
         <div class="pj__media">
         <figure class="sheet__video sheet__video--4x5 media" style="--ratio:1080 / 1350; --ar:0.8000">
           <img src="../assets/loom/cover-4x5-en.webp" width="1080" height="1350" alt="loom.studio - brand board: logo on the black and paper axis, three Bauhaus figures" loading="lazy" decoding="async">
+          <video class="pj__clip" data-src="assets/loom/krosno-4x5.mp4" width="1080" height="1350" muted playsinline preload="none" aria-label="Three Bauhaus figures split into threads, weave a colourful fabric and return to a square, circle and triangle"></video>
+          <video class="pj__clip" data-src="assets/loom/bryla-4x5.mp4" data-av1="assets/loom/bryla-4x5-av1.mp4" width="1080" height="1350" muted playsinline preload="none" aria-label="One solid that looks like a different figure from each side: square, circle and triangle, then multiplies into a grid"></video>
           <a class="sheet__open" href="https://loomstudio.pl/pl/" target="_blank" rel="noopener" aria-label="loom.studio - view project ↗︎"></a>
         </figure>
           <div class="pj__steps" role="group" aria-label="animation slides"><button type="button" aria-label="1 / 3"></button><button type="button" aria-label="2 / 3"></button><button type="button" aria-label="3 / 3"></button></div>
@@ -641,31 +706,6 @@
   </div>
 </section>
 </template>
-<section id="narzedzia" class="sheet sheet--tools" role="dialog" aria-modal="true" aria-labelledby="narzedzia-title">
-  <a class="sheet__backdrop" href="#start" tabindex="-1" aria-hidden="true"></a>
-  <div class="sheet__panel">
-    <span class="sheet__grab" aria-hidden="true"></span>
-    <div class="sheet__bar wrap">
-      <svg class="symbol sheet__symbol symbol--figma" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="16" cy="8" r="7" style="fill:#F24E1E;stroke:none"/><circle cx="32" cy="8" r="7" style="fill:#FF7262;stroke:none"/><circle cx="16" cy="24" r="7" style="fill:#A259FF;stroke:none"/><circle cx="32" cy="24" r="7" style="fill:#1ABCFE;stroke:none"/><circle cx="16" cy="40" r="7" style="fill:#0ACF83;stroke:none"/></svg>
-      <h2 id="narzedzia-title" class="t-project">Tools</h2>
-      <a class="sheet__close" href="#start" data-close aria-label="close"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11"/></svg></a>
-    </div>
-    <div class="sheet__body wrap">
-      <p class="tools__line t-text t-muted">All my tools in one place - as a Figma plugin.</p>
-      <div class="plugin plugin--soon">
-        <canvas class="plugin__logo" data-dots="figma" aria-hidden="true"></canvas>
-        <span class="plugin__body">
-          <span class="plugin__kind t-meta">Figma plugin</span>
-          <span class="plugin__name">lumerw</span>
-          <span class="plugin__text t-muted">Creative score and contrast, tidy layers and components, a PL / EN copywriter, motion on the timeline, fonts, icons and import from Photoshop and Illustrator - plus a design assistant that works in your file.</span>
-          <span class="plugin__features"><span class="plugin__feature t-meta">Creative score</span><span class="plugin__feature t-meta">Contrast</span><span class="plugin__feature t-meta">Tidy up</span><span class="plugin__feature t-meta">Copy</span><span class="plugin__feature t-meta">Motion</span><span class="plugin__feature t-meta">Fonts</span><span class="plugin__feature t-meta">Icons</span><span class="plugin__feature t-meta">Import from Adobe</span><span class="plugin__feature t-meta">AI assistant</span></span>
-          <span class="plugin__state t-meta">coming soon to Figma Community</span>
-        </span>
-      </div>
-      <p class="tools__also t-text"><span class="t-muted">Already working on this site:</span> <a class="link-u" href="#ai-act">AI Act checker →</a><a class="link-u" href="#kontrast">contrast checker →</a></p>
-    </div>
-  </div>
-</section>
 <section id="ai-act" class="sheet sheet--checker" role="dialog" aria-modal="true" aria-labelledby="ai-act-title">
   <a class="sheet__backdrop" href="#start" tabindex="-1" aria-hidden="true"></a>
   <div class="sheet__panel">
@@ -736,7 +776,7 @@
         <form class="gen__ai" data-gen="ai">
           <label class="visually-hidden" for="gen-brief">brand brief</label>
           <input id="gen-brief" data-gen="brief" type="text" maxlength="160" placeholder="describe a brand, e.g. café, warmth, craft" autocomplete="off">
-          <button class="button site-footer__agent gen__me" type="submit"><span class="agent-glow" aria-hidden="true"></span><img class="agent-btn-face" src="../assets/me/avatar-drawing.webp" width="256" height="256" alt="" loading="lazy" decoding="async">generate with me</button>
+          <button class="button site-footer__agent gen__me" type="submit"><span class="agent-glow" aria-hidden="true"></span>generate with me</button>
         </form>
         <div class="gen__stage" data-gen-stage role="img" aria-label="Mark generator"></div>
         <p class="t-meta gen__info"><span data-gen="info"></span> <span class="gen__note" data-gen="note" aria-live="polite"></span></p>

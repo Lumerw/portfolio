@@ -62,7 +62,39 @@ app.addEventListener('click', e => {
   if (!e.target.closest('[data-lang-switch]')) return;
   const next = root.lang === 'pl' ? 'en' : 'pl';
   store.set(next);
-  location.href = langUrl(next);
+  switchLang(next, true);
+});
+
+/* Zmiana języka w miejscu (lang.js): teksty przenikają się, animacje grają dalej, adres zmienia się na / albo /en/.
+   Moduł wczytuje się, gdy ktoś zbliża się do przełącznika; gdyby coś poszło nie tak - zwykłe przejście na drugą stronę. */
+let langMod = null;
+const loadLang = () => (langMod ??= import('./lang.js').then(m => m.initLang(app, { content, abs, reduce: () => reduceMotion.matches, refresh: afterLang })));
+for (const type of ['pointerover', 'focusin', 'touchstart']) app.addEventListener(type, e => { if (e.target.closest?.('[data-lang-switch]')) loadLang().catch(() => {}); }, { passive: true });
+async function switchLang(lang, push) {
+  try {
+    const swap = await loadLang();
+    for (const img of app.querySelectorAll('img[src]')) if (!/^(https?:|\/|data:)/.test(img.getAttribute('src'))) img.src = img.src;   // pełny adres, zanim zmieni się katalog
+    if (push) history.pushState(null, '', langUrl(lang));
+    await swap(lang);
+  } catch (err) {
+    console.warn('język:', err);
+    location.href = langUrl(lang);
+  }
+}
+// Po podmianie: to, co skrypty dopisały do starej wersji
+function afterLang(lang) {
+  syncThemeButton();
+  for (const c of carousels) c.idx = 0;
+  if (bio?.open) app.querySelector('.hero__icons').setAttribute('aria-label', app.querySelector('.bio').dataset.back);
+  restoreChat();
+  const t = content[lang];
+  app.querySelector('.cal [data-booking]')?.__booking?.relang({ lang, copy: t.booking, email: t.email });
+  fitSections();
+  dispatchEvent(new Event('resize'));   // oś kroków, bio, podpis © - przeliczają się same
+}
+addEventListener('popstate', () => {
+  const lang = /\/en\/(index\.html)?$/.test(location.pathname) ? 'en' : 'pl';
+  if (lang !== root.lang) { store.set(lang); switchLang(lang, false); }
 });
 
 /* Kopiowanie maila do schowka + cichy komunikat. */
@@ -155,7 +187,8 @@ app.addEventListener('pointerover', e => {
 
 /* Sfera z projektami (desktop, sphere.js - ładowany tylko tam, gdzie sfera jest widoczna). */
 let sphereApi = null;
-const desktop = matchMedia('(min-width: 1024px)');
+// Desktop i tablet pionowo - ten sam warunek co w styles.css (przewijanie po sekcjach)
+const desktop = matchMedia('(min-width: 1024px), (min-width: 740px) and (min-height: 900px)');
 async function mountSphere() {
   sphereApi?.stop();
   sphereApi = null;
@@ -170,7 +203,7 @@ desktop.addEventListener('change', mountSphere);
 /* Prawa kolumna na desktopie to scena: jeden zbiór kropek (points.js) - na starcie i w Portfolio sfera, w Jak pracuję
    trzy kształty (kula → kwadrat → trójkąt, po jednym na krok), przy rekomendacjach znika, w Kontakcie układa się w kalendarz. Kształt zależy tylko od położenia strony,
    więc zmienia się tak samo w górę i w dół. Karty projektów (HTML) gasną, gdy sfera się rozwija. */
-let points = null;
+let points = null, bio = null, sphereR = 200;   // bio: bio.js, niżej (syncBio)
 const dim = d => { const x = Math.min(1, Math.max(0, (d - .06) / .38)); return 1 - x * x * (3 - 2 * x); };   // d: odległość od środka ekranu w jego wysokościach
 async function mountPoints() {
   const canvas = app.querySelector('[data-points]');
@@ -182,13 +215,12 @@ async function mountPoints() {
     reduce: reduceMotion.matches, cal: app.querySelector('.cal'), paused: () => !!openSheet(),
     cards: [...app.querySelectorAll('.sphere__card')].map(c => [deg(c, '--lat'), deg(c, '--lon')]),
     angles: () => sphereApi?.angles() ?? { rx: -.21, ry: 0 },
-    // kropka kroku, którego kształt właśnie widać, dostaje pierścień
-    onPhase: p => app.querySelectorAll('.process__step').forEach((el, i) => el.classList.toggle('is-now', i === p)),
   });
   root.classList.add('has-points');
   syncStage(true);
 }
 desktop.addEventListener('change', mountPoints);
+desktop.addEventListener('change', () => fitSections());   // obrót tabletu
 function syncStage(instant = false) {
   const el = app.querySelector('.home__sphere');
   if (!el) return;
@@ -197,7 +229,14 @@ function syncStage(instant = false) {
   const show = (node, o) => { if (!node) return; node.style.opacity = o.toFixed(3); node.style.visibility = o > 0 ? 'visible' : 'hidden'; };
   const sph = dim(Math.max(0, -at[0] / innerHeight));
   show(el.querySelector('.sphere'), sph); show(el.querySelector('.sphere__hint'), sph);
-  el.style.pointerEvents = sph > .5 ? '' : 'none';
+  // Bio otwarte: sfera czeka, aż jego wiersze odjadą nad nią, i dopiero wtedy się pojawia (w całości, nie ucięta)
+  // Niewidoczna sfera jest wyłączona (is-off: display none), a nie tylko przezroczysta - składanie jej warstw 3D w tle
+  // zatrzymywało stronę na ekranach o podwójnej gęstości.
+  sphereR = el.querySelector('.sphere').offsetHeight / 2 || sphereR;
+  const free = bio?.open ? Math.min(1, Math.max(0, (innerHeight / 2 - sphereR - bio.rows.getBoundingClientRect().bottom) / 90)) : 1, off = free === 0 && !root.classList.contains('bio-fade');
+  el.style.opacity = free < 1 ? free.toFixed(3) : '';
+  if (off !== el.classList.contains('is-off')) { el.classList.toggle('is-off', off); if (!off) sphereApi?.wake?.(); }
+  el.style.pointerEvents = sph > .5 && free > .5 ? '' : 'none';
   const stage = sph > 0 ? 'sphere' : 'none';
   if (el.dataset.stage !== stage) { el.dataset.stage = stage; sphereApi?.wake?.(); }
   // 0 = Portfolio na środku, 1 = Jak pracuję, 2 = Rekomendacje, 3 = Kontakt; między nimi proporcjonalnie
@@ -251,9 +290,8 @@ const visibleFigure = sheet => [...sheet.querySelectorAll('.sheet__video')].find
 
 /* Paski pod animacją projektu (teraz, loom.studio, reh.ab): szerszy = bieżący slajd; klik albo przesunięcie palcem
    po kadrze przewija animację. Slajdy: teraz - dwa wideo i cała plansza (15 s),
-   reh.ab - nagłówek „together”, wideo i fala, loom.studio - ujęcia z live.css (data-step, zmiana co LOOM_MS).
+   reh.ab - nagłówek „together”, wideo i fala, loom.studio - wideo, plansza live.js i wideo.
    Każdy wpis: at(kadr) → numer slajdu, go(kadr, numer). Czasy = początek wejścia sceny w styles.css / live.css. */
-const LOOM_MS = 6000;
 const clockOf = (fig, name) => fig.getAnimations({ subtree: true }).find(a => a.animationName === name);
 // Slajdy planszy live.js: numer w data-step (wygląd w live.css), każdy trwa times[i] ms, w pętli
 const staged = (sel, times, onStep) => {
@@ -304,6 +342,44 @@ const withClips = (name, end) => {
     },
   };
 };
+// loom.studio: wideo „Krosno” → plansza HTML → wideo „Bryła”. Plansza to jedna animacja: figury na papierze, a po OPEN ms
+// papier odsuwa się w górę znad gradientu (live.css: data-step 0 → 1). Pod wideo plansza stoi (is-paused).
+function loomSteps() {
+  const OPEN = 1500, END = 7000;
+  let now = 0, since = 0;
+  const clips = fig => [...fig.querySelectorAll('.pj__clip')], live = fig => fig.querySelector('.live--loom');
+  const go = (fig, i, cut = false) => {
+    const [first, last] = clips(fig), v = [first, null, last][i], el = live(fig);
+    now = i; since = performance.now();
+    for (const c of [first, last]) if (c !== v) { c.classList.remove('is-on'); c.pause(); }
+    if (!v) {
+      if (el) { el.classList.remove('is-paused'); el.dataset.step = 0; }
+      loadVideo(last, 'auto');
+      return;
+    }
+    const next = () => { if (v.classList.contains('is-on')) go(fig, (i + 1) % 3); };
+    loadVideo(v, 'auto');
+    v.currentTime = 0;
+    v.onended = next;
+    if (cut) v.style.transition = 'none';
+    v.classList.add('is-on');
+    if (cut) { v.getBoundingClientRect(); v.style.transition = ''; }
+    v.play().catch(e => { if (e.name !== 'AbortError' && (e.name === 'NotAllowedError' || v.src.endsWith(v.dataset.src))) go(fig, 1); });
+  };
+  return {
+    go,
+    reset: fig => go(fig, 0, true),
+    at: fig => {
+      const el = live(fig), t = performance.now() - since;
+      if (now === 1) {
+        if (el && !el.dataset.step) el.dataset.step = 0;
+        if (el?.dataset.step === '0' && t > OPEN) el.dataset.step = 1;
+        if (t > END) go(fig, 2);
+      } else if (el && t > 700 && !el.classList.contains('is-paused')) { el.dataset.step = 0; el.classList.add('is-paused'); }   // zakryta: czeka od początku
+      return now;
+    },
+  };
+}
 const STEPS = {
   teraz: withClips('reel-clock', 14450),
   // nagłówek „together” → wideo (gra raz; nie działa - od razu dalej) → fala
@@ -320,7 +396,7 @@ const STEPS = {
     v.onended = next;
     v.play().catch(e => { if (e.name !== 'AbortError') next(); });
   }),
-  loom: staged('.live--loom', [LOOM_MS, LOOM_MS, LOOM_MS]),
+  loom: loomSteps(),
 };
 let stepsTimer = 0;
 function syncSteps(sheet) {
@@ -673,6 +749,12 @@ app.addEventListener('pointerdown', e => {
    tuszem, gdy krok mija 75% wysokości ekranu (przewijanie w obie strony; sekcja na środku = wszystkie). */
 const steps = [...app.querySelectorAll('.process__step')];
 const pLine = app.querySelector('.process__line');
+// Oś kroków z żywych kropek (rail.js): światło płynie w dół w rytmie kształtów obok
+const rail = app.querySelector('[data-rail]');
+if (rail && steps.length) import('./rail.js').then(m => {
+  root.classList.add('has-rail');
+  m.initRail(rail, steps, { reduce: reduceMotion.matches, clock: () => (desktop.matches ? points?.step ?? -1 : null), paused: () => !!openSheet() });
+});
 if (steps.length && pLine) {
   const box = pLine.parentElement;
   const dot = el => { const r = el.getBoundingClientRect(); return r.top + parseFloat(getComputedStyle(el, '::before').top); };
@@ -872,6 +954,28 @@ app.addEventListener('click', e => {
   const to = e.target.closest?.('[data-case-to]'), own = to && carouselOf(to.closest('.sheet')?.id);
   if (own) showSlide(own, Number(to.dataset.caseTo));
 }, true);
+// Bio (bio.js, #bio): kropki obok awatara zalewają ekran i podmieniają pierwszy ekran. Zamykają je kropki, Esc
+// albo „wstecz”; panele otwarte z bio (projekty) go nie zamykają.
+// Adres zmienia się bez przewijania (pushState), więc strona zostaje tam, gdzie była.
+async function syncBio(e) {
+  const on = location.hash === '#bio', off = ['', '#start'].includes(location.hash);
+  const seen = () => { const r = app.querySelector('.hero__top').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  if (on) { bio ??= (await import('./bio.js')).initBio(app, { reduce: reduceMotion.matches, onChange: () => syncStage() }); bio?.set(true, !!e && seen()); }
+  else if (off && bio?.open) bio.set(false, seen());
+}
+function toggleBio(on) {
+  if (on) history.pushState(null, '', '#bio'); else history.replaceState(null, '', location.pathname + location.search);
+  syncBio(true);
+}
+app.addEventListener('click', e => {
+  const link = e.target.closest?.('.hero__icons[href="#bio"]');
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  toggleBio(!bio?.open);
+});
+addEventListener('hashchange', syncBio);
+addEventListener('keydown', e => { if (e.key === 'Escape' && bio?.open && !openSheet()) toggleBio(false); });
+syncBio();
 addEventListener('hashchange', carouselFromHash);
 carouselFromHash();
 

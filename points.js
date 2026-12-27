@@ -7,7 +7,7 @@
 //   3 ramka kalendarza (Kontakt) - tylko obwód, nieruchomy i bez światła, żeby nic nie odciągało od wyboru terminu.
 // Każda kropka ma ten sam numer w każdym układzie, więc kształty przechodzą jeden w drugi. Po numerach biegnie światło
 // (light.js). Canvas 2D bez bibliotek; ograniczony ruch: nieruchome układy, bez światła i bez obrotu.
-import { hue, BEAT } from './light.js';
+import { hue, BEAT, morph } from './light.js';
 
 const N = 730, TAU = Math.PI * 2;
 const FRAME_STEP = 2;                                   // na ramce kalendarza widać co 2. kropkę - odstępy ok. 5 px
@@ -20,7 +20,7 @@ const smooth = x => { const t = clamp(x); return t * t * t * (t * (t * 6 - 15) +
 const ramp = (t, a, b) => smooth((t - a) / (b - a));
 const hash = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
-export function initPoints(canvas, { reduce = false, angles, cards = [], cal, onPhase, paused = () => false } = {}) {
+export function initPoints(canvas, { reduce = false, angles, cards = [], cal, paused = () => false } = {}) {
   const ctx = canvas.getContext('2d'), glow = document.createElement('canvas'), gx = glow.getContext('2d');
   // Sfera: spirala o równych odstępach (złoty kąt), numer rośnie od góry do dołu
   const ball = new Float32Array(3 * N), hole = new Float32Array(N), rnd = new Float32Array(N);
@@ -41,7 +41,7 @@ export function initPoints(canvas, { reduce = false, angles, cards = [], cal, on
     }
   }
   const grid = new Float32Array(2 * N);
-  let w = 0, h = 0, dpr = 1, D = 0, tone = null, toneAt = 0, raf = 0, last = 0, clock = 0, want = 0, s = 0, veil = 1, seen = 0, speed = 0, tour = 0, told = -1;
+  let w = 0, h = 0, dpr = 1, D = 0, tone = null, toneAt = 0, raf = 0, last = 0, clock = 0, want = 0, s = 0, veil = 1, show = 1, seen = 0, speed = 0, tour = 0;
 
   function fit() {
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -84,12 +84,12 @@ export function initPoints(canvas, { reduce = false, angles, cards = [], cal, on
     },
   ];
   const look = Array.from({ length: M }, () => [0, 0, 0, 0, -1]);
-  let phase = -1;   // przejście między kształtami: 1,5 s
+  let phase = -1;
   function shapes(t) {
     const p = Math.floor(t / PHASE) % 3, u = t % PHASE, prev = t < PHASE ? 0 : (p + 2) % 3;
     phase = p;
     for (let k = 0; k < M; k++) {
-      const m = p === prev ? 1 : smooth(u / 1.5 * 1.35 - rnd[k] * .35), b = forms[p](k, t), a = m < 1 ? forms[prev](k, t) : b;
+      const m = p === prev ? 1 : morph(u, rnd[k]), b = forms[p](k, t), a = m < 1 ? forms[prev](k, t) : b;
       const o = look[k], mix = n => a[n] + (b[n] - a[n]) * m;
       // brakujące kropki trójkąta gasną w miejscu zamiast zbiegać się na środku
       const lost = b[3] === 0 ? a : a[3] === 0 ? b : null;
@@ -111,7 +111,7 @@ export function initPoints(canvas, { reduce = false, angles, cards = [], cal, on
   function draw(now) {
     canvas.style.opacity = reduce ? 1 : veil.toFixed(3);
     tones(now);
-    const ab = smooth(s), bc = smooth((s - 2.2) / .8), alpha = s < 1 ? 1 : s < 2 ? 1 - smooth((s - 1.15) / .6) : smooth((s - 2.3) / .55);
+    const ab = smooth(s), bc = smooth((s - 2.2) / .8), alpha = s < 2 ? show : smooth((s - 2.3) / .55);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     if (alpha * veil <= 0) return;
@@ -164,6 +164,9 @@ export function initPoints(canvas, { reduce = false, angles, cards = [], cal, on
     }
   }
 
+  // Za sekcją „Jak pracuję” kształty gasną i wracają w czasie (show), nie zależnie od położenia strony - gdy ktoś zatrzyma
+  // się w połowie drogi, nie zostaje nad rekomendacjami blady, nieruchomy ślad. Ramka kalendarza (s > 2) idzie za przewijaniem.
+  const GONE = 1.22;
   const frame = now => {
     raf = 0;
     if (canvas.offsetParent === null) return;
@@ -181,15 +184,14 @@ export function initPoints(canvas, { reduce = false, angles, cards = [], cal, on
       if (rush && veil === 0) s = want;
       s += (want - s) * (1 - Math.exp(-9 * dt));
       if (Math.abs(want - s) < .002) s = want;
-      tour = s > .45 && s < 1.6 ? tour + dt : 0;   // kształty zaczynają się od kuli przy każdym wejściu do sekcji
+      show = clamp(show + (want > GONE ? -dt / .25 : dt / .35));
+      tour = s > .45 && s < 2 && show > 0 ? tour + dt : 0;   // kształty zaczynają się od kuli przy każdym wejściu do sekcji
       if (w && h) draw(now);
-      const now3 = s > .6 && s < 1.5 ? phase : -1;
-      if (now3 !== told) { told = now3; onPhase?.(now3); }
     }
     if (!document.hidden) raf = requestAnimationFrame(frame);
   };
   const run = () => { if (!raf && !reduce && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
-  const still = () => { if (canvas.offsetParent === null) return; fit(); s = want; clock = 0; tour = PHASE * 1.7; tone = null; draw(performance.now()); };
+  const still = () => { if (canvas.offsetParent === null) return; fit(); s = want; show = want > GONE ? 0 : 1; clock = 0; tour = PHASE * 1.7; tone = null; draw(performance.now()); };
   document.addEventListener('visibilitychange', run);
   new ResizeObserver(() => (reduce ? still() : run())).observe(canvas);
   if (reduce) {
@@ -197,7 +199,9 @@ export function initPoints(canvas, { reduce = false, angles, cards = [], cal, on
   }
   run();
   return {
-    to(v, instant = false) { want = v; if (instant) { s = seen = v; veil = 1; } if (reduce) still(); },
-    seek(v, t) { want = s = seen = v; veil = 1; clock = tour = t; fit(); tone = null; draw(performance.now()); },   // podgląd kadru w testach
+    // który kształt i jaka jego część (0 kula, 1 kwadrat, 2 trójkąt, 3 znów kula…), -1 poza sekcją - dla osi kroków (rail.js)
+    get step() { return s > .6 && s < 1.5 && want <= GONE ? tour / PHASE : -1; },
+    to(v, instant = false) { want = v; if (instant) { s = seen = v; veil = 1; show = v > GONE ? 0 : 1; } if (reduce) still(); },
+    seek(v, t) { want = s = seen = v; veil = show = 1; clock = tour = t; fit(); tone = null; draw(performance.now()); },   // podgląd kadru w testach
   };
 }

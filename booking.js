@@ -72,13 +72,16 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
   // „30min:30,15min:15” → [{ slug, minutes }], pierwszy domyślny
   const events = eventsOf(root);
   const tz = zone();
-  const locale = lang === 'pl' ? 'pl-PL' : 'en-GB';
-  const fmtTime = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
-  const fmtDate = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
-  const fmtDay = fmtDate;
-  const fmtFull = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  const fmtMonth = new Intl.DateTimeFormat(locale, { month: 'long' });
-  const fmtWeekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  let fmtTime, fmtDate, fmtDay, fmtFull, fmtMonth, fmtWeekday;
+  const formats = () => {
+    const f = o => new Intl.DateTimeFormat(lang === 'pl' ? 'pl-PL' : 'en-GB', o);
+    fmtTime = f({ hour: '2-digit', minute: '2-digit' });
+    fmtDate = fmtDay = f({ weekday: 'long', day: 'numeric', month: 'long' });
+    fmtFull = f({ weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    fmtMonth = f({ month: 'long' });
+    fmtWeekday = f({ weekday: 'short' });
+  };
+  formats();
   let ev = events[0], slots = {}, day = null, slot = null, seq = 0;
   const tzOut = root.querySelector('[data-book-tz]');
   if (tzOut) tzOut.textContent = tz;
@@ -301,5 +304,14 @@ export function initBooking(root, { lang, copy, email, calendly = '' }) {
   }
 
   load();
-  return { reload: load };
+  // Zmiana języka w miejscu (lang.js): ten sam krok i wpisane dane, nowe teksty
+  const relang = next => {
+    ({ lang, copy, email } = next);
+    formats();
+    if (ui.hasAttribute('aria-busy') || !ui.firstChild || ui.querySelector('.book__done')) return;
+    const typed = [...ui.querySelectorAll('input, textarea')].map(x => [x.name, x.value]);
+    render();
+    for (const [name, value] of typed) { const x = ui.querySelector(`[name="${name}"]`); if (x) x.value = value; }
+  };
+  return { reload: load, relang };
 }
