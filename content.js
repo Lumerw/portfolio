@@ -53,6 +53,16 @@ export const shared = {
   ],
   // Awatar w hero (moneta): zdjęcie i rysunek kreską - koło, przycięte (assets/me/). Klik → asystent AI.
   avatar: { photo: 'assets/me/avatar-photo.webp', drawing: 'assets/me/avatar-drawing.webp' },
+  // Relacje (kółko krążące przy awatarze, story.js): trzy wideo o mnie, 16:9 na desktop i 9:16 na telefon, 15-30 s, H.264
+  // z napisami. draft: true - pokazuj też bez wideo (plansze zastępcze „wideo wkrótce”); bez wideo i bez draft kółka nie ma.
+  stories: {
+    draft: true,
+    items: [
+      { id: 'portfolio', src: { '16x9': '', '9x16': '' } },
+      { id: 'proces', src: { '16x9': '', '9x16': '' } },
+      { id: 'kontakt', src: { '16x9': '', '9x16': '' } },
+    ],
+  },
 
   // duotone: true → `npm run images` zamienia zdjęcie na tusz + papier (identycznie na stronie i w PDF).
   portrait: { src: 'assets/me/portrait.svg', w: 1200, h: 1500, duotone: true },
@@ -369,13 +379,13 @@ export const pl = {
     steps: 'slajdy animacji',
     generator: 'Generator znaków',
     tools: 'Narzędzia',
-    contactButton: 'umów rozmowę',   // przycisk w sekcji kontakt → kalendarz (#rozmowa)
+    contactButton: 'Umów rozmowę',   // przycisk w sekcji kontakt → kalendarz (#rozmowa)
     work: 'Portfolio',               // tytuł sekcji z linkami
     sectionsLabel: 'Sekcje strony',  // nawigator przewijania (desktop)
     start: 'start',
     nav: { start: 'intro', portfolio: 'portfolio', proces: 'proces', rekomendacje: 'rekomendacje', kontakt: 'kontakt' },   // nawigator przewijania
-    contactCta: 'kontakt',           // przycisk w hero → sekcja kontakt
-    askAgent: 'zapytaj asystenta',  // przycisk obok „umów rozmowę” → panel asystenta
+    contactCta: 'Kontakt',           // przycisk w hero → sekcja kontakt
+    askAgent: 'Zapytaj asystenta',  // przycisk obok „umów rozmowę” → panel asystenta
     recs: 'Rekomendacje',
     drive: 'Archiwum prac',         // wiersz w Portfolio → folder Google Drive
     education: 'Wykształcenie', certificates: 'Certyfikaty',   // PDF portfolio, okładka
@@ -385,7 +395,7 @@ export const pl = {
     motion: '3D & Motion',          // wiersz 02 w Portfolio → panel #motion
     motionType: 'animacje 3D',
     workGroup: 'Product & Brand Design',   // mała etykieta nad projektami (teraz, loom.studio, reh.ab)
-    avatar: 'Zapytaj o mnie - asystent AI',
+    avatar: 'Zapytaj mnie o wszystko - asystent AI', avatarSay: 'Zapytaj mnie o wszystko',   // avatarSay: napis w przycisku, który wysuwa się z awatara
     sphereHint: 'przeciągnij, żeby obrócić',
     qr: 'wersja www',
   },
@@ -533,6 +543,7 @@ export const pl = {
       reactor: { short: 'Field Reactor', title: 'Field Reactor - wizualizacja patentu', role: 'model 3D, fizyka pola magnetycznego, animacja', alt: 'Przekrój urządzenia Field Reactor z liniami pola' },
     },
   },
+  stories: { title: 'Relacje - trzy krótkie wideo o mnie', items: ['Portfolio', 'Proces', 'Kontakt'], draft: 'wideo wkrótce', close: 'zamknij', prev: 'poprzednia', next: 'następna', sound: 'dźwięk' },
   // Bio zamiast pierwszego ekranu (#bio, kropki obok awatara; bio.js). Doświadczenie z about.experience, projekty
   // z projects, certyfikaty z shared.pdfAbout. stats: liczba z kropek (dots.js, znaki 0-9 + %) i podpis.
   bio: {
@@ -697,10 +708,10 @@ export const pl = {
   generator: {
     title: 'Generator znaków',
     brief: 'opisz markę, np. kawiarnia, ciepło, rzemiosło', briefLabel: 'opis marki',
-    ai: 'wygeneruj ze mną', thinking: 'projektuję…', picking: 'wybieram z {n} wersji…', aiError: 'nie mogę teraz odpowiedzieć - wylosowałem znak algorytmem.',
+    ai: 'Wygeneruj ze mną', thinking: 'projektuję…', picking: 'wybieram z {n} wersji…', aiError: 'nie mogę teraz odpowiedzieć - wylosowałem znak algorytmem.',
     color: 'kolor znaku', hex: 'kolor w zapisie HEX', palette: 'paleta kolorów',
     complexity: 'złożoność', style: 'styl: kwadratowy - obły',
-    roll: 'losuj', download: 'pobierz SVG', code: 'kopiuj kod SVG', copied: 'skopiowano kod SVG',
+    roll: 'Losuj', download: 'pobierz SVG', code: 'kopiuj kod SVG', copied: 'skopiowano kod SVG',
     no: 'znak nr', custom: 'znak autorski',
   },
 
@@ -768,7 +779,7 @@ export const pl = {
     name: 'Imię i nazwisko',
     email: 'E-mail',
     note: 'O czym chcesz porozmawiać? (opcjonalnie)',
-    submit: 'zarezerwuj',
+    submit: 'Zarezerwuj',
     sending: 'Rezerwuję…',
     change: 'zmień termin',
     done: 'Gotowe - rozmowa zarezerwowana:',
@@ -799,7 +810,7 @@ export const pl = {
     ],
     label: 'Twoje pytanie',
     placeholder: 'Zadaj pytanie…',
-    send: 'wyślij',
+    send: 'Wyślij',
     log: 'Rozmowa z asystentem',
     typing: 'asystent pisze',
     note: 'Odpowiedzi powstają z treści tego portfolio i mogą być niepełne. W ważnych sprawach napisz maila.',
@@ -873,13 +884,13 @@ export const en = {
     steps: 'animation slides',
     generator: 'Mark generator',
     tools: 'Tools',
-    contactButton: 'book a call',
+    contactButton: 'Book a call',
     work: 'Portfolio',
     sectionsLabel: 'Page sections',
     start: 'start',
     nav: { start: 'intro', portfolio: 'portfolio', proces: 'process', rekomendacje: 'kind words', kontakt: 'contact' },
-    contactCta: 'contact',
-    askAgent: 'ask my assistant',
+    contactCta: 'Contact',
+    askAgent: 'Ask my assistant',
     recs: 'Kind words',
     drive: 'Work archive',
     education: 'Education', certificates: 'Certificates',
@@ -889,7 +900,7 @@ export const en = {
     motion: '3D & Motion',
     motionType: '3D animation',
     workGroup: 'Product & Brand Design',
-    avatar: 'Ask about me - AI assistant',
+    avatar: 'Ask me anything - AI assistant', avatarSay: 'Ask me anything',
     sphereHint: 'drag to rotate',
     qr: 'website',
   },
@@ -1029,6 +1040,7 @@ export const en = {
       reactor: { short: 'Field Reactor', title: 'Field Reactor - patent visualisation', role: '3D model, magnetic field physics, animation', alt: 'Cutaway of the Field Reactor device with field lines' },
     },
   },
+  stories: { title: 'Stories - three short videos about me', items: ['Portfolio', 'Process', 'Contact'], draft: 'video coming soon', close: 'close', prev: 'previous', next: 'next', sound: 'sound' },
   bio: {
     open: 'Bio - who I am and what I do', back: 'back',
     lead: 'I combine identity, websites and motion with AI and code. Day to day I design ad creatives and build my own products.',
@@ -1187,10 +1199,10 @@ export const en = {
   generator: {
     title: 'Mark generator',
     brief: 'describe a brand, e.g. café, warmth, craft', briefLabel: 'brand brief',
-    ai: 'generate with me', thinking: 'designing…', picking: 'choosing from {n} versions…', aiError: 'I cannot answer right now - the algorithm rolled a mark instead.',
+    ai: 'Generate with me', thinking: 'designing…', picking: 'choosing from {n} versions…', aiError: 'I cannot answer right now - the algorithm rolled a mark instead.',
     color: 'mark colour', hex: 'colour as HEX', palette: 'colour palette',
     complexity: 'complexity', style: 'style: square - round',
-    roll: 'roll', download: 'download SVG', code: 'copy SVG code', copied: 'SVG code copied',
+    roll: 'Roll', download: 'download SVG', code: 'copy SVG code', copied: 'SVG code copied',
     no: 'mark no.', custom: 'custom mark',
   },
 
@@ -1253,7 +1265,7 @@ export const en = {
     name: 'Name',
     email: 'E-mail',
     note: 'What would you like to talk about? (optional)',
-    submit: 'book',
+    submit: 'Book',
     sending: 'Booking…',
     change: 'change time',
     done: 'Done - your call is booked:',
@@ -1282,7 +1294,7 @@ export const en = {
     ],
     label: 'Your question',
     placeholder: 'Ask a question…',
-    send: 'send',
+    send: 'Send',
     log: 'Conversation with the assistant',
     typing: 'assistant is typing',
     note: 'Answers come from this portfolio and may be incomplete. For anything important, send an email.',

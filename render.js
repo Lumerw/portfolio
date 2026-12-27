@@ -192,39 +192,36 @@ function clients(c, t) {
 
 // Awatar-moneta: zdjęcie, co kilka sekund obraca się na drugą stronę - rysunek kreską.
 // Tęczowa poświata jak dawny przycisk „zapytaj AI”; klik otwiera panel asystenta (#agent).
-// Rysunek awatara jako SVG z animacją (SMIL, cykl 9 s zgrany z obrotem monety - uśmiech, gdy widać rysunek):
-// poważna mina → uśmiech z dołeczkami (o 30% węższy niż twarz w prototypie), okulary z brwiami unoszą się i lekko przechylają, loki cały czas lekko
-// „gotują się” jak w animacji rysowanej. Warstwy to wycięte fragmenty bitmapy rysunku, usta są wektorowe.
-// Bez ruchu w systemie main.js zatrzymuje animację na poważnej minie.
-const AV_EASE = '.4 0 .2 1;.3 0 .3 1;.4 0 .6 1;.4 0 .6 1;.4 0 .2 1;.4 0 .6 1';
-const AV_EASE5 = '.4 0 .2 1;.3 0 .3 1;.4 0 .6 1;.4 0 .2 1;.4 0 .6 1';
-const avMouth = (rest, smile) => `<animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.55;.61;.8;.87;1" values="${rest};${rest};${smile};${smile};${rest};${rest}" keySplines="${AV_EASE5}"/>`;
+// Rysunek awatara jako SVG: twarz i włosy to oryginalna bitmapa bez zmian, poważna mina jak na rysunku;
+// tylko loki po bokach lekko „gotują się” jak w animacji rysowanej. Bez ruchu w systemie main.js zatrzymuje animację.
 const avatarDrawing = src => `<svg class="avatar__face avatar__face--drawing avatar__anim" viewBox="0 0 256 256" aria-hidden="true">
           <defs>
             <image id="av-art" href="${esc(src)}" width="256" height="256"/>
-            <clipPath id="av-glasses"><polygon points="85,97 180,97 180,161 85,161"/></clipPath>
-            <clipPath id="av-hair"><path d="M0 0H256V97H180V256H256V0ZM0 97H86V256H0Z" clip-rule="evenodd"/></clipPath>
-            <mask id="av-face" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="#fff"/><polygon points="85,97 180,97 180,161 85,161"/><rect x="121" y="158" width="45" height="12"/><rect x="131" y="175" width="30" height="14"/><path d="M0 0H256V97H180V256H256V0ZM0 97H86V256H0Z"/></mask>
+            <clipPath id="av-face"><path d="M0 0H256V97H180V256H86V97H0Z"/></clipPath>
+            <clipPath id="av-hair"><path d="M180 97H256V256H180ZM0 97H86V256H0Z"/></clipPath>
             <filter id="av-boil" filterUnits="userSpaceOnUse" x="-10" y="-10" width="276" height="276"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.4s" repeatCount="indefinite" values="0.045;0.052;0.043;0.045" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>
           </defs>
           <circle cx="128" cy="128" r="128" fill="#fff"/>
-          <use href="#av-art" mask="url(#av-face)"/>
-          <g><animateTransform attributeName="transform" type="translate" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.55;.59;.62;.8;.87;1" values="0 0;0 0;0 -2.2;0 -1.2;0 -1.2;0 0;0 0" keySplines="${AV_EASE}"/><g clip-path="url(#av-hair)"><use href="#av-art" filter="url(#av-boil)"/></g></g>
-          <g><animateTransform attributeName="transform" type="translate" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.55;.59;.62;.8;.87;1" values="0 0;0 0;0 -4.2;0 -3;0 -3;0 0;0 0" keySplines="${AV_EASE}"/><g><animateTransform attributeName="transform" type="rotate" dur="9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.55;.61;.8;.87;1" values="0 131 130;0 131 130;-2.2 131 130;-2.2 131 130;0 131 130;0 131 130" keySplines="${AV_EASE5}"/><use href="#av-art" clip-path="url(#av-glasses)"/></g></g>
-          <g fill="none" stroke="#111" stroke-width="2.25" stroke-linecap="round">
-            <path d="M125 167 C134 163 150 165 165 162">${avMouth('M125 167 C134 163 150 165 165 162', 'M128.8 161.5 C135.1 170 151.9 170.7 160.3 159.5')}</path>
-            <path d="M135 186 C140 180 150 179 157 183">${avMouth('M135 186 C140 180 150 179 157 183', 'M139.9 180 C143.4 184.2 149.7 184.2 153.2 180')}</path>
-            <g stroke-width="2.2" opacity="0"><animate attributeName="opacity" dur="9s" repeatCount="indefinite" keyTimes="0;.57;.62;.79;.84;1" values="0;0;1;1;0;0"/><path d="M126 158.5 C126.7 160.6 127.4 162 128.8 162.7"/><path d="M163 155.5 C163 157.6 162.3 159 160.9 160.4"/></g>
-          </g>
+          <use href="#av-art" clip-path="url(#av-face)"/>
+          <g clip-path="url(#av-hair)"><use href="#av-art" filter="url(#av-boil)"/></g>
         </svg>`;
 
 function avatar(c, t) {
   const face = (src, cls) => `<img class="avatar__face ${cls}" src="${esc(src)}" width="256" height="256" alt="" decoding="async">`;
   return `
       <a class="avatar" href="#agent" aria-haspopup="dialog" aria-label="${esc(t.ui.avatar)}">
-        <span class="avatar__halo" aria-hidden="true"></span>
+        <span class="avatar__bar" aria-hidden="true"><span class="avatar__halo"><i></i></span><i class="avatar__ring"></i><span class="avatar__pill"><span class="avatar__say">${esc(t.ui.avatarSay)}</span></span></span>
         <span class="avatar__coin">${face(c.avatar.photo, 'avatar__face--photo')}${avatarDrawing(c.avatar.drawing)}</span>
       </a>`;
+}
+
+// Relacje: małe kółko krążące przy awatarze, które na chwilę zamienia się z nim miejscem (styles.css: --swap); klik → story.js.
+// Czarne kółko ze znakiem odtwarzania; świecącą obwódkę ma tylko wtedy, gdy jest duże.
+const hasStories = c => !!c.stories && (c.stories.draft || c.stories.items.every(x => x.src['16x9'] && x.src['9x16']));
+function story(c, t) {
+  if (!hasStories(c)) return '';
+  return `
+      <button class="story" type="button" data-stories aria-haspopup="dialog" aria-label="${esc(t.stories.title)}"><i class="story__halo"></i><i class="story__ring"></i><svg class="story__face" viewBox="0 0 52 52" aria-hidden="true" focusable="false"><path d="M21.5 17.5 36 26 21.5 34.5Z"/></svg></button>`;
 }
 
 // Telefon: tekst łamany po fragmencie `after` (<br> widoczny tylko na telefonie; spacja przed nim zostaje,
@@ -264,7 +261,7 @@ function hero(c, t) {
     : icons;
   return `
   <section id="start" class="hero" aria-labelledby="hero-title">
-    <div class="hero__top">${avatar(c, t)}
+    <div class="hero__top${hasStories(c) ? ' hero__top--story' : ''}">${avatar(c, t)}${story(c, t)}
       <a class="hero__icons${c.effects?.dots ? ' hero__icons--dots' : ''}" href="#bio" aria-label="${esc(t.bio.open)}" data-open="${esc(t.bio.open)}">${field}
       </a>
     </div>

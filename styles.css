@@ -377,8 +377,7 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
    Desktop i tablet pionowo (od 740 px szerokości, gdy ekran ma co najmniej 900 px wysokości - telefon poziomo odpada;
    to samo w main.js → DESKTOP): przewijanie po sekcjach. Każda sekcja (start, Portfolio, Rekomendacje, Kontakt) = jeden ekran,
    treść na środku - na wysokości środka sfery; zwykłe przewijanie, bez przyciągania. Puste pola sąsiednich
-   sekcji nachodzą na siebie (--pull), więc między treściami jest tylko tyle miejsca, ile trzeba, żeby na ekranie
-   była jedna sekcja.
+   sekcji nachodzą na siebie (--pull), więc odstępy między treściami są równe.
    Nagłówek leży na pierwszym ekranie, pasek z profilami na ostatnim. Zamiast nawigatora sekcji
    cienki czarny pasek przewijania (reguły na górze pliku).
    ========================================================================== */
@@ -395,9 +394,11 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
   /* Kontakt leży na dnie strony: ta sama wysokość co kolumna sfery, więc treść stoi na wysokości jej środka
      także przy zwiniętym pasku Safari (100svh byłoby niższe od ekranu i sekcja zjechałaby w dół) */
   .home .site-footer { min-height: 100dvh; }
-  /* Sekcje zachodzą na siebie pustymi polami (main.js → fitSections): odstęp między treściami jest najmniejszy
-     możliwy, przy którym treść sekcji ustawionej na środku ekranu nie wchodzi do kadru sąsiedniej */
+  /* Sekcje zachodzą na siebie pustymi polami (main.js → fitSections): równe odstępy między treściami */
   .home .work, .home .process, .home .recs, .home .site-footer { margin-top: var(--pull, 0px); }
+  /* puste pola sekcji leżą na treści sąsiedniej, więc nie łapią kliknięć */
+  .home :is(.hero, .work, .process, .recs, .site-footer) { pointer-events: none; }
+  .home :is(.hero, .work, .process, .recs, .site-footer) > * { pointer-events: auto; }
 }
 
 /* Awatar + trzy szybko zmieniające się ikony kreską (jak wcześniej przy znaku).
@@ -417,7 +418,7 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
 
 /* Kropki jak alfabet Braille'a (dots.js, shared.effects.dots): pole zaczyna się pod awatarem (od jego środka,
    awatar leży nad nim), pulsuje falą od awatara i wygasa w prawo. */
-.hero__icons--dots { gap: 0; padding: 0; margin: 0 0 0 calc(-29px - var(--s-2)); }
+.hero__icons--dots { gap: 0; padding: 0; margin: 0 0 0 calc(-26px - var(--s-2)); }
 .hero__top:has(.hero__icons--dots) .avatar { z-index: 1; }
 .dots--pulse { display: block; width: 168px; height: 58px; color: var(--ink);
   -webkit-mask-image: linear-gradient(to right, #000 50%, transparent); mask-image: linear-gradient(to right, #000 50%, transparent); }
@@ -429,14 +430,14 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
 }
 @media print { .dots { display: none !important; } }
 
-/* Awatar-moneta: zdjęcie ↔ rysunek kreską, obrót co ~4,5 s. Tęczowy pierścień i poświata
+/* Awatar-moneta: zdjęcie (ok. 5 s) ↔ rysunek kreską z wysuniętym przyciskiem (ok. 7 s). Tęczowy pierścień i poświata
    (wyjątek kolorystyczny marki - asystent AI); klik → panel asystenta. Bez ruchu w systemie stoi zdjęcie. */
 .avatar {
   position: relative;
   display: block;
   flex: none;
-  width: 58px;
-  height: 58px;
+  width: 52px;                      /* z obwódką 2 px = 56 px, tyle co przyciski (--h-cta) */
+  height: 52px;
   border-radius: 50%;
   isolation: isolate;
   perspective: 480px;
@@ -444,22 +445,37 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
 }
 .avatar:hover, .avatar:focus-visible { scale: 1.06; }
 .avatar:focus-visible { outline-offset: 6px; outline-color: var(--ink); }
-.avatar::before,
-.avatar__halo {
-  content: "";
+/* Pod monetą leży przycisk: gdy moneta pokazuje rysunek, wysuwa się od niej w prawo zaokrąglony pasek z napisem i razem
+   tworzą jeden przycisk asystenta; potem się chowa i wraca zdjęcie. Złożony pasek to dokładnie koło pod monetą, więc
+   tęczowa obwódka i poświata są cały czas te same - tylko zmieniają kształt. Pasek ma stałą szerokość (z tekstu), odsłania
+   go przycięcie (clip-path sterowany --say 0 → 1), a to, co przycięte, nie zasłania kliknięć w kropki obok. */
+@property --say { syntax: "<number>"; inherits: true; initial-value: 0; }
+.avatar__bar {
   position: absolute;
   z-index: -1;
-  border-radius: 50%;
-  background: var(--rainbow);
-  animation: agent-spin 9.6s linear infinite;   /* obrót koła - kształt się nie zmienia, kolory płyną */
+  left: 0;
+  top: 0;
+  height: 52px;
+  width: max-content;
+  pointer-events: none;
+  animation: say 14.4s linear infinite, agent-a 9.6s linear infinite;
 }
-.avatar::before { inset: -2px; }
-.avatar__halo { inset: -3px; filter: blur(8px); opacity: .6; }
+.avatar__pill { display: flex; align-items: center; height: 100%; padding: 0 26px 0 66px; background: #FFFFFF; clip-path: inset(0 calc((100% - 52px) * (1 - var(--say))) 0 0 round 26px); pointer-events: auto; }
+:root[data-theme="dark"] .avatar__pill { background: var(--paper); }
+.avatar__say { white-space: nowrap; font-size: var(--fs-text); line-height: 1; color: var(--ink); opacity: calc(var(--say) * 2.5 - 1.5); }
+.avatar__ring, .avatar__halo i { position: absolute; inset: -2px; background: conic-gradient(from var(--agent-a), var(--rainbow-stops)); clip-path: inset(0 calc((100% - 56px) * (1 - var(--say))) 0 0 round 28px); }
+.avatar__halo { position: absolute; inset: 0; filter: blur(8px); opacity: .6; }
+.avatar__halo i { inset: -3px; clip-path: inset(0 calc((100% - 58px) * (1 - var(--say))) 0 0 round 29px); }
+@keyframes say {
+  0%, 42% { --say: 0; animation-timing-function: cubic-bezier(.65, 0, .2, 1); }
+  49.5%, 86% { --say: 1; animation-timing-function: cubic-bezier(.65, 0, .2, 1); }
+  92.5%, 100% { --say: 0; }
+}
 .avatar__coin {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  animation: coin 9.6s cubic-bezier(.65, 0, .35, 1) infinite;
+  animation: coin 14.4s cubic-bezier(.65, 0, .35, 1) infinite;
 }
 .avatar__face {
   position: absolute;
@@ -472,10 +488,109 @@ html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
 }
 .avatar__face--drawing { transform: rotateY(180deg); }
 @keyframes coin {
-  0%, 40% { transform: rotateY(0deg); }
-  50%, 90% { transform: rotateY(180deg); }
+  0%, 36.5% { transform: rotateY(0deg); }
+  43.5%, 92.5% { transform: rotateY(180deg); }
   100% { transform: rotateY(360deg); }
 }
+
+/* Relacje: małe kółko krąży przy lewym górnym rogu awatara, a gdy pasek z napisem się schowa, oba zamieniają się miejscami
+   i wielkością (--swap 0 → 1), okrążając się nawzajem; po 4 s wracają. --orb-a / --orb-r: powolne, nierówne krążenie małego.
+   Cały cykl 19,2 s (8 × 2,4): zdjęcie → rysunek i pasek → relacje → zdjęcie. */
+/* inherits: false - co klatkę przeliczają się tylko elementy, które same biorą wartość od rodzica, a nie cały rysunek w awatarze */
+@property --swap { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --orb-a { syntax: "<angle>"; inherits: false; initial-value: -135deg; }
+@property --orb-r { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --R { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --half { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --mx { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --my { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.story { display: none; }
+.js .hero__top--story {
+  position: relative;
+  animation: swap 19.2s linear infinite, orb-a 7.2s ease-in-out infinite alternate, orb-r 4.8s ease-in-out infinite alternate;
+}
+.js .hero__top--story > :is(.avatar, .story) {
+  --swap: inherit; --orb-a: inherit; --orb-r: inherit;
+  --R: calc(33px * var(--orb-r));
+  --turn: calc(var(--orb-a) + var(--swap) * 180deg);
+  --half: calc(var(--R) * (.5 + .3 * sin(var(--swap) * 180deg)));   /* w połowie zamiany kółka są dalej od siebie, więc się mijają */
+  --mx: calc(var(--R) / 2 * cos(var(--orb-a))); --my: calc(var(--R) / 2 * sin(var(--orb-a)));
+}
+/* świeci tylko większe kółko: obwódka i poświata przechodzą z awatara na relacje i z powrotem */
+.hero__top--story :is(.avatar__bar, .avatar__ring, .avatar__halo, .story__ring, .story__halo) { --swap: inherit; }
+.hero__top--story .avatar__ring { opacity: calc(1 - var(--swap)); }
+.hero__top--story .avatar__halo { opacity: calc(.6 - .6 * var(--swap)); }
+.js .hero__top--story .avatar::before { content: ""; position: absolute; z-index: -1; inset: calc(-3.5px / (1 - .58 * var(--swap))); border-radius: 50%; background: var(--paper); opacity: var(--swap); }
+.js .hero__top--story .avatar { z-index: 2; transform: translate(calc(var(--mx) - var(--half) * cos(var(--turn))), calc(var(--my) - var(--half) * sin(var(--turn)))) scale(calc(1 - .58 * var(--swap))); }
+.js .story {
+  --s: calc(.42 + .58 * var(--swap));
+  display: block;
+  position: absolute;
+  z-index: calc(3 - 2 * var(--swap));   /* z przodu zawsze to mniejsze */
+  left: 0;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translate(calc(var(--mx) + var(--half) * cos(var(--turn))), calc(var(--my) + var(--half) * sin(var(--turn)))) scale(var(--s));
+}
+.story::before { content: ""; position: absolute; inset: calc(-3.5px / var(--s)); border-radius: 50%; background: var(--paper); }   /* odstęp od awatara */
+.story::after { content: ""; position: absolute; inset: calc(-7px / var(--s)); border-radius: 50%; }   /* pole dotyku */
+.story__halo { position: absolute; inset: calc(-3px / var(--s)); border-radius: 50%; background: conic-gradient(from var(--agent-a), var(--rainbow-stops)); filter: blur(8px); opacity: calc(.6 * var(--swap)); animation: agent-a 9.6s linear infinite; }
+.story__ring { position: absolute; inset: calc(-2px / var(--s)); border-radius: 50%; opacity: var(--swap); background: conic-gradient(from var(--agent-a), var(--rainbow-stops)); animation: agent-a 9.6s linear infinite; }
+.story__face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: var(--ink); fill: var(--paper); stroke: var(--paper); stroke-width: 2; stroke-linejoin: round; }
+.story:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
+.hero__top--story .avatar__coin { animation: coin-story 19.2s cubic-bezier(.65, 0, .35, 1) infinite; }
+.hero__top--story .avatar__bar { animation: say-story 19.2s linear infinite, agent-a 9.6s linear infinite; }
+/* kursor na kółku relacji albo otwarty popup: wszystko staje, żeby nie uciekało spod kliknięcia */
+.hero__top--story:has(.story:hover), .hero__top--story:has(.story:hover) :is(.avatar__coin, .avatar__bar),
+html:has(.st[open]) .hero__top--story, html:has(.st[open]) .hero__top--story :is(.avatar__coin, .avatar__bar) { animation-play-state: paused; }
+@keyframes coin-story { 0%, 25% { transform: rotateY(0deg); } 30%, 74% { transform: rotateY(180deg); } 79%, 100% { transform: rotateY(360deg); } }
+@keyframes say-story {
+  0%, 29% { --say: 0; animation-timing-function: cubic-bezier(.65, 0, .2, 1); }
+  34.5%, 60% { --say: 1; animation-timing-function: cubic-bezier(.65, 0, .2, 1); }
+  65%, 100% { --say: 0; }
+}
+@keyframes swap {
+  0%, 65.5% { --swap: 0; animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+  72.5%, 92.5% { --swap: 1; animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+  99.5%, 100% { --swap: 0; }
+}
+@keyframes orb-a { from { --orb-a: -152deg; } to { --orb-a: -116deg; } }
+@keyframes orb-r { from { --orb-r: .95; } to { --orb-r: 1.07; } }
+@media (prefers-reduced-motion: reduce) { .js .hero__top--story, .hero__top--story .avatar__coin, .hero__top--story .avatar__bar, .story__ring, .story__halo { animation: none; } }
+@media print { .story { display: none !important; } }
+
+/* Popup relacji (story.js): kadr 16:9, na telefonie pionowo 9:16; tło przyciemnione, klik w nie zamyka */
+html:has(.st[open]) { overflow: hidden; }
+.st { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(0 0 0 / 0); display: none; place-items: center; transition: background-color .35s ease; }
+.st[open] { display: grid; }
+.st::backdrop { background: none; }
+.st.is-open { background: rgb(0 0 0 / .68); }
+.st__frame { position: relative; width: min(100vw - 2 * var(--margin), (100dvh - 128px) * 16 / 9, 1180px); aspect-ratio: 16 / 9; background: #000000; color: #FAFAF7; overflow: hidden; opacity: 0; transform: scale(.08); transition: transform .32s cubic-bezier(.6, 0, .8, .4), opacity .2s ease .1s; }
+.st.is-open .st__frame { opacity: 1; transform: none; transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .2s ease; }
+@media (max-width: 739.98px) and (orientation: portrait) { .st__frame { width: min(100vw - 32px, (100dvh - 104px) * 9 / 16); aspect-ratio: 9 / 16; } }
+.st__media, .st__media > :is(video, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st__media > video { object-fit: cover; }
+.st__media.is-in { animation: appear .35s ease both; }
+.st__draft { position: absolute; inset: auto var(--s-3) var(--s-3); display: grid; gap: 4px; font-size: var(--fs-text); color: #A3A39E; }
+.st__big { font-size: 28px; line-height: 1.1; color: #FAFAF7; }
+.st__bars { position: absolute; z-index: 3; top: 12px; left: 16px; right: 16px; display: flex; gap: 6px; pointer-events: none; }
+.st__bars i { flex: 1; height: 3px; background: rgb(255 255 255 / .3); overflow: hidden; }
+.st__bars b { display: block; height: 100%; background: #FFFFFF; transform: scaleX(0); transform-origin: left; }
+.st__top { position: absolute; z-index: 3; top: 24px; left: 16px; right: 8px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.st__top img { width: 32px; height: 32px; border-radius: 50%; }
+.st__name { flex: 1; font-size: var(--fs-text); }
+.st__btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #FFFFFF; cursor: pointer; pointer-events: auto; }
+.st__btn[hidden] { display: none; }
+.st__sound.is-off { opacity: .45; }
+.st__btn:focus-visible { outline: 1px solid #FFFFFF; outline-offset: -4px; }
+.st__side { position: absolute; z-index: 2; top: 0; bottom: 0; right: 0; width: 65%; cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.st__side--prev { right: auto; left: 0; width: 35%; }
+.st__side:focus-visible { outline: 1px solid rgb(255 255 255 / .6); outline-offset: -2px; }
 
 /* Hasło: główny komunikat - wyraźnie większe od tytułów sekcji (28 px), w dwóch wierszach */
 .hero__title { font-size: clamp(38px, 12vw, 48px); line-height: 1.02; letter-spacing: -.01em; text-wrap: balance; }
@@ -1649,6 +1764,7 @@ html:has(.sheet:target) { overflow: hidden; }
   content: "";
   position: absolute;
   inset: calc(var(--g) - 1px);           /* = krawędź przycisku (ramka 1 px) */
+  border-radius: var(--r-cta);
   background: conic-gradient(from var(--agent-a), var(--rainbow-stops));
 }
 /* kontur: sama ramka 2 px (środek wycięty maską) - przykrywa czarną kreskę w rogach */
@@ -1662,11 +1778,14 @@ html:has(.sheet:target) { overflow: hidden; }
 .agent-glow::after { inset: calc(var(--g) - 4px); filter: blur(8px); opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .agent-glow { animation: none; } }
 /* tło przycisku nad poświatą (::after po niej w DOM), więc kolory widać tylko na zewnątrz krawędzi */
-.site-footer__agent::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); transition: background-color var(--t-line) var(--ease); }
+.site-footer__agent::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; background: var(--paper); transition: background-color var(--t-line) var(--ease); }
 .site-footer__agent:focus-visible::after { background: var(--ink); }
 @media (hover: hover) { .site-footer__agent:hover::after { background: var(--ink); } }
 @media (min-width: 400px) { .site-footer .mail { white-space: nowrap; } }   /* przy 320 px adres może się złamać */
 .site-footer__button { gap: var(--s-1); }
+/* Główne przyciski i pasek wysuwany z awatara: ta sama wysokość z obwódką (tęczowa obwódka asystenta wystaje 1 px) */
+.hero__cta .button, .site-footer__actions .site-footer__button { min-height: var(--h-cta); }
+.site-footer__actions .site-footer__agent { min-height: calc(var(--h-cta) - 2px); margin-block: 1px; }
 /* Pasek na samym dole strony: profile i ©. Desktop: profile pod treścią, © pod sferą. */
 .colophon { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); padding-block: var(--s-4) var(--s-3); }
 .colophon__links { display: flex; flex-wrap: wrap; }
@@ -1741,6 +1860,7 @@ html:has(.sheet:target) { overflow: hidden; }
 
 /* Przycisk: włosowa ramka, bez zaokrągleń; po najechaniu wypełnienie tuszem */
 .button {
+  border-radius: var(--r-cta);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1803,7 +1923,7 @@ html:has(.sheet:target) { overflow: hidden; }
 .ck__q { font-size: var(--fs-project); line-height: var(--lh-tight); }
 .ck__opts { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
 .ck__opts--multi { display: grid; gap: var(--s-1); }
-.ck__opt { min-height: 40px; padding: 0 var(--s-2); border: var(--hairline) solid var(--ink); background: none; color: var(--ink); font: inherit; font-size: var(--fs-text); cursor: pointer; transition: background-color .2s, color .2s; }
+.ck__opt { border-radius: var(--r-cta); min-height: 40px; padding: 0 var(--s-2); border: var(--hairline) solid var(--ink); background: none; color: var(--ink); font: inherit; font-size: var(--fs-text); cursor: pointer; transition: background-color .2s, color .2s; }
 .ck__opt:disabled { opacity: .35; cursor: default; }
 .ck__opt--go { background: var(--ink); color: var(--paper); }
 @media (hover: hover) { .ck__opt:not(:disabled):hover { background: var(--ink); color: var(--paper); } .ck__opt--go:not(:disabled):hover { background: none; color: var(--ink); } }
@@ -1934,7 +2054,7 @@ html:has(.sheet:target) { overflow: hidden; }
 .gen__range:has(input:disabled) { opacity: .35; }   /* znak autorski: suwaki sterują tylko algorytmem */
 .gen__range input:disabled { cursor: default; }
 .gen__actions { display: flex; gap: var(--s-1); margin-left: auto; }
-.gen__btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-1); min-width: 40px; height: 40px; padding-inline: 11px; border: var(--hairline) solid var(--ink); color: var(--ink); transition: background-color var(--t-line) var(--ease), color var(--t-line) var(--ease); }
+.gen__btn { border-radius: var(--r-cta); display: inline-flex; align-items: center; justify-content: center; gap: var(--s-1); min-width: 40px; height: 40px; padding-inline: 11px; border: var(--hairline) solid var(--ink); color: var(--ink); transition: background-color var(--t-line) var(--ease), color var(--t-line) var(--ease); }
 .gen__btn .icon { width: 16px; height: 16px; }
 .gen__btn--roll { padding-inline: var(--s-3); background: var(--ink); color: var(--paper); }
 .gen__btn[data-done] { background: var(--ink); color: var(--paper); }
@@ -1959,6 +2079,7 @@ html:has(.sheet:target) { overflow: hidden; }
    Jedyny kolor marki osobistej: tęczowa poświata (decyzja właściciela).
    Gradient obraca się przez transform (kompozytor, bez przemalowywania); bez ruchu w systemie stoi.
    ========================================================================== */
+:root { --r-cta: 999px; --h-cta: 56px; }   /* zaokrąglenie wszystkich przycisków z tekstem (0 = proste rogi) i wysokość głównych: kontakt, umów rozmowę, asystent, pasek awatara */
 :root { --rainbow-stops: #F06CFF, #FF4D6D, #FF9F43, #F2D64B, #6FDD8B, #35D0D6, #4FA3FF, #7C6CFF, #F06CFF; --rainbow: conic-gradient(var(--rainbow-stops)); }   /* te same kolory co w light.js */
 @keyframes agent-spin { to { transform: rotate(1turn); } }
 

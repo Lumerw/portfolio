@@ -644,10 +644,10 @@ const warmBooking = e => {
 };
 for (const type of ['pointerover', 'focusin', 'touchstart']) document.addEventListener(type, warmBooking, { passive: true });
 
-/* Kalendarz w sekcji Kontakt (desktop): wolne terminy pobierają się dopiero, gdy sekcja jest o ekran od widoku. */
+/* Kalendarz w sekcji Kontakt (desktop): wolne terminy pobierają się dopiero, gdy sekcja jest o pół ekranu od widoku. */
 const cal = app.querySelector('.cal');
 if (cal) {
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && desktop.matches) { io.disconnect(); openBooking(cal); } }, { rootMargin: '100% 0px' });
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && desktop.matches) { io.disconnect(); openBooking(cal); } }, { rootMargin: '50% 0px' });
   io.observe(cal);
 }
 
@@ -844,10 +844,10 @@ function scrollToSection(sec) {
 }
 
 
-/* Odstępy między sekcjami (desktop): każda sekcja ma wysokość ekranu z treścią na środku, ale sąsiednie sekcje
-   nachodzą na siebie pustymi polami. Odstęp między treściami = większe z dwóch pustych pól (+ SEC_GAP), czyli
-   najmniejszy, przy którym gdy jedna sekcja stoi na środku ekranu, treść sąsiedniej jest jeszcze poza kadrem. */
-const SEC_GAP = 32;
+/* Odstępy między sekcjami (desktop, tablet pionowo): każda sekcja ma wysokość ekranu z treścią na środku, a sąsiednie
+   nachodzą na siebie pustymi polami tak, żeby między treściami był wszędzie ten sam odstęp: 28% wysokości ekranu, najwyżej
+   280 px. U dołu ekranu widać wtedy początek następnej sekcji. (Klik przechodzi przez puste pola - styles.css.) */
+const secGap = () => Math.min(innerHeight * .28, 280);
 function fitSections() {
   const secs = [...app.querySelectorAll('.home > .home__main > :is(.hero, .work, .process, .recs), .home .site-footer')];
   if (!desktop.matches) { for (const el of secs) el.style.removeProperty('--pull'); return; }
@@ -860,7 +860,7 @@ function fitSections() {
   });
   secs.forEach((el, i) => {
     if (!i) return;
-    const pull = Math.max(0, Math.min(pads[i - 1], pads[i]) - SEC_GAP);
+    const pull = Math.max(0, pads[i - 1] + pads[i] - secGap());
     el.style.setProperty('--pull', `${-Math.round(pull)}px`);
   });
 }
@@ -957,6 +957,13 @@ app.addEventListener('click', e => {
 // Bio (bio.js, #bio): kropki obok awatara zalewają ekran i podmieniają pierwszy ekran. Zamykają je kropki, Esc
 // albo „wstecz”; panele otwarte z bio (projekty) go nie zamykają.
 // Adres zmienia się bez przewijania (pushState), więc strona zostaje tam, gdzie była.
+// Relacje (story.js): popup z trzema wideo
+app.addEventListener('click', async e => {
+  const from = e.target.closest?.('[data-stories]');
+  if (!from) return;
+  const { openStories } = await import('./story.js');
+  openStories({ items: content.shared.stories.items, copy: content[root.lang].stories, avatar: abs(content.shared.avatar.photo), from, abs, reduce: reduceMotion.matches });
+});
 async function syncBio(e) {
   const on = location.hash === '#bio', off = ['', '#start'].includes(location.hash);
   const seen = () => { const r = app.querySelector('.hero__top').getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
