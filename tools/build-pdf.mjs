@@ -165,7 +165,7 @@ function doc(lang, fmt, dark) {
         return `
         <a class="shot${it.h > it.w && !it.wide ? ' shot--tall' : ''}" href="${esc(qr.href)}">
           <img src="${esc(it.pdf)}" alt="">
-          <span class="shot__cap"><span class="reels__title">${esc(tx.title)}</span><span class="meta">${esc(it.tools.join(' · '))} · ${esc(tx.role)}</span></span>
+          <span class="shot__cap"><span class="reels__title">${esc(tx.title)}</span><span class="meta">${esc(it.tools.join(' · '))} · ${esc(tx.role)}${it.pdfCredit ? ` · ${lang === 'en' ? 'Earth' : 'Ziemia'}: ${esc(it.pdfCredit)}` : ''}</span></span>
         </a>`;
       }).join('')}
       </div>

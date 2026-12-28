@@ -224,7 +224,6 @@ export const shared = {
       tools: ['Figma', 'Next.js', 'TypeScript', 'Stripe', 'Claude API'],
       // Pierwsza klatka tej grafiki (bez JS / ograniczony ruch): podgląd na stronie głównej i panel. npm run covers
       cover: { card: 'assets/loom/cover-card.webp', '4x5': 'assets/loom/cover-4x5.webp' },
-      pdfCover: 'assets/loom/krosno-pdf.jpg',   // PDF portfolio: kadr z wideo „Krosno” (pierwszy slajd karuzeli)
       video: {
         '4x5':  { src: '', poster: 'assets/loom/video-4x5.svg',  w: 1080, h: 1350 }, // tablet pionowo (>= 768 + pionowo)
       },
@@ -333,11 +332,11 @@ export const shared = {
       // wide: 16:9 tylko dla build-previews.mjs (klatki do PDF) - strona go nie pobiera
       { id: 'nightspot', src: 'assets/motion/nightspot2-4x5.mp4', av1: 'assets/motion/nightspot2-4x5-av1.mp4', poster: 'assets/motion/nightspot2-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/nightspot2-16x9.mp4', stills: [2, 3.8, 6, 10], sphere: [3.5, 4], sphereV: 3, pdf: 'private/motion/nightspot2-16x9-3.8.jpg', tools: ['Unreal Engine 5', 'Blender'], },
       // smok: z oryginału 9:16 (1080 × 1920) przycięty do kadru panelu 4:5 - bez czarnych pasów; kadr jedzie w górę za smokiem
-      { id: 'smok', src: 'assets/motion/smok-4x5.mp4', av1: 'assets/motion/smok-4x5-av1.mp4', poster: 'assets/motion/smok-4x5.webp', w: 1080, h: 1350, stills: [1.7, 4, 8, 11], sphere: [1.5, 4], sphereV: 2, pdf: 'private/motion/smok-9x16-2.4.jpg', tools: ['Blender'] },
+      { id: 'smok', src: 'assets/motion/smok-4x5.mp4', av1: 'assets/motion/smok-4x5-av1.mp4', poster: 'assets/motion/smok-4x5.webp', w: 1080, h: 1350, stills: [1.7, 4, 8, 11], sphere: [1.5, 4], sphereV: 2, pdf: 'private/motion/smok-pdf-0062.jpg', tools: ['Blender'] },
       // reactor: całe nagranie 16:9 w kadrze 4:5, góra i dół to rozmyte przedłużenie tła (bez czarnych pasów i bez przycinania)
-      { id: 'reactor', src: 'assets/motion/reactor-4x5.mp4', av1: 'assets/motion/reactor-4x5-av1.mp4', poster: 'assets/motion/reactor-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/reactor-16x9.mp4', stills: [4, 11, 19, 27], sphere: [8, 4], sphereV: 2, pdf: 'private/renders/reactor-cutaway.jpg', tools: ['Blender (Cycles)'] },
+      { id: 'reactor', src: 'assets/motion/reactor-4x5.mp4', av1: 'assets/motion/reactor-4x5-av1.mp4', poster: 'assets/motion/reactor-4x5.webp', w: 1080, h: 1350, wide: 'assets/motion/reactor-16x9.mp4', stills: [4, 11, 19, 27], sphere: [8, 4], sphereV: 2, pdf: 'private/motion/reactor-pdf-satelity.jpg', pdfCredit: 'NASA, Solar System Scope (CC BY 4.0)', tools: ['Blender (Cycles)'] },
     ],
-    // pdf: kadr na stronę „3D & Motion” w PDF (private/, tylko lokalnie); renders - zapas, PDF ich nie używa
+    // pdf: kadr na stronę „3D & Motion” w PDF (private/, tylko lokalnie; smok i satelity: klatki z oryginalnych renderów, nie z wideo na stronie), pdfCredit: autorzy tekstur Ziemi; renders - zapas, PDF ich nie używa
     renders: ['reactor-exterior', 'reactor-cutaway', 'reactor-fieldlines', 'smok-full', 'smok-head', 'reactor-electrons'],
   },
 };
