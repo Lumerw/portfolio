@@ -496,7 +496,7 @@ export const pl = {
   // PDF portfolio: strona „Archiwum prac” (shared.archive.pdf)
   archive: {
     title: 'Archiwum prac',
-    lead: 'Key visuale, banery, rich media i grafiki do social mediów, m.in. dla Flügger, Kia, Pet Republic, Brainer i VanityStyle. Pełne archiwum jest na Google Drive.',
+    lead: 'Key visuale, banery, rich media i grafiki do social mediów, m.in. dla Flügger, Kia, W.KRUK, Kazar, MINTI Shop, Sonko, Pet Republic, Brainer i VanityStyle. Pełne archiwum jest na Google Drive.',
     open: 'otwórz archiwum na Google Drive',
   },
   // Case studies (shared.cases): etykiety szablonu i treść trzech case'ów. [do uzupełnienia] = miejsce na prawdziwe dane.
@@ -554,7 +554,7 @@ export const pl = {
     lead: 'Łączę identyfikację, strony i ruch z AI i kodem. Na co dzień projektuję kreacje reklamowe i buduję własne produkty.',
     stats: [['200+', 'kreacji miesięcznie'], ['50+', 'firm, z którymi współpracowałem'], ['5+', 'lat na rynku']],
     experience: 'Doświadczenie', projects: 'Projekty', brands: 'Dla marek', certificates: 'Certyfikaty', languages: 'Języki',
-    brandList: ['Flügger', 'Kia', 'Pet Republic', 'Brainer', 'VanityStyle'],
+    brandList: ['Flügger', 'Kia', 'W.KRUK', 'Kazar', 'MINTI Shop', 'Sonko', 'Pet Republic', 'Brainer', 'VanityStyle'],
   },
   about: {
     title: 'O mnie',
@@ -999,7 +999,7 @@ export const en = {
   },
   archive: {
     title: 'Work archive',
-    lead: 'Key visuals, banners, rich media and social media design, for brands such as Flügger, Kia, Pet Republic, Brainer and VanityStyle. The full archive is on Google Drive.',
+    lead: 'Key visuals, banners, rich media and social media design, for brands such as Flügger, Kia, W.KRUK, Kazar, MINTI Shop, Sonko, Pet Republic, Brainer and VanityStyle. The full archive is on Google Drive.',
     open: 'open the archive on Google Drive',
   },
   pdfRecs: {
@@ -1051,7 +1051,7 @@ export const en = {
     lead: 'I combine identity, websites and motion with AI and code. Day to day I design ad creatives and build my own products.',
     stats: [['200+', 'ad creatives a month'], ['50+', 'companies worked with'], ['5+', 'years in design']],
     experience: 'Experience', projects: 'Projects', brands: 'For brands', certificates: 'Certificates', languages: 'Languages',
-    brandList: ['Flügger', 'Kia', 'Pet Republic', 'Brainer', 'VanityStyle'],
+    brandList: ['Flügger', 'Kia', 'W.KRUK', 'Kazar', 'MINTI Shop', 'Sonko', 'Pet Republic', 'Brainer', 'VanityStyle'],
   },
   about: {
     title: 'About',
