@@ -32,6 +32,7 @@ export const shared = {
     work: [
       { href: 'https://promotraffic.pl/', logo: 'assets/clients/promotrafic.svg', h: 26, name: 'Promotraffic', role: 'AI designer', year: { pl: '2025.02 - teraz', en: '2025.02 - now' } },
       { href: 'https://loomstudio.pl/', logo: 'assets/loom/logo.svg', h: 15, name: 'loom.studio', text: { pl: 'założyciel', en: 'founder' }, year: { pl: '2022.01 - teraz', en: '2022.01 - now' } },
+      { href: 'https://teraz.eu/', logo: 'assets/teraz/wordmark-black.svg', h: 20, name: 'teraz', role: 'product designer', year: { pl: '2024.01 - teraz', en: '2024.01 - now' } },
       { href: 'https://youniversity.be/', logo: 'assets/clients/youniversity.svg', h: 18, name: 'Youniversity', role: 'AI designer, freelance', year: { pl: '2025.01 - 2025.12', en: '2025.01 - 2025.12' } },
       { href: 'https://www.ancy.pl/', logo: 'assets/logos/ancy.svg', h: 18, name: 'Ancy', role: 'designer', year: { pl: '2024.07 - 2024.12', en: '2024.07 - 2024.12' } },
       { logo: 'assets/clients/depilacja.svg', h: 24, name: 'Depilacja.pl', role: 'creative designer', year: { pl: '2024.01 - 2024.07', en: '2024.01 - 2024.07' } },
@@ -158,7 +159,7 @@ export const shared = {
       title: 'teraz',
       type: 'marketplace',           // typ projektu - po prawej w indeksie
       beta: true,                    // wersja beta - znacznik „beta” przy nazwie (indeks, panel, sfera, PDF)
-      year: '2026',                  // [potwierdź] - tylko w PDF
+      year: '2024',                  // start 01.2024
       symbol: 'teraz',
       // Synchronizacja marki: codziennie pobiera logo, sygnet i kolory z teraz.eu (brand.json / favicon).
       // Poniższe wartości to stan wyjściowy - zsynchronizowane je nadpisują.
@@ -563,6 +564,7 @@ export const pl = {
     experience: [
       { year: '2025.02 - teraz', place: 'Promotraffic', role: 'AI designer' },
       { year: '2022.01 - teraz', place: 'loom.studio', role: 'założyciel i projektant' },
+      { year: '2024.01 - teraz', place: 'teraz.eu', role: 'product designer' },
       { year: '2025.01 - 2025.12', place: 'Youniversity', role: 'AI designer, freelance' },
       { year: '2024.07 - 2024.12', place: 'Ancy', role: 'designer' },
       { year: '2024.01 - 2024.07', place: 'Depilacja.pl', role: 'creative designer' },
@@ -1060,6 +1062,7 @@ export const en = {
     experience: [
       { year: '2025.02 - now', place: 'Promotraffic', role: 'AI designer' },
       { year: '2022.01 - now', place: 'loom.studio', role: 'founder & designer' },
+      { year: '2024.01 - now', place: 'teraz.eu', role: 'product designer' },
       { year: '2025.01 - 2025.12', place: 'Youniversity', role: 'AI designer, freelance' },
       { year: '2024.07 - 2024.12', place: 'Ancy', role: 'designer' },
       { year: '2024.01 - 2024.07', place: 'Depilacja.pl', role: 'creative designer' },
