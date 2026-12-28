@@ -28,11 +28,13 @@ export const shared = {
       { logo: 'assets/logos/google.svg', h: 24, name: 'Google' },
       { logo: 'assets/logos/design-practice.png', h: 44, name: 'Design Practice' },   // litery z logo (bez kuli i tła)
     ],
-    // Doświadczenie: 3 punkty na osi - Promotraffic (rola i daty), potem same loga
+    // Doświadczenie: punkty na osi, od najnowszego - te same firmy, role i daty co w bio na stronie i w CV
     work: [
-      { href: 'https://promotraffic.pl/', logo: 'assets/clients/promotrafic.svg', h: 26, name: 'Promotraffic', role: 'AI designer', year: { pl: '2025.05 - teraz', en: '2025.05 - now' } },
-      { href: 'https://youniversity.be/', logo: 'assets/clients/youniversity.svg', h: 18, name: 'Youniversity' },
-      { href: 'https://www.ancy.pl/', logo: 'assets/logos/ancy.svg', h: 18, name: 'Ancy' },
+      { href: 'https://promotraffic.pl/', logo: 'assets/clients/promotrafic.svg', h: 26, name: 'Promotraffic', role: 'AI designer', year: { pl: '2025.02 - teraz', en: '2025.02 - now' } },
+      { href: 'https://loomstudio.pl/', logo: 'assets/loom/logo.svg', h: 15, name: 'loom.studio', text: { pl: 'założyciel', en: 'founder' }, year: { pl: '2022.01 - teraz', en: '2022.01 - now' } },
+      { href: 'https://youniversity.be/', logo: 'assets/clients/youniversity.svg', h: 18, name: 'Youniversity', role: 'AI designer, freelance', year: { pl: '2025.01 - 2025.12', en: '2025.01 - 2025.12' } },
+      { href: 'https://www.ancy.pl/', logo: 'assets/logos/ancy.svg', h: 18, name: 'Ancy', role: 'designer', year: { pl: '2024.07 - 2024.12', en: '2024.07 - 2024.12' } },
+      { logo: 'assets/clients/depilacja.svg', h: 24, name: 'Depilacja.pl', role: 'creative designer', year: { pl: '2024.01 - 2024.07', en: '2024.01 - 2024.07' } },
     ],
     skipSkills: ['dostępność WCAG 2.2', 'accessibility, WCAG 2.2'],   // w PDF 5 kompetencji
   },
@@ -221,6 +223,7 @@ export const shared = {
       tools: ['Figma', 'Next.js', 'TypeScript', 'Stripe', 'Claude API'],
       // Pierwsza klatka tej grafiki (bez JS / ograniczony ruch): podgląd na stronie głównej i panel. npm run covers
       cover: { card: 'assets/loom/cover-card.webp', '4x5': 'assets/loom/cover-4x5.webp' },
+      pdfCover: 'assets/loom/krosno-pdf.jpg',   // PDF portfolio: kadr z wideo „Krosno” (pierwszy slajd karuzeli)
       video: {
         '4x5':  { src: '', poster: 'assets/loom/video-4x5.svg',  w: 1080, h: 1350 }, // tablet pionowo (>= 768 + pionowo)
       },
@@ -549,7 +552,7 @@ export const pl = {
   bio: {
     open: 'Bio - kim jestem i co robię', back: 'wróć',
     lead: 'Łączę identyfikację, strony i ruch z AI i kodem. Na co dzień projektuję kreacje reklamowe i buduję własne produkty.',
-    stats: [['+23%', 'wzrost u klientów'], ['50+', 'firm, z którymi współpracowałem'], ['5+', 'lat na rynku']],   // [potwierdź] czego dotyczy +23%
+    stats: [['200+', 'kreacji miesięcznie'], ['50+', 'firm, z którymi współpracowałem'], ['5+', 'lat na rynku']],
     experience: 'Doświadczenie', projects: 'Projekty', brands: 'Dla marek', certificates: 'Certyfikaty', languages: 'Języki',
     brandList: ['Flügger', 'Kia', 'Pet Republic', 'Brainer', 'VanityStyle'],
   },
@@ -558,11 +561,11 @@ export const pl = {
     portraitAlt: 'Wojciech Lumer - portret', // [potwierdź po dodaniu zdjęcia]
     bio: 'Projektuję identyfikacje, strony i produkty cyfrowe - od pomysłu, przez ciągłe testowanie, do wdrożenia. Prowadzę loom.studio, a od 2025 roku pracuję jako AI designer w Promotraffic.',
     experience: [
-      { year: '2025.05 - teraz', place: 'Promotraffic', role: 'AI designer' },
+      { year: '2025.02 - teraz', place: 'Promotraffic', role: 'AI designer' },
       { year: '2022.01 - teraz', place: 'loom.studio', role: 'założyciel i projektant' },
-      { year: '2024.01 - 2025.05', place: 'Ancy', role: 'designer' },
-      { year: '2024.01 - 2025.05', place: 'Youniversity', role: 'AI designer' },
-      { year: '2024.01 - 2025.05', place: 'Depilacja.pl', role: 'creative designer' },
+      { year: '2025.01 - 2025.12', place: 'Youniversity', role: 'AI designer, freelance' },
+      { year: '2024.07 - 2024.12', place: 'Ancy', role: 'designer' },
+      { year: '2024.01 - 2024.07', place: 'Depilacja.pl', role: 'creative designer' },
     ],
     education: '',                   // celowo puste - nie pokazujemy (CV, asystent)
     languages: 'polski (ojczysty), angielski (C1)',
@@ -719,8 +722,10 @@ export const pl = {
     file: 'Wojciech-Lumer-CV-PL.pdf',
     // Doświadczenie w CV: logo firm (nazwy z shared.clients albo cvLogos), klikalne
     jobs: [
-      { year: '2025.05 - teraz', logos: ['promotraffic'] },
-      { year: '2024.01 - 2025.05', logos: ['Ancy', 'Youniversity', 'depilacja.pl'] },
+      { year: '2025.02 - teraz', logos: ['promotraffic'] },
+      { year: '2025.01 - 2025.12', logos: ['Youniversity'] },
+      { year: '2024.07 - 2024.12', logos: ['Ancy'] },
+      { year: '2024.01 - 2024.07', logos: ['depilacja.pl'] },
       { year: '2022.01 - teraz', logos: ['loom.studio'] },
     ],
     projects: 'Projekty',
@@ -805,7 +810,7 @@ export const pl = {
       { q: 'Jak używasz AI w pracy?', a: 'AI pomaga mi szybko sprawdzić więcej wariantów projektu. Na co dzień pracuję jako AI designer w Promotraffic.' },
       { q: 'Co projektujesz?', a: 'Identyfikacje, strony i produkty cyfrowe. Prowadzę też loom.studio - zautomatyzowane studio projektowe z AI.' },
       { q: 'Jakie narzędzia AI zbudował Wojciech?', a: 'Sam zbudował z Claude: plugin do Figmy, AI Act checker (sprawdza, czy kreacja wymaga oznaczenia „AI”), checker kontrastu WCAG i asystenta AI tej strony (Claude + Cloudflare Worker). Oba checkery działają na tej stronie.', links: [['AI Act checker', '#ai-act'], ['checker kontrastu', '#kontrast']] },
-      { q: 'Jakie ma doświadczenie w reklamie?', a: 'Od 05.2025 jako AI designer w agencji performance marketingowej projektuje kreacje reklamowe z AI pod kampanie Meta i wiele wariantów do testów A/B (Higgsfield, Magnific, Adobe CC, Claude). Reklamy rich media robi w Adtronie. Wcześniej, w latach 2024-2025: Ancy (designer), Youniversity (AI designer) i Depilacja.pl (creative designer).' },
+      { q: 'Jakie ma doświadczenie w reklamie?', a: 'Od 02.2025 jako AI designer w agencji performance marketingowej projektuje kreacje reklamowe pod kampanie Meta, z AI w procesie, i wiele wariantów do testów A/B (Higgsfield, Magnific, Adobe CC, Claude). Reklamy rich media robi w Adtronie. W 2025 był też freelancerem w Youniversity (AI designer), a w 2024 pracował w Ancy (designer) i Depilacja.pl (creative designer).' },
       { q: 'Jak się skontaktować?', a: 'Najszybciej mailem albo przez kalendarz na stronie: rozmowa online, 30 minut.' },
     ],
     label: 'Twoje pytanie',
@@ -1044,7 +1049,7 @@ export const en = {
   bio: {
     open: 'Bio - who I am and what I do', back: 'back',
     lead: 'I combine identity, websites and motion with AI and code. Day to day I design ad creatives and build my own products.',
-    stats: [['+23%', 'growth for clients'], ['50+', 'companies worked with'], ['5+', 'years in design']],
+    stats: [['200+', 'ad creatives a month'], ['50+', 'companies worked with'], ['5+', 'years in design']],
     experience: 'Experience', projects: 'Projects', brands: 'For brands', certificates: 'Certificates', languages: 'Languages',
     brandList: ['Flügger', 'Kia', 'Pet Republic', 'Brainer', 'VanityStyle'],
   },
@@ -1053,11 +1058,11 @@ export const en = {
     portraitAlt: 'Wojciech Lumer - portrait',
     bio: 'I design identities, websites and digital products - from idea, through continuous testing, to launch. I run loom.studio, and since 2025 I have worked as an AI designer at Promotraffic.',
     experience: [
-      { year: '2025.05 - now', place: 'Promotraffic', role: 'AI designer' },
+      { year: '2025.02 - now', place: 'Promotraffic', role: 'AI designer' },
       { year: '2022.01 - now', place: 'loom.studio', role: 'founder & designer' },
-      { year: '2024.01 - 2025.05', place: 'Ancy', role: 'designer' },
-      { year: '2024.01 - 2025.05', place: 'Youniversity', role: 'AI designer' },
-      { year: '2024.01 - 2025.05', place: 'Depilacja.pl', role: 'creative designer' },
+      { year: '2025.01 - 2025.12', place: 'Youniversity', role: 'AI designer, freelance' },
+      { year: '2024.07 - 2024.12', place: 'Ancy', role: 'designer' },
+      { year: '2024.01 - 2024.07', place: 'Depilacja.pl', role: 'creative designer' },
     ],
     education: '',                   // intentionally empty
     languages: 'Polish (native), English (C1)',
@@ -1209,8 +1214,10 @@ export const en = {
   cv: {
     file: 'Wojciech-Lumer-CV-EN.pdf',
     jobs: [
-      { year: '2025.05 - now', logos: ['promotraffic'] },
-      { year: '2024.01 - 2025.05', logos: ['Ancy', 'Youniversity', 'depilacja.pl'] },
+      { year: '2025.02 - now', logos: ['promotraffic'] },
+      { year: '2025.01 - 2025.12', logos: ['Youniversity'] },
+      { year: '2024.07 - 2024.12', logos: ['Ancy'] },
+      { year: '2024.01 - 2024.07', logos: ['depilacja.pl'] },
       { year: '2022.01 - now', logos: ['loom.studio'] },
     ],
     projects: 'Projects',
@@ -1289,7 +1296,7 @@ export const en = {
       { q: 'How do you use AI?', a: 'AI helps me test more design options, faster. Day to day I work as an AI designer at Promotraffic.' },
       { q: 'What do you design?', a: 'Identities, websites and digital products. I also run loom.studio - an automated, AI-driven design studio.' },
       { q: 'Which AI tools has Wojciech built?', a: 'He built them himself with Claude: a Figma plugin, an AI Act checker (does a creative need an "AI" label?), a WCAG contrast checker and the AI assistant on this site (Claude + Cloudflare Worker). The checkers work right on this site.', links: [['AI Act checker', '#ai-act'], ['contrast checker', '#kontrast']] },
-      { q: 'What is his advertising experience?', a: 'Since 05.2025 he has worked as an AI designer at a performance marketing agency, designing AI-powered ad creatives for Meta campaigns and many variants for A/B tests (Higgsfield, Magnific, Adobe CC, Claude). He builds rich media ads in Adtron. Before that, in 2024-2025: Ancy (designer), Youniversity (AI designer) and Depilacja.pl (creative designer).' },
+      { q: 'What is his advertising experience?', a: 'Since 02.2025 he has worked as an AI designer at a performance marketing agency, designing ad creatives for Meta campaigns, with AI in the workflow, and many variants for A/B tests (Higgsfield, Magnific, Adobe CC, Claude). He builds rich media ads in Adtron. In 2025 he also freelanced for Youniversity (AI designer), and in 2024 he worked at Ancy (designer) and Depilacja.pl (creative designer).' },
       { q: 'How can I get in touch?', a: 'Email is the fastest, or book a call in the calendar on the site: an online call, 30 minutes.' },
     ],
     label: 'Your question',

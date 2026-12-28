@@ -13,7 +13,7 @@ import { serve } from './serve.mjs';
 import { setMeta } from './pdf-meta.mjs';
 import { typo } from './typo.mjs';
 import { sphere } from './sphere-svg.mjs';
-import { fontCss, thicken } from './fonts.mjs';
+import { fontCss } from './fonts.mjs';
 import { content } from '../content.js';
 import { clean } from '../render.js';
 
@@ -114,7 +114,6 @@ for (const { lang, file: fileName = content[lang].cv.file, ...over } of [{ lang:
     await Promise.all([...document.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
     await document.fonts.ready;
   });
-  await thicken(page);
   // ile pikseli treść wychodzi poza stronę (dół stopki, prawa krawędź)
   const px = await page.evaluate(S => {
     const els = [...document.querySelectorAll('.intro, .rows, .foot')];

@@ -116,9 +116,7 @@ export function openStories({ items, copy, avatar, from, abs, reduce = false }) 
     b.addEventListener('contextmenu', e => e.preventDefault());
   }
   dlg.showModal();
-  // popup wyrasta z kółka, w które ktoś kliknął
-  const r = from.getBoundingClientRect(), f = box.getBoundingClientRect();
-  box.style.transformOrigin = `${r.left + r.width / 2 - f.left}px ${r.top + r.height / 2 - f.top}px`;
+  // popup pojawia się na środku: tło ciemnieje, kadr wyłania się w miejscu (styles.css: .st__frame)
   void box.offsetWidth;
   dlg.classList.add('is-open');
   x.focus({ preventScroll: true });

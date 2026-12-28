@@ -126,7 +126,7 @@ function doc(lang, fmt, dark) {
   <section class="page">
     <header class="bar"><img${p.sygnet.mono === false ? '' : ' class="mono"'} src="${esc(p.sygnet.src)}" alt=""><span>${num(i + extraPages)}</span><span>${esc(p.type)}</span><span class="bar__right">${counter(i + 2 + extraPages)}</span></header>
     <div class="pj">
-      <figure class="pj__media"><img src="${esc(coverSrc(p, '4x5', lang))}" alt=""></figure>
+      <figure class="pj__media"><img src="${esc(p.pdfCover ?? coverSrc(p, '4x5', lang))}" alt=""></figure>
       <div class="pj__info">
         <h2 class="pj__title">${esc(p.title)}${p.beta ? ' <span class="beta">beta</span>' : ''}</h2>
         <p class="pj__tagline">${esc(tp.tagline)}</p>
@@ -228,7 +228,7 @@ function doc(lang, fmt, dark) {
       <p class="contact__mail"><a class="link-u" href="mailto:${esc(t.email)}">${esc(t.email)}</a></p>
       <p class="buttons">
         <a class="button button--primary" href="${esc(cal)}">${icon.calendar}${esc(U.contactButton)}</a>
-        <a class="button agent" href="${esc(site)}/#agent"><span class="agent-glow" aria-hidden="true"></span><img class="agent-face" src="${esc(c.avatar.drawing)}" alt="">${esc(U.askAgent)}</a>
+        <a class="button agent" href="${esc(site)}/#agent"><span class="agent-glow" aria-hidden="true"></span>${esc(U.askAgent)}</a>
       </p>
       <p class="contact__more">${isReal(c.drive) ? `<a class="link-u" href="${esc(c.drive)}">${esc(U.drive)} ↗</a>` : ''}${linkedin ? `<a class="link-u" href="${esc(linkedin)}">LinkedIn ↗</a>` : ''}${tm?.cv ? `<a class="link-u" href="mailto:${esc(t.email)}?subject=CV">${esc(tm.cv)}</a>` : ''}</p>
     </div>

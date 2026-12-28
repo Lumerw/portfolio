@@ -1,6 +1,7 @@
 // Metadane PDF (właściwości pliku): autor, tytuł, temat i słowa kluczowe - standardowe, jawne pole „Keywords”,
 // które czytają systemy rekrutacyjne (ATS). Słowa tylko z treści portfolio: moje narzędzia i kompetencje,
-// narzędzia projektów, role z doświadczenia + nazwy specjalizacji, którymi faktycznie się zajmuję.
+// narzędzia projektów, role z doświadczenia + nazwy specjalizacji, którymi faktycznie się zajmuję. Bez słów o szukaniu pracy (etat, zdalnie):
+// portfolio jest publiczne.
 import { readFile, writeFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 import { content } from '../content.js';
@@ -8,10 +9,10 @@ import { content } from '../content.js';
 const ROLES = {
   pl: ['projektant', 'grafik', 'UX/UI designer', 'UX designer', 'UI designer', 'product designer', 'brand designer', 'web designer', 'AI designer',
     'projektowanie UX', 'projektowanie UI', 'UX/UI', 'identyfikacja wizualna', 'branding', 'projektowanie stron', 'produkty cyfrowe', 'motion design',
-    'grafika 3D', 'AI', 'generatywna AI', 'projektowanie z AI', 'front-end', 'dostępność', 'WCAG 2.2', 'pełny etat', 'freelance', 'zdalnie'],
+    'grafika 3D', 'AI', 'generatywna AI', 'projektowanie z AI', 'front-end', 'dostępność', 'WCAG 2.2'],
   en: ['designer', 'graphic designer', 'UX/UI designer', 'UX designer', 'UI designer', 'product designer', 'brand designer', 'web designer', 'AI designer',
     'UX design', 'UI design', 'UX/UI', 'visual identity', 'branding', 'web design', 'digital products', 'motion design', '3D', 'AI',
-    'generative AI', 'AI-assisted design', 'front-end', 'accessibility', 'WCAG 2.2', 'full-time', 'freelance', 'remote'],
+    'generative AI', 'AI-assisted design', 'front-end', 'accessibility', 'WCAG 2.2'],
 };
 
 export function keywords(lang) {
