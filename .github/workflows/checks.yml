@@ -98,6 +98,11 @@ jobs:
         with:
           path: _site
 
+      # GitHub rejestruje paczkę z opóźnieniem - bez przerwy wdrożenie bywało szybsze i kończyło się błędem
+      # „No artifacts named github-pages” (12.2026)
+      - name: Chwila na zarejestrowanie paczki
+        run: sleep 30
+
       - id: pages
         uses: actions/deploy-pages@v5
 
