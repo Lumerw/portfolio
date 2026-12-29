@@ -120,9 +120,11 @@
 .bauhaus:has(.bh-square:hover) .bh-tile { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(var(--sc)); transition: transform 420ms var(--snappy); }
 .bh-circle { position: absolute; inset: 0; border-radius: 50%; background: #4F59DB; transition: border-radius 250ms cubic-bezier(.7, 0, .3, 1); }
 .bh-circle:hover { border-radius: 50% 50% 50% 0; }   /* koło → kropla */
-.bh-tri { position: absolute; inset: 0; color: #F0CA42; clip-path: polygon(50% 0, 100% 100%, 0 100%); transition: clip-path 0s linear 350ms; }
+.bh-tri { position: absolute; inset: 0; color: #F0CA42; clip-path: polygon(50% 0, 50% 0, 100% 100%, 0 100%); transition: clip-path 0s linear 350ms; }
 .bh-tri svg { display: block; width: 100%; height: 100%; fill: currentColor; transition: transform 350ms cubic-bezier(.7, 0, .3, 1); }
-.bh-tri:hover { clip-path: inset(-20%); transition: none; }
+/* najechany: większe pole. Oba kształty to wielokąty z 4 punktów - tylko wtedy przeglądarka respektuje opóźnienie i nie przycina
+   trójkąta, zanim skończy się obracać z powrotem */
+.bh-tri:hover { clip-path: polygon(-30% -30%, 130% -30%, 130% 130%, -30% 130%); transition: none; }
 .bh-tri:hover svg { transform: rotate(90deg); }          /* trójkąt → ▶ */
 
 /* ---- reh.ab: nagłówek w jednej linii, ciasno (przycięty prawą krawędzią); wielkie „her” z poświatą

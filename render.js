@@ -217,7 +217,7 @@ function avatar(c, t) {
 
 // Relacje: małe kółko krążące przy awatarze, które na chwilę zamienia się z nim miejscem (styles.css: --swap); klik → story.js.
 // Czarne kółko ze znakiem odtwarzania; świecącą obwódkę ma tylko wtedy, gdy jest duże.
-const hasStories = c => !!c.stories && (c.stories.draft || c.stories.items.every(x => x.src['16x9'] && x.src['9x16']));
+const hasStories = c => !!c.stories?.items.length;
 function story(c, t) {
   if (!hasStories(c)) return '';
   return `

@@ -188,6 +188,8 @@ app.addEventListener('pointerover', e => {
 /* Sfera z projektami (desktop, sphere.js - ładowany tylko tam, gdzie sfera jest widoczna). */
 let sphereApi = null;
 // Desktop i tablet pionowo - ten sam warunek co w styles.css (przewijanie po sekcjach)
+// Strona zasłonięta panelem albo popupem relacji - animacje pod spodem stoją
+const covered = () => !!openSheet() || !!document.querySelector('.st[open]');
 const desktop = matchMedia('(min-width: 1024px), (min-width: 740px) and (min-height: 900px)');
 async function mountSphere() {
   sphereApi?.stop();
@@ -212,7 +214,7 @@ async function mountPoints() {
   if (points) return;
   const deg = (c, k) => parseFloat(c.style.getPropertyValue(k)) || 0;
   points = initPoints(canvas, {
-    reduce: reduceMotion.matches, cal: app.querySelector('.cal'), paused: () => !!openSheet(),
+    reduce: reduceMotion.matches, cal: app.querySelector('.cal'), paused: () => covered(),
     cards: [...app.querySelectorAll('.sphere__card')].map(c => [deg(c, '--lat'), deg(c, '--lon')]),
     angles: () => sphereApi?.angles() ?? { rx: -.21, ry: 0 },
   });
@@ -693,7 +695,7 @@ if (reduceMotion.matches) for (const svg of app.querySelectorAll('svg.avatar__an
 
 // Kropki (dots.js, shared.effects.dots): wczytywane tylko, gdy są na stronie; stoją, gdy otwarty jest panel
 if (app.querySelector('canvas[data-dots]')) {
-  import('./dots.js').then(m => m.initDots(app, { reduce: reduceMotion.matches, paused: () => !!openSheet() }));
+  import('./dots.js').then(m => m.initDots(app, { reduce: reduceMotion.matches, paused: () => covered() }));
 }
 if (!reduceMotion.matches && content.shared.icons.length > 3) {
   for (const set of ICON_SETS) app.querySelectorAll(set.sel).forEach((_, k) => tickIcon(set, k));
@@ -753,7 +755,7 @@ const pLine = app.querySelector('.process__line');
 const rail = app.querySelector('[data-rail]');
 if (rail && steps.length) import('./rail.js').then(m => {
   root.classList.add('has-rail');
-  m.initRail(rail, steps, { reduce: reduceMotion.matches, clock: () => (desktop.matches ? points?.step ?? -1 : null), paused: () => !!openSheet() });
+  m.initRail(rail, steps, { reduce: reduceMotion.matches, clock: () => (desktop.matches ? points?.step ?? -1 : null), paused: () => covered() });
 });
 if (steps.length && pLine) {
   const box = pLine.parentElement;
@@ -837,9 +839,9 @@ app.addEventListener('click', e => {
 });
 /* „kontakt” w hero przewija płynnie na sam dół strony (kontakt to ostatnia sekcja), bez zmiany adresu;
    ograniczony ruch - skok. Kółko, dotyk i klawisze przerywają przewijanie (natywny smooth scroll). */
-function scrollToSection(sec) {
-  const html = document.documentElement;
-  const top = Math.min(sec.getBoundingClientRect().top + scrollY, html.scrollHeight - innerHeight);
+function scrollToSection(sec, center = false) {   // center: sekcja na środku ekranu (desktop) - przyciski w relacjach
+  const html = document.documentElement, r = sec.getBoundingClientRect(), off = center && desktop.matches ? (innerHeight - r.height) / 2 : 0;
+  const top = Math.min(r.top + scrollY - off, html.scrollHeight - innerHeight);
   scrollTo({ top, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
 }
 
@@ -962,7 +964,7 @@ app.addEventListener('click', async e => {
   const from = e.target.closest?.('[data-stories]');
   if (!from) return;
   const { openStories } = await import('./story.js');
-  openStories({ items: content.shared.stories.items, copy: content[root.lang].stories, avatar: abs(content.shared.avatar.photo), from, abs, reduce: reduceMotion.matches });
+  openStories({ items: content.shared.stories.items, copy: content[root.lang].stories, steps: content[root.lang].process.steps, get: content[root.lang].process.get, avatar: abs(content.shared.avatar.photo), from, abs, reduce: reduceMotion.matches, go: id => { const sec = document.getElementById(id); if (sec) { if (bio?.open) toggleBio(false); scrollToSection(sec, id !== 'kontakt'); } } });
 });
 async function syncBio(e) {
   const on = location.hash === '#bio', off = ['', '#start'].includes(location.hash);

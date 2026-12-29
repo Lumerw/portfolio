@@ -56,15 +56,10 @@ export const shared = {
   ],
   // Awatar w hero (moneta): zdjęcie i rysunek kreską - koło, przycięte (assets/me/). Klik → asystent AI.
   avatar: { photo: 'assets/me/avatar-photo.webp', drawing: 'assets/me/avatar-drawing.webp' },
-  // Relacje (kółko krążące przy awatarze, story.js): trzy wideo o mnie, 16:9 na desktop i 9:16 na telefon, 15-30 s, H.264
-  // z napisami. draft: true - pokazuj też bez wideo (plansze zastępcze „wideo wkrótce”); bez wideo i bez draft kółka nie ma.
+  // Relacje (kółko krążące przy awatarze, story.js): trzy sceny HTML z przyciskiem na końcu (story-scenes.js, teksty w
+  // pl/en.stories.scenes). Zamiast sceny może być wideo: src { '16x9', '9x16' } (15-30 s, H.264, z napisami).
   stories: {
-    draft: true,
-    items: [
-      { id: 'portfolio', src: { '16x9': '', '9x16': '' } },
-      { id: 'proces', src: { '16x9': '', '9x16': '' } },
-      { id: 'kontakt', src: { '16x9': '', '9x16': '' } },
-    ],
+    items: [{ id: 'portfolio' }, { id: 'proces' }, { id: 'kontakt' }],
   },
 
   // duotone: true → `npm run images` zamienia zdjęcie na tusz + papier (identycznie na stronie i w PDF).
@@ -546,7 +541,15 @@ export const pl = {
       reactor: { short: 'Field Reactor', title: 'Field Reactor - wizualizacja patentu', role: 'model 3D, fizyka pola magnetycznego, animacja', alt: 'Przekrój urządzenia Field Reactor z liniami pola' },
     },
   },
-  stories: { title: 'Relacje - trzy krótkie wideo o mnie', items: ['Portfolio', 'Proces', 'Kontakt'], draft: 'wideo wkrótce', close: 'zamknij', prev: 'poprzednia', next: 'następna', sound: 'dźwięk' },
+  stories: { title: 'Relacje - trzy krótkie wideo o mnie', items: ['Portfolio', 'Proces', 'Kontakt'], close: 'zamknij', prev: 'poprzednia', next: 'następna', sound: 'dźwięk',
+    // sceny HTML (story-scenes.js); kroki w „Proces” biorą się z process.steps
+    scenes: {
+      // says: [mała linia, duża linia, mała]; od czwartego - podpisy ujęć z montażu
+      portfolio: { title: 'Design, który działa', cta: 'Zobacz portfolio',
+        says: [['Wojciech Lumer', 'Marki, strony, animacje'], ['Projektuję', 'identyfikacje, strony', 'i produkty cyfrowe'], ['Blender, Unreal Engine 5', 'Motion i 3D'], ['spot samochodowy', 'Night Spot'], ['FOOH, animacja 3D', 'Smok w Warszawie'], ['wizualizacja patentu, 3D', 'Field Reactor'], ['identyfikacja i animacja', 'loom.studio'], ['marka i produkt', 'teraz']] },
+      proces: { cta: 'Zobacz, jak pracuję' },
+      kontakt: { hook: 'Masz pomysł?', pick: ['Wybierz dzień', 'Wybierz godzinę'], days: ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'], title: 'Porozmawiajmy', line: '30 minut, online', cta: 'Wybierz termin' },
+    } },
   // Bio zamiast pierwszego ekranu (#bio, kropki obok awatara; bio.js). Doświadczenie z about.experience, projekty
   // z projects, certyfikaty z shared.pdfAbout. stats: liczba z kropek (dots.js, znaki 0-9 + %) i podpis.
   bio: {
@@ -1046,7 +1049,13 @@ export const en = {
       reactor: { short: 'Field Reactor', title: 'Field Reactor - patent visualisation', role: '3D model, magnetic field physics, animation', alt: 'Cutaway of the Field Reactor device with field lines' },
     },
   },
-  stories: { title: 'Stories - three short videos about me', items: ['Portfolio', 'Process', 'Contact'], draft: 'video coming soon', close: 'close', prev: 'previous', next: 'next', sound: 'sound' },
+  stories: { title: 'Stories - three short videos about me', items: ['Portfolio', 'Process', 'Contact'], close: 'close', prev: 'previous', next: 'next', sound: 'sound',
+    scenes: {
+      portfolio: { title: 'Design is how it works', cta: 'See the portfolio',
+        says: [['Wojciech Lumer', 'Brands, websites, motion'], ['I design', 'identities, websites', 'and digital products'], ['Blender, Unreal Engine 5', 'Motion and 3D'], ['car spot', 'Night Spot'], ['FOOH, 3D animation', 'Dragon in Warsaw'], ['patent visualisation, 3D', 'Field Reactor'], ['identity and motion', 'loom.studio'], ['brand and product', 'teraz']] },
+      proces: { cta: 'See how I work' },
+      kontakt: { hook: 'Got an idea?', pick: ['Pick a day', 'Pick a time'], days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], title: 'Let’s talk', line: '30 minutes, online', cta: 'Pick a time' },
+    } },
   bio: {
     open: 'Bio - who I am and what I do', back: 'back',
     lead: 'I combine identity, websites and motion with AI and code. Day to day I design ad creatives and build my own products.',
