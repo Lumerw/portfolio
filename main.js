@@ -344,24 +344,25 @@ const withClips = (name, end) => {
     },
   };
 };
-// loom.studio: wideo „Krosno” → plansza HTML → wideo „Bryła”. Plansza to jedna animacja: figury na papierze, a po OPEN ms
+// loom.studio: wideo „Krosno” → plansza HTML → pozostałe wideo z clips („Bryła”, „Kostka”). Plansza to jedna animacja: figury na papierze, a po OPEN ms
 // papier odsuwa się w górę znad gradientu (live.css: data-step 0 → 1). Pod wideo plansza stoi (is-paused).
 function loomSteps() {
   const OPEN = 1500, END = 7000;
   let now = 0, since = 0;
   const clips = fig => [...fig.querySelectorAll('.pj__clip')], live = fig => fig.querySelector('.live--loom');
   const go = (fig, i, cut = false) => {
-    const [first, last] = clips(fig), v = [first, null, last][i], el = live(fig);
+    const [first, ...rest] = clips(fig), slots = [first, null, ...rest], v = slots[i], el = live(fig);
     now = i; since = performance.now();
-    for (const c of [first, last]) if (c !== v) { c.classList.remove('is-on'); c.pause(); }
+    for (const c of [first, ...rest]) if (c !== v) { c.classList.remove('is-on'); c.pause(); }
     if (!v) {
       if (el) { el.classList.remove('is-paused'); el.dataset.step = 0; }
-      loadVideo(last, 'auto');
+      loadVideo(rest[0], 'auto');
       return;
     }
-    const next = () => { if (v.classList.contains('is-on')) go(fig, (i + 1) % 3); };
+    const next = () => { if (v.classList.contains('is-on')) go(fig, (i + 1) % slots.length); };
     loadVideo(v, 'auto');
     v.currentTime = 0;
+    v.onplaying = () => { if (slots[i + 1]) loadVideo(slots[i + 1], 'auto'); };
     v.onended = next;
     if (cut) v.style.transition = 'none';
     v.classList.add('is-on');

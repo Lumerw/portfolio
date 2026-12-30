@@ -35,7 +35,8 @@ function canvas(root) {
 }
 const rgb = el => getComputedStyle(el).color.match(/[\d.]+/g).slice(0, 3).map(Number);
 const mixInk = (ink, c, f) => [0, 1, 2].map(n => Math.round(ink[n] + (c[n] - ink[n]) * f));
-const N = 730, BALL = Array.from({ length: N }, (_, i) => { const y = -1 + 2 * (i + .5) / N, q = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * q, y, Math.sin(a) * q]; });
+const spiral = n => Array.from({ length: n }, (_, i) => { const y = -1 + 2 * (i + .5) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * q, y, Math.sin(a) * q]; });
+const N = 730, BALL = spiral(N), HORIZON = spiral(2900);   // HORIZON - ta sama kula do finału, gęstsza, bo dużo większa
 
 /* ---------- Portfolio ---------- */
 // Miejsca na karty: rzadka spirala o równych odstępach, żeby między kartami zawsze był pas kropek. n - kierunek, u / v - osie
@@ -54,17 +55,17 @@ const NEAR = BALL.map(b => {
 });
 // Co pokazują kropki: od ms → loga / prace / nic (same kropki). Fala idzie przez kulę WAVE ms, każda zmiana trwa FLIP ms.
 const WAVE = 420, FLIP = 300;
-const TURNS = [[-900, 'logos'], [1750, null], [2250, 'works'], [3500, 'logos'], [4350, null], [4650, 'works'], [6000, null], [6350, 'logos'], [6900, 'works']];
-const CUTS = [1100, 1100, 1000, 900, 800], FILM = 7900, EAT = FILM + CUTS.reduce((a, b) => a + b), OUT = EAT + 520;   // ms: ujęcia, start montażu, kropki go zjadają, finał
+const TURNS = [[-900, 'logos'], [1650, null], [2100, 'works'], [3150, 'logos'], [3900, null], [4200, 'works'], [5350, null], [5650, 'logos'], [6150, 'works']];
+const CUTS = [1000, 1000, 900, 700, 800, 700, 900], FILM = 7000, EAT = FILM + CUTS.reduce((a, b) => a + b), OUT = EAT + 520;   // ms: ujęcia, start montażu, kropki go zjadają, finał
 // Szeroki kadr: kula nie wchodzi w lewe 38% - tam stoją hasła (.sc__say).
 // Kamera: [od ms, czas przejścia, szeroki kadr, wysoki kadr, pitch, yaw]; r - promień, x / y - środek (ułamki kadru)
 const CAM = [
   [0, 0, { x: .5, y: .5, r: .34 }, { x: .5, y: .46, r: .4 }, -.5, -4.5],
   [0, 1500, { x: .7, y: .5, r: .41 }, { x: .5, y: .42, r: .44 }, -.28, 0],
-  [3000, 560, { x: .93, y: .92, r: .98 }, { x: .3, y: .8, r: 1.2 }, .2, 2.6],
-  [5300, 560, { x: .75, y: .5, r: .6 }, { x: .5, y: .5, r: .8 }, 1.5, 4.6],
-  [7400, 540, { x: .5, y: .5, r: 4.6 }, { x: .5, y: .5, r: 5.2 }, .02, 6.4],
-  [EAT, 1, { x: .5, y: 1.12, r: .47 }, { x: .5, y: .87, r: .47 }, -.25, 7.2],   // finał: kula pod hasłem i przyciskiem (.sc__center.is-top)
+  [2700, 540, { x: .93, y: .92, r: .98 }, { x: .3, y: .8, r: 1.2 }, .2, 2.6],
+  [4700, 540, { x: .75, y: .5, r: .6 }, { x: .5, y: .5, r: .8 }, 1.5, 4.6],
+  [6500, 540, { x: .5, y: .5, r: 4.6 }, { x: .5, y: .5, r: 5.2 }, .02, 6.4],
+  [EAT, 1, { x: .5, y: 1.797, r: 1.087 }, { x: .5, y: 1.1, r: .7 }, -.25, 7.2],   // finał: wielka kula jak horyzont pod hasłem i przyciskiem (.sc__center.is-top)
 ];
 const whip = x => { const t = clamp(x); return t < .5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2; };   // ostre szarpnięcie
 function camera(t, tall) {
@@ -84,7 +85,7 @@ const LOGOS = [['assets/teraz/wordmark-black.svg', 1.15, true], ['assets/story/z
 const WORKS = [...Array.from({ length: 21 }, (_, i) => `assets/archive/${String(i + 1).padStart(2, '0')}.webp`), 'assets/teraz/cover-card.webp', 'assets/loom/cover-card.webp', 'assets/rehab/cover-card.webp', 'assets/motion/sphere/nightspot.webp', 'assets/motion/sphere/smok.webp', 'assets/motion/sphere/reactor.webp'];
 
 function portfolio(root, { copy, go, abs, reduce }) {
-  const ms = 14800, paint = canvas(root), film = Object.assign(document.createElement('video'), { className: 'sc__film', muted: true, playsInline: true, preload: 'auto' });
+  const ms = 15000, paint = canvas(root), film = Object.assign(document.createElement('video'), { className: 'sc__film', muted: true, playsInline: true, preload: 'auto' });
   const eat = canvas(root), say = node('sc__say'), last = node('sc__center');
   root.insertBefore(film, eat.el);
   const title = node('sc__title', esc(copy.title), 'p'), btn = cta(copy.cta, () => go('portfolio')), early = cta(copy.cta, () => go('portfolio'));
@@ -124,7 +125,12 @@ function portfolio(root, { copy, go, abs, reduce }) {
       ctx.fillStyle = `rgba(${mixInk(ink, hue(d * .95), lit)},${(alpha * Math.min(1, .16 + .7 * f * f + lit * .3)).toFixed(3)})`;
       ctx.beginPath(); ctx.arc(x, y, k * (.75 + .85 * f) * Math.min(2.4, Math.sqrt(R / 230)) * (1 + .3 * lit), 0, TAU); ctx.fill();
     };
-    if (plain) { BALL.forEach((b, i) => { const p = turn(b); dot(X + p[0] * R, Y + p[1] * R, (p[2] + 1) / 2, i, 1, N); }); return; }
+    if (plain) {
+      // światło przechodzi przez widoczny wycinek kuli tak, jak wcześniej przez całą
+      const part = Math.min(1, (h - Y + R) / (2 * R));
+      for (const b of HORIZON) { const p = turn(b), x = X + p[0] * R, y = Y + p[1] * R; if (y < h + 4 && x > -4 && x < w + 4) dot(x, y, (p[2] + 1) / 2, (b[1] + 1) / 2 / part, .85, 1); }
+      return;
+    }
     const dpr = ctx.getTransform().a, side = R * SIDE, cards = [], cover = [];
     for (const s of SPOTS) {
       const n = turn(s.n), [set, k] = state(s, t);
@@ -163,7 +169,7 @@ function portfolio(root, { copy, go, abs, reduce }) {
     pause: () => { film.pause(); frame.classList.remove('on-film'); },
     frame(t, run) {
       const g = paint(), { w, h } = g, up = h > w, c = camera(t, up), final = t >= EAT;
-      if (tall !== up) { tall = up; film.src = abs(`assets/story/prace-${up ? '9x16' : '16x9'}${av1 ? '-av1' : ''}.mp4`); }
+      if (tall !== up) { tall = up; film.src = abs(`assets/story/prace-${up ? '9x16' : '16x9'}${av1 ? '-av1' : ''}.mp4?v=2`); }   // v: po podmianie pliku nikt nie dostaje starego z pamięci
       if (t < FILM + 120 || final) {
         // rozmycie w ruchu: przy szybkim szarpnięciu kilka położeń naraz
         const o = camera(t - 34, up), fast = final || t < 1500 ? 0 : Math.abs(c.r - o.r) * 5 + Math.abs(c.yaw - o.yaw) * 1.6 + Math.abs(c.y - o.y) * 5 + Math.abs(c.pitch - o.pitch) * 1.6, n = fast > .16 ? 7 : 1;
@@ -186,7 +192,7 @@ function portfolio(root, { copy, go, abs, reduce }) {
         e.ctx.fill();
       }
       // hasła; podpisy ujęć według filmu, nie zegara
-      const L = [[1500, 2950], [3300, 5250], [5600, 7380]], clip = (film.currentTime > 0 && !reduce ? film.currentTime * 1000 : t - FILM);
+      const L = [[1400, 2650], [2960, 4650], [4960, 6480]], clip = (film.currentTime > 0 && !reduce ? film.currentTime * 1000 : t - FILM);
       let cut = 0; while (cut < CUTS.length - 1 && clip >= CUTS.slice(0, cut + 1).reduce((a, b) => a + b)) cut++;
       const j = on ? (white ? 3 + cut : -1) : L.findIndex(([a, b]) => t >= a && t < b);
       if (j !== line) { line = j; if (j >= 0) say.innerHTML = copy.says[j].map((x, i) => `<p class="${i === 1 ? 'sc__loud' : 'sc__soft'}">${esc(x)}</p>`).join(''); say.classList.toggle('on-film', j > 2); }

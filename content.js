@@ -179,6 +179,7 @@ export const shared = {
       // (main.js: withClips). Nowe wideo = nowy wpis tu i opis w pl/en.projects.teraz.clips.
       clips: [
         { src: 'assets/teraz/klip-4x5.mp4', av1: 'assets/teraz/klip-4x5-av1.mp4', w: 1080, h: 1350 },
+        { src: 'assets/teraz/piksele-4x5.mp4', av1: 'assets/teraz/piksele-4x5-av1.mp4', w: 1080, h: 1350 },
         { src: 'assets/teraz/odliczanie-4x5.mp4', av1: 'assets/teraz/odliczanie-4x5-av1.mp4', w: 1080, h: 1350 },
       ],
       // Okładka (live.js): czerń, organicznie płynąca niebieska łuna, logo na środku - karta na sferze i PDF.
@@ -211,10 +212,11 @@ export const shared = {
       // z hero, z boku pionowe logo, u góry PL / EN (język strony) i znak trybu. perLang: osobna klatka PL i EN.
       live: { perLang: true },
       // Karuzela w panelu: wideo „Krosno” → plansza HTML (figury na papierze, po 1,5 s papier odsuwa się znad gradientu) →
-      // wideo „Bryła” i od nowa (main.js: STEPS.loom). „Krosno” kończy się tym samym układem figur co początek planszy.
+      // wideo „Bryła” → „Kostka” i od nowa (main.js: STEPS.loom). „Krosno” kończy się tym samym układem figur co początek planszy.
       clips: [
         { src: 'assets/loom/krosno-4x5.mp4', w: 1080, h: 1350 },   // H.264 - wersja AV1 wychodziła większa
         { src: 'assets/loom/bryla-4x5.mp4', av1: 'assets/loom/bryla-4x5-av1.mp4', w: 1080, h: 1350 },
+        { src: 'assets/loom/kostka-4x5.mp4', av1: 'assets/loom/kostka-4x5-av1.mp4', w: 1080, h: 1350 },
       ],
       tools: ['Figma', 'Next.js', 'TypeScript', 'Stripe', 'Claude API'],
       // Pierwsza klatka tej grafiki (bez JS / ograniczony ruch): podgląd na stronie głównej i panel. npm run covers
@@ -409,7 +411,7 @@ export const pl = {
   projects: {
     teraz: {
       meta: ['produkt', 'UX/UI', 'identyfikacja', 'kod z AI'], // [potwierdź] - zakres w jednej linii panelu
-      clips: ['Słowo teraz powtórzone na całym kadrze, przez które przechodzą fale różu i błękitu', 'Wielkie cyfry i słowo teraz przewijają się w górę jak na zegarze, z falującymi przecięciami'],
+      clips: ['Słowo teraz powtórzone na całym kadrze, przez które przechodzą fale różu i błękitu', 'Niebieskie pole pikseli, w którym z różowych i czarnych plam układa się litera r - znak teraz', 'Wielkie cyfry i słowo teraz przewijają się w górę jak na zegarze, z falującymi przecięciami'],
       tagline: 'Marketplace dla ekspertów z branży kreatywnej', // krótki opis pod podglądem
       lead: 'Tu i teraz znajdziesz eksperta z Twojej branży. Feedback do portfolio, alternatywa dla drogich kursów i realny zarobek dla ekspertów.',
       // Plansza animowana (reel, 15 s): plakat → słuchacz → ekspert → społeczność → rozmowa 1:1 → plakat.
@@ -446,7 +448,7 @@ export const pl = {
       },
     },
     loom: {
-      clips: ['Trzy figury Bauhausu rozpadają się na nitki, tkają kolorowy splot i wracają do kwadratu, koła i trójkąta', 'Jedna bryła, która z każdej strony jest inną figurą: kwadratem, kołem i trójkątem, a potem układa się w siatkę'],
+      clips: ['Trzy figury Bauhausu rozpadają się na nitki, tkają kolorowy splot i wracają do kwadratu, koła i trójkąta', 'Jedna bryła, która z każdej strony jest inną figurą: kwadratem, kołem i trójkątem, a potem układa się w siatkę', 'Obracająca się kostka z klocków w kolorach loom.studio, której ściany ciągle się przebudowują'],
       meta: ['identyfikacja', 'strona', 'wdrożenie'], // [potwierdź] - zakres w jednej linii panelu
       tagline: 'Zautomatyzowane studio projektowe z AI', // krótki opis pod podglądem
       lead: 'Projektowanie wspierane przez AI i automatyzacje. Klient ma własny panel z tablicą zadań, statusami i plikami w jednym miejscu.',
@@ -546,7 +548,7 @@ export const pl = {
     scenes: {
       // says: [mała linia, duża linia, mała]; od czwartego - podpisy ujęć z montażu
       portfolio: { title: 'Design, który działa', cta: 'Zobacz portfolio',
-        says: [['Wojciech Lumer', 'Marki, strony, animacje'], ['Projektuję', 'identyfikacje, strony', 'i produkty cyfrowe'], ['Blender, Unreal Engine 5', 'Motion i 3D'], ['spot samochodowy', 'Night Spot'], ['FOOH, animacja 3D', 'Smok w Warszawie'], ['wizualizacja patentu, 3D', 'Field Reactor'], ['identyfikacja i animacja', 'loom.studio'], ['marka i produkt', 'teraz']] },
+        says: [['Wojciech Lumer', 'Marki, strony, animacje'], ['Projektuję', 'identyfikacje, strony', 'i produkty cyfrowe'], ['Blender, Unreal Engine 5', 'Motion i 3D'], ['spot samochodowy', 'Night Spot'], ['FOOH, animacja 3D', 'Smok w Warszawie'], ['wizualizacja patentu, 3D', 'Field Reactor'], ['identyfikacja i animacja', 'loom.studio'], ['animacja marki, 3D', 'loom.studio'], ['marka i produkt', 'teraz'], ['animacja znaku', 'teraz']] },
       proces: { cta: 'Zobacz, jak pracuję' },
       kontakt: { hook: 'Masz pomysł?', pick: ['Wybierz dzień', 'Wybierz godzinę'], days: ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'], title: 'Porozmawiajmy', line: '30 minut, online', cta: 'Wybierz termin' },
     } },
@@ -923,7 +925,7 @@ export const en = {
   projects: {
     teraz: {
       meta: ['product', 'UX/UI', 'identity', 'AI-assisted build'],   // zakres w jednej linii panelu
-      clips: ['The word teraz repeated across the frame, with waves of pink and blue passing through it', 'Huge digits and the word teraz scroll past like a clock, sliced by rippling cuts'],
+      clips: ['The word teraz repeated across the frame, with waves of pink and blue passing through it', 'A field of blue pixels where pink and black patches settle into the letter r, the teraz mark', 'Huge digits and the word teraz scroll past like a clock, sliced by rippling cuts'],
       tagline: 'A marketplace for experts from the creative industry', // krótki opis pod podglądem
       lead: 'Find an expert from your industry, here and now. Portfolio feedback, an alternative to expensive courses and real earnings for experts.',
       // Plansza animowana (reel, 15 s). Słuchacz po angielsku: „listener” (decyzja właściciela; teraz.eu używa „learner”).
@@ -959,7 +961,7 @@ export const en = {
       },
     },
     loom: {
-      clips: ['Three Bauhaus figures split into threads, weave a colourful fabric and return to a square, circle and triangle', 'One solid that looks like a different figure from each side: square, circle and triangle, then multiplies into a grid'],
+      clips: ['Three Bauhaus figures split into threads, weave a colourful fabric and return to a square, circle and triangle', 'One solid that looks like a different figure from each side: square, circle and triangle, then multiplies into a grid', 'A rotating cube of blocks in the loom.studio colours whose faces keep rebuilding'],
       meta: ['identity', 'website', 'build'],
       tagline: 'An automated, AI-driven design studio', // krótki opis pod podglądem
       lead: 'Design powered by AI and automation. Each client gets their own portal with a task board, statuses and files in one place.',
@@ -1052,7 +1054,7 @@ export const en = {
   stories: { title: 'Stories - three short videos about me', items: ['Portfolio', 'Process', 'Contact'], close: 'close', prev: 'previous', next: 'next', sound: 'sound',
     scenes: {
       portfolio: { title: 'Design is how it works', cta: 'See the portfolio',
-        says: [['Wojciech Lumer', 'Brands, websites, motion'], ['I design', 'identities, websites', 'and digital products'], ['Blender, Unreal Engine 5', 'Motion and 3D'], ['car spot', 'Night Spot'], ['FOOH, 3D animation', 'Dragon in Warsaw'], ['patent visualisation, 3D', 'Field Reactor'], ['identity and motion', 'loom.studio'], ['brand and product', 'teraz']] },
+        says: [['Wojciech Lumer', 'Brands, websites, motion'], ['I design', 'identities, websites', 'and digital products'], ['Blender, Unreal Engine 5', 'Motion and 3D'], ['car spot', 'Night Spot'], ['FOOH, 3D animation', 'Dragon in Warsaw'], ['patent visualisation, 3D', 'Field Reactor'], ['identity and motion', 'loom.studio'], ['brand animation, 3D', 'loom.studio'], ['brand and product', 'teraz'], ['logo animation', 'teraz']] },
       proces: { cta: 'See how I work' },
       kontakt: { hook: 'Got an idea?', pick: ['Pick a day', 'Pick a time'], days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], title: 'Let’s talk', line: '30 minutes, online', cta: 'Pick a time' },
     } },
