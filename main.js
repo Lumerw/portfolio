@@ -578,7 +578,7 @@ function addPlayer(v) {
 function loadVideo(v, preload = 'metadata') {
   watchVideo(v);
   if (!v.dataset.src || v.getAttribute('src')) return;
-  const av1 = v.dataset.av1 && v.canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably';
+  const av1 = v.dataset.av1 && v.canPlayType('video/mp4; codecs="av01.0.12M.10"') === 'probably';
   if (av1) v.addEventListener('error', () => { v.src = abs(v.dataset.src); if (!reduceMotion.matches) v.play().catch(() => {}); }, { once: true });
   v.preload = preload;
   v.src = abs(av1 ? v.dataset.av1 : v.dataset.src);   // abs: adres bez „../” na /en/
@@ -691,6 +691,8 @@ function tickIcon(set, k) {
   }
   setTimeout(() => tickIcon(set, k), ICON_MS[0] + Math.random() * (ICON_MS[1] - ICON_MS[0]));
 }
+// Awatar i kółko relacji: ruch liczy avatar.js
+if (app.querySelector('.hero__top--story')) import('./avatar.js').then(m => { window.__avatar = m.initAvatar(app, { reduce: () => reduceMotion.matches }); });
 // Animacja rysunku awatara (SMIL): bez ruchu w systemie stoi na poważnej minie
 if (reduceMotion.matches) for (const svg of app.querySelectorAll('svg.avatar__anim')) { svg.pauseAnimations(); svg.setCurrentTime(0); }
 

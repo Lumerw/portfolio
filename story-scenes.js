@@ -5,7 +5,7 @@
 //               szarpnięcia kamery z rozmyciem (jak w rolce z After Effects), prace 3D na cały kadr → hasło
 //   proces    - narzędzia trzech kroków połączone w jeden długi łańcuch, po którym jedzie kamera i biegnie światło
 //   kontakt   - ręka wybiera dzień i godzinę w kalendarzu → zaproszenie
-// Teksty: content.js → pl/en.stories.scenes i process.steps. Montaż prac: assets/story/prace-*.mp4 (Full HD, H.264 i AV1).
+// Teksty: content.js → pl/en.stories.scenes i process.steps. Montaż prac: assets/story/prace-*.mp4 (H.264: 1440p, 1080p i pionowo).
 import { hue, BEAT } from './light.js';
 import { TOOLS } from './tool-icons.js';
 
@@ -84,10 +84,43 @@ function camera(t, tall) {
 const LOGOS = [['assets/teraz/wordmark-black.svg', 1.15, true], ['assets/story/znaki/kwiat.svg', .82, true], ['assets/loom/sygnet.svg', .85], ['assets/story/znaki/p500.svg', 1.1, true], ['=3D', .85], ['assets/story/znaki/strzala.svg', .98, true], ['assets/rehab/logo-her.svg', .8, true], ['assets/story/znaki/oko.svg', .7, true], ['assets/teraz/sygnet.svg', .72], ['assets/story/znaki/synesthesia.svg', 1.38, true], ['=AI', .74], ['assets/story/znaki/plamy.svg', .86, true], ['assets/loom/logo.svg', 1.25, true], ['assets/story/znaki/r.svg', .8, true], ['assets/rehab/sygnet.png', .7], ['assets/story/znaki/snoopy.svg', 1.28, true], ['=Motion', 1.2], ['assets/story/znaki/kolo.svg', .78, true], ['=Brand', 1.12], ['=UX/UI', 1.12]];
 const WORKS = [...Array.from({ length: 21 }, (_, i) => `assets/archive/${String(i + 1).padStart(2, '0')}.webp`), 'assets/teraz/cover-card.webp', 'assets/loom/cover-card.webp', 'assets/rehab/cover-card.webp', 'assets/motion/sphere/nightspot.webp', 'assets/motion/sphere/smok.webp', 'assets/motion/sphere/reactor.webp'];
 
+// Film w scenie. Safari potrafi zatrzymać obraz, choć czas filmu biegnie dalej, więc pilnujemy klatek, które naprawdę trafiły na
+// ekran (requestVideoFrameCallback): gdy stoją, film rusza od bieżącego miejsca w nowym elemencie <video>.
+const STUCK = 450;
+function filmPlayer() {
+  const el = node('sc__film');
+  let v = null, src = '', shown = null, seenAt = 0, tries = 0, scaled = '';
+  function make(from = 0) {
+    const old = v, n = v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', src });
+    shown = old ? shown : null; seenAt = 0;
+    const seen = (_, m) => { if (v !== n) return; shown = m.mediaTime * 1000; seenAt = performance.now(); old?.remove(); n.requestVideoFrameCallback(seen); };
+    n.requestVideoFrameCallback?.(seen);
+    if (from) n.addEventListener('loadedmetadata', () => { n.currentTime = from; }, { once: true });
+    if (old && !n.requestVideoFrameCallback) old.remove(); else old?.pause();   // stary kadr znika dopiero, gdy nowy pokaże obraz
+    el.append(n);
+  }
+  return {
+    el,
+    load(url) { if (url === src) return; src = url; tries = 0; el.replaceChildren(); v = null; make(); },
+    stop: () => v?.pause(),
+    shown: () => (v?.requestVideoFrameCallback ? shown : v?.currentTime > 0 ? v.currentTime * 1000 : null),
+    at(ms, on, run) {
+      el.classList.toggle('is-on', on);
+      const s = on ? `scale(${(1.25 - .25 * out(ms / 420)).toFixed(4)})` : '';
+      if (s !== scaled) el.style.transform = scaled = s;
+      if (!run) { if (!v.paused) v.pause(); seenAt = 0; return; }
+      const now = performance.now(), sec = Math.max(0, ms / 1000);
+      if (v.paused && !v.ended) { if (Math.abs(v.currentTime - sec) > .15) v.currentTime = sec; seenAt = now; v.play().catch(() => {}); return; }
+      if (!v.requestVideoFrameCallback || v.ended || v.readyState < 3 || v.seeking || !v.duration || v.currentTime > v.duration - .3) { seenAt = now; return; }
+      if (seenAt && now - seenAt > STUCK && tries < 3) { tries++; make(sec + .1); }
+    },
+  };
+}
+
 function portfolio(root, { copy, go, abs, reduce }) {
-  const ms = 15000, paint = canvas(root), film = Object.assign(document.createElement('video'), { className: 'sc__film', muted: true, playsInline: true, preload: 'auto' });
+  const ms = 15000, paint = canvas(root), reel = filmPlayer();
   const eat = canvas(root), say = node('sc__say'), last = node('sc__center');
-  root.insertBefore(film, eat.el);
+  root.insertBefore(reel.el, eat.el);
   const title = node('sc__title', esc(copy.title), 'p'), btn = cta(copy.cta, () => go('portfolio')), early = cta(copy.cta, () => go('portfolio'));
   early.classList.add('is-right');
   last.classList.add('is-top');
@@ -104,10 +137,7 @@ function portfolio(root, { copy, go, abs, reduce }) {
     if (!x.cv) { const c = x.cv = document.createElement('canvas'), g = c.getContext('2d'); c.width = 320; c.height = Math.round(320 * x.img.naturalHeight / x.img.naturalWidth); g.drawImage(x.img, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = `rgb(${ink})`; g.fillRect(0, 0, c.width, c.height); }
     return x.cv;
   };
-  // AV1 jest lżejsze przy tej samej ostrości; gdy przeglądarka go nie zagra - H.264
-  let av1 = film.canPlayType('video/mp4; codecs="av01.0.08M.10"') === 'probably';
-  film.addEventListener('error', () => { if (av1) { av1 = false; tall = null; } });
-  let line = -1, tall = null;
+  let line = -1;
 
   // Stan kropki: co pokazuje i jak bardzo jest rozwinięta (0 - kropka, 1 - karta)
   function state(s, t) {
@@ -166,10 +196,11 @@ function portfolio(root, { copy, go, abs, reduce }) {
 
   return {
     ms,
-    pause: () => { film.pause(); frame.classList.remove('on-film'); },
+    pause: () => { reel.stop(); frame.classList.remove('on-film'); },
     frame(t, run) {
       const g = paint(), { w, h } = g, up = h > w, c = camera(t, up), final = t >= EAT;
-      if (tall !== up) { tall = up; film.src = abs(`assets/story/prace-${up ? '9x16' : '16x9'}${av1 ? '-av1' : ''}.mp4?v=2`); }   // v: po podmianie pliku nikt nie dostaje starego z pamięci
+      // iPad i telefon: 1080p wystarcza na ich ekran i dekoduje się lżej
+      reel.load(abs(`assets/story/prace-${up ? '9x16' : w * devicePixelRatio > 1920 && !matchMedia('(pointer: coarse)').matches ? '16x9' : '16x9-1080'}.mp4?v=3`));   // v: po podmianie pliku nikt nie dostaje starego z pamięci
       if (t < FILM + 120 || final) {
         // rozmycie w ruchu: przy szybkim szarpnięciu kilka położeń naraz
         const o = camera(t - 34, up), fast = final || t < 1500 ? 0 : Math.abs(c.r - o.r) * 5 + Math.abs(c.yaw - o.yaw) * 1.6 + Math.abs(c.y - o.y) * 5 + Math.abs(c.pitch - o.pitch) * 1.6, n = fast > .16 ? 7 : 1;
@@ -178,11 +209,9 @@ function portfolio(root, { copy, go, abs, reduce }) {
       }
       // montaż prac na cały kadr
       const on = t >= FILM && t < OUT, white = on && t < EAT + 120;
-      film.style.visibility = on ? 'visible' : 'hidden';
       frame.classList.toggle('on-film', white);   // nagłówek popupu biały na filmie
       paint.el.classList.toggle('is-low', up && t < FILM && t > 1500);   // telefon: kula wygasa nad hasłem
-      if (on && run && !reduce) { if (film.paused && !film.ended) { film.currentTime = Math.max(0, (t - FILM) / 1000); film.play().catch(() => {}); } } else if (!film.paused) film.pause();
-      film.style.transform = `scale(${(1.25 - .25 * out((t - FILM) / 420)).toFixed(4)})`;
+      reel.at(t - FILM, on, on && run && !reduce);
       // kropki w kolorze tła rosną falą i zjadają film
       const e = eat(), p = (t - EAT) / (OUT - EAT);
       if (p > 0 && p < 1.05) {
@@ -191,8 +220,8 @@ function portfolio(root, { copy, go, abs, reduce }) {
         for (let y = G / 2; y < h + G; y += G) for (let x = G / 2; x < w + G; x += G) { const r = G * .74 * ease(p * 1.9 - Math.hypot(x - w / 2, y - h / 2) / far * .9); if (r > .3) { e.ctx.moveTo(x + r, y); e.ctx.arc(x, y, r, 0, TAU); } }
         e.ctx.fill();
       }
-      // hasła; podpisy ujęć według filmu, nie zegara
-      const L = [[1400, 2650], [2960, 4650], [4960, 6480]], clip = (film.currentTime > 0 && !reduce ? film.currentTime * 1000 : t - FILM);
+      // hasła; podpisy ujęć według klatki, którą naprawdę widać, nie zegara
+      const L = [[1400, 2650], [2960, 4650], [4960, 6480]], clip = reel.shown() ?? t - FILM;
       let cut = 0; while (cut < CUTS.length - 1 && clip >= CUTS.slice(0, cut + 1).reduce((a, b) => a + b)) cut++;
       const j = on ? (white ? 3 + cut : -1) : L.findIndex(([a, b]) => t >= a && t < b);
       if (j !== line) { line = j; if (j >= 0) say.innerHTML = copy.says[j].map((x, i) => `<p class="${i === 1 ? 'sc__loud' : 'sc__soft'}">${esc(x)}</p>`).join(''); say.classList.toggle('on-film', j > 2); }
